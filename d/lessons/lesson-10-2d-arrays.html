@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок (D): Двумерен масив - Algorithma 13</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #f59e0b;       /* Оранжев акцент за Група D */
+            --accent-hover: #d97706;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #0f172a;
+            --panel-bg: #162032;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --highlight: #3b82f6;    /* Син акцент за лого и вторични бутони */
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background-color: rgba(11, 17, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.95rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--highlight); }
+        .logo svg { width: 24px; height: 24px; color: var(--highlight); }
+
+        .header-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.3rem 0.95rem;
+            border-radius: 1.25rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-controls a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-left: 1.5rem;
+            transition: color 0.2s;
+        }
+
+        .nav-controls a:hover {
+            color: var(--accent);
+        }
+
+        /* ДВУПАНЕЛЕН КОНТЕЙНЕР С ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) */
+        .lesson-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        .left-panel {
+            width: calc(50% - 5px);
+            min-width: 270px;
+            max-width: calc(80% - 5px);
+            padding: 2.3rem 2.5rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            scroll-behavior: smooth;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 10px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .resizer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(245, 158, 11, 0.35);
+            transition: background-color 0.2s;
+        }
+
+        .resizer::after {
+            content: '||';
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background-color: var(--bg-secondary);
+            padding: 6px 0;
+            z-index: 1;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .resizer:hover::before, .resizer.dragging::before {
+            background-color: #000;
+        }
+
+        .resizer:hover::after, .resizer.dragging::after {
+            color: #000;
+            background-color: var(--accent);
+        }
+
+        .right-panel {
+            width: calc(50% - 5px);
+            min-width: 270px;
+            max-width: calc(80% - 5px);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* ТИПОГРАФИЯ В ЛЕВИЯ ПАНЕЛ */
+        .lesson-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+            padding-bottom: 1.4rem;
+        }
+
+        .lesson-header h1 {
+            font-size: 2.05rem;
+            color: var(--accent);
+            margin-bottom: 0.85rem;
+            line-height: 1.25;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-family: 'Consolas', monospace;
+            background: var(--code-bg);
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .section-block {
+            margin-bottom: 2.6rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.4rem 0 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin: 0;
+        }
+
+        h3 {
+            font-size: 1.08rem;
+            color: #fbbf24;
+            margin: 1.2rem 0 0.5rem 0;
+        }
+
+        .btn-try-right {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.38);
+            padding: 0.32rem 0.78rem;
+            border-radius: 0.45rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-try-right:hover {
+            background: var(--accent);
+            color: #111827;
+        }
+
+        p { margin-bottom: 0.9rem; color: #cbd5e1; font-size: 1.01rem; }
+        ul, ol { margin-bottom: 1.2rem; padding-left: 1.5rem; color: #cbd5e1; }
+        li { margin-bottom: 0.45rem; }
+
+        pre {
+            background-color: var(--code-bg);
+            padding: 0.9rem 1.1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin-bottom: 1.1rem;
+            font-family: 'Consolas', monospace;
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', monospace;
+            background-color: var(--code-bg);
+            padding: 0.14rem 0.38rem;
+            border-radius: 0.25rem;
+            color: #38bdf8;
+        }
+
+        .note-box {
+            background-color: rgba(245, 158, 11, 0.09);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 1.2rem;
+        }
+
+        .note-box.danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        .note-box.info-blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left-color: var(--highlight);
+        }
+
+        .note-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+            font-size: 0.98rem;
+        }
+
+        .note-box.danger h4 { color: var(--danger); }
+        .note-box.info-blue h4 { color: #60a5fa; }
+
+        table.trace-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.25rem;
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            font-size: 0.86rem;
+        }
+
+        table.trace-table th, table.trace-table td {
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.trace-table th {
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        table.trace-table td { color: #cbd5e1; }
+        table.trace-table tr:last-child td { border-bottom: none; }
+
+        .app-task-card {
+            background-color: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            border-radius: 0.65rem;
+            padding: 1.1rem 1.25rem;
+            margin-bottom: 1.1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .app-task-card:hover {
+            border-color: var(--accent);
+            background-color: rgba(245, 158, 11, 0.08);
+        }
+
+        .app-task-card h4 {
+            color: var(--text-main);
+            margin-bottom: 0.45rem;
+            font-size: 1.04rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .app-task-card h4 span {
+            font-size: 0.74rem;
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            padding: 0.15rem 0.55rem;
+            border-radius: 0.3rem;
+            font-family: 'Consolas', monospace;
+        }
+
+        .io-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.6rem;
+        }
+
+        .io-mini-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.55rem 0.75rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.83rem;
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .io-mini-lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        /* ДЕСЕН ПАНЕЛ: ТАБОВЕ И ТРАСЬОРИ */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            padding: 0.8rem 1.1rem;
+            background-color: rgba(11, 17, 32, 0.88);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.68rem;
+            border-radius: 0.45rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #111827;
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.32);
+        }
+
+        .tabs-content {
+            flex: 1;
+            padding: 1.2rem 1.45rem;
+            overflow-y: auto;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .vis-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.95rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .vis-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ФИКСИРАН КОМПАКТЕН RAM ПАНЕЛ */
+        .ram-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(22, 32, 50, 0.95);
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .ram-cell {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.4rem;
+            border-radius: 0.4rem;
+            text-align: center;
+        }
+
+        .ram-lbl {
+            font-size: 0.63rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ram-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'Consolas', monospace;
+            margin-top: 1px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: rgba(11, 17, 32, 0.55);
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.4rem 0.78rem;
+            border: none;
+            border-radius: 0.38rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #111827;
+        }
+
+        button:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+        button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .btn-blue { background-color: var(--highlight); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background-color: #2563eb; }
+        .btn-slate { background-color: #475569; color: #fff; }
+        .btn-slate:hover:not(:disabled) { background-color: #334155; }
+
+        /* 2D МАТРИЧНА СЦЕНА */
+        .stage-box {
+            background: rgba(11, 17, 32, 0.78);
+            border: 1px solid var(--border);
+            border-radius: 0.7rem;
+            padding: 0.95rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            overflow-x: auto;
+        }
+
+        .matrix-wrap {
+            display: inline-grid;
+            gap: 6px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .idx-hdr {
+            font-family: 'Consolas', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 0.3rem;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .m-cell {
+            width: 50px;
+            height: 48px;
+            border-radius: 0.42rem;
+            background: var(--code-bg);
+            border: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .m-cell .coord {
+            font-size: 0.56rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .m-cell.active-cell {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.28);
+            color: #fef08a;
+            transform: scale(1.09);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+            z-index: 5;
+        }
+
+        .m-cell.done-cell {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+        }
+
+        .m-cell.blue-cell {
+            border-color: #60a5fa;
+            background: rgba(59, 130, 246, 0.22);
+            color: #dbeafe;
+        }
+
+        .m-cell.purple-cell {
+            border-color: #a78bfa;
+            background: rgba(139, 92, 246, 0.24);
+            color: #ede9fe;
+        }
+
+        .m-cell.wall-frame {
+            box-shadow: inset 0 0 0 2px rgba(59, 130, 246, 0.45);
+        }
+
+        /* КОДОВ ПРОЗОРЕЦ И КОНЗОЛА */
+        .code-box {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            padding: 0.45rem 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            overflow-x: auto;
+            margin-bottom: 0.75rem;
+            max-height: 245px;
+            overflow-y: auto;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 0.12rem 0.85rem;
+            border-left: 4px solid transparent;
+            transition: background-color 0.12s;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(245, 158, 11, 0.22);
+            border-left-color: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .line-num {
+            width: 28px;
+            color: #64748b;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .line-text {
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .console-out {
+            background: #060b14;
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.55rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            color: #34d399;
+            margin-bottom: 0.75rem;
+            white-space: pre-wrap;
+            min-height: 36px;
+        }
+
+        .calc-box {
+            background: rgba(245, 158, 11, 0.1);
+            padding: 0.82rem 1.05rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-left: 4px solid var(--accent);
+            font-size: 0.89rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: var(--bg-primary);
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            margin: 0;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 920px) {
+            body { height: auto; overflow: auto; }
+            .lesson-container { flex-direction: column; }
+            .left-panel, .right-panel { width: 100% !important; max-width: 100% !important; }
+            .resizer { display: none; }
+            .ram-bar, .io-mini-grid { grid-template-columns: 1fr 1fr; position: static; }
+            .header-center-badge { position: static; transform: none; }
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+    <header>
+        <a href="../../index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="header-center-badge">Група D &bull; Раздел V: Двумерен масив</span>
+        <div class="nav-controls">
+            <a href="../../group-d.html">&larr; Обратно към Група D</a>
+        </div>
+    </header>
+
+    <div class="lesson-container" id="lesson-container">
+
+        <!-- =======================================================
+             ЛЯВ ПАНЕЛ: ТЕОРИЯ, ТАБЛИЦИ, КОДОВЕ И БАЗОВИ ЗАДАЧИ
+        ======================================================== -->
+        <div class="left-panel" id="left-panel">
+            <div class="lesson-header">
+                <h1>Двумерен масив (Таблици и матрици в C++)</h1>
+                <div class="lesson-meta">
+                    <div>🏫 <strong>Група D:</strong> 6. клас</div>
+                    <div>⏱️ <strong>Време:</strong> 90 мин</div>
+                    <div>📦 <strong>Понятия:</strong> Редове и колони, Диагонали, Змия, Шахмат, Спирала</div>
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 1: КАКВО Е ДВУМЕРЕН МАСИВ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>1. Какво е двумерен масив? Памет и обхождане</h2>
+                    <button class="btn-try-right" onclick="switchTab(1)">⚡ Трасирай suma.cpp &rarr;</button>
+                </div>
+
+                <p>Двумерният масив представлява подредена мрежа от еднотипни елементи, разположени в <strong>редове и колони</strong> — точно като местата в киносалон, шахматната дъска или лист на квадратчета. Докато в едномерния масив всяка клетка има един индекс, в двумерния всяка клетка има два индекса (координати): <strong>номер на ред <code>i</code></strong> и <strong>номер на колона <code>j</code></strong> (например <code>a[1][2]</code>).</p>
+
+                <h3>Декларация и размери</h3>
+                <ul>
+                    <li>Записът <code>int a[MAXN][MAXM];</code> създава таблица от цели числа, където първото число винаги задава <strong>броя на редовете</strong>, а второто — <strong>броя на колоните</strong>.</li>
+                    <li>При таблица с <code>n</code> реда и <code>m</code> колони редовете се номерират от <code>0</code> до <code>n - 1</code> (отгоре надолу), а колоните — от <code>0</code> до <code>m - 1</code> (отляво надясно).</li>
+                    <li>Горният ляв ъгъл е <code>a[0][0]</code>, а долният десен — <code>a[n - 1][m - 1]</code>.</li>
+                </ul>
+
+                <div class="note-box">
+                    <h4>💡 Подреждане в паметта и глобална декларация</h4>
+                    <p style="margin: 0;">В оперативната памет таблицата всъщност лежи като дълга редица ред след ред — първо всички клетки от ред <code>0</code>, веднага след тях клетките от ред <code>1</code> и т.н. В състезателната информатика <strong>винаги декларираме двумерния масив глобално (извън <code>main()</code>)</strong> с малък резерв спрямо ограниченията (например при максимум 100 заделяме <code>105</code>): така всички клетки автоматично са запълнени с <code>0</code> и не рискуваме препълване на стековата памет при големи таблици (като <code>1000 &times; 1000</code>).</p>
+                </div>
+
+                <h3>Обхождане с два вложени цикъла (Пример 1: suma.cpp)</h3>
+                <p>Стандартното четене и отпечатване винаги минава <strong>по редове</strong> — външният цикъл сменя реда <code>i</code>, а вътрешният обхожда всяка колона <code>j</code> от текущия ред. В <code>suma.cpp</code> намираме сумата на всеки отделен ред (като зануляваме <code>row_sum = 0</code> преди началото на реда) и общата сума <code>total_sum</code> на всички числа.</p>
+<pre><code>int total_sum = 0;
+for(int i = 0; i &lt; n; i++)
+{
+    int row_sum = 0; // Зануляваме сумата за новия ред i!
+    for(int j = 0; j &lt; m; j++)
+    {
+        row_sum = row_sum + a[i][j];
+        total_sum = total_sum + a[i][j];
+    }
+    cout &lt;&lt; i &lt;&lt; ": " &lt;&lt; row_sum &lt;&lt; "\n";
+}</code></pre>
+            </div>
+
+            <!-- РАЗДЕЛ 2: КОЛОНИ И МАКСИМАЛЕН ЕЛЕМЕНТ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>2. Обхождане по колони и максимален елемент с координати</h2>
+                    <button class="btn-try-right" onclick="switchTab(2)">⚡ Трасирай maxel.cpp &rarr;</button>
+                </div>
+
+                <p>Ако разменим местата на двата цикъла (<strong>колоната <code>j</code> отвън, а редът <code>i</code> отвътре</strong>), ще обходим таблицата вертикално <strong>по колони</strong> (отгоре надолу). В <code>maxel.cpp</code> решаваме две класически подзадачи наведнъж:</p>
+                <ol>
+                    <li>Намираме сумата <code>col_sum</code> на всяка колона <code>j</code>.</li>
+                    <li>Откриваме най-големия елемент <code>max_val</code> и точните му координати <code>(max_row, max_col)</code>.</li>
+                </ol>
+
+                <div class="note-box danger">
+                    <h4>⚠️ Внимание за началната стойност на максимума!</h4>
+                    <p style="margin: 0;"><strong>Никога не задавайте начална стойност <code>max_val = 0</code></strong>, защото в таблицата може всички числа да са отрицателни! Винаги вземайте за първоначален максимум клетката <code>a[0][0]</code> (заедно с <code>max_row = 0, max_col = 0</code>).</p>
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 3: КВАДРАТНА МАТРИЦА И ДИАГОНАЛИ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>3. Квадратна матрица. Главен и второстепенен диагонал</h2>
+                    <button class="btn-try-right" onclick="switchTab(3)">⚡ Трасирай sym.cpp &rarr;</button>
+                </div>
+
+                <p>Когато броят на редовете е равен на броя на колоните (<code>n == m</code>), двумерният масив има форма на квадрат и се нарича <strong>квадратна матрица</strong> с размер <code>n &times; n</code>. Тя притежава два специални диагонала:</p>
+                <ul>
+                    <li><strong>Главен диагонал:</strong> Тръгва от горния ляв ъгъл <code>a[0][0]</code> до долния десен <code>a[n - 1][n - 1]</code>. За всяка негова клетка <strong><code>i == j</code></strong>, затова се обхожда само с един цикъл чрез <code>a[i][i]</code>.</li>
+                    <li><strong>Второстепенен диагонал:</strong> Тръгва от горния десен ъгъл <code>a[0][n - 1]</code> до долния ляв <code>a[n - 1][0]</code>. По него <code>i</code> расте с 1, а <code>j</code> намалява с 1, затова сборът им е постоянен: <strong><code>i + j == n - 1</code></strong> (или с един цикъл чрез <code>a[i][n - 1 - i]</code>).</li>
+                    <li><strong>Пресичане на диагоналите:</strong> При четно <code>n</code> двата диагонала нямат обща клетка; при нечетно <code>n</code> се пресичат точно в централната клетка <code>a[n / 2][n / 2]</code>.</li>
+                </ul>
+
+                <h3>Точен запис на шестте области в C++</h3>
+                <table class="trace-table">
+                    <tr>
+                        <th>Област в квадратна матрица n &times; n</th>
+                        <th>Условие в C++</th>
+                        <th>Бърз достъп</th>
+                    </tr>
+                    <tr>
+                        <td>Върху главния диагонал</td>
+                        <td><code>if(i == j)</code></td>
+                        <td>1 цикъл: <code>a[i][i]</code></td>
+                    </tr>
+                    <tr>
+                        <td>Строго над главния диагонал</td>
+                        <td><code>if(i &lt; j)</code></td>
+                        <td>2 цикъла (<code>j = i + 1</code> до <code>n - 1</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>Строго под главния диагонал</td>
+                        <td><code>if(i &gt; j)</code></td>
+                        <td>2 цикъла (<code>j = 0</code> до <code>i - 1</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>Върху второстепенния диагонал</td>
+                        <td><code>if(i + j == n - 1)</code></td>
+                        <td>1 цикъл: <code>a[i][n - 1 - i]</code></td>
+                    </tr>
+                    <tr>
+                        <td>Строго над второстепенния диагонал</td>
+                        <td><code>if(i + j &lt; n - 1)</code></td>
+                        <td>2 цикъла</td>
+                    </tr>
+                    <tr>
+                        <td>Строго под второстепенния диагонал</td>
+                        <td><code>if(i + j &gt; n - 1)</code></td>
+                        <td>2 цикъла</td>
+                    </tr>
+                </table>
+
+                <h3>Симетрична матрица (Пример 3: sym.cpp)</h3>
+                <p>Квадратна матрица е <strong>симетрична спрямо главния си диагонал</strong>, ако за всяка двойка индекси е изпълнено <code>a[i][j] == a[j][i]</code> (огледалните елементи от двете страни на главния диагонал са равни). Достатъчно е да проверим само елементите строго над главния диагонал (<code>j = i + 1</code> до <code>n - 1</code>)!</p>
+            </div>
+
+            <!-- РАЗДЕЛ 4: ВИДОВЕ ЗАПЪЛВАНЕ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>4. Построяване и видове запълване на таблица</h2>
+                    <button class="btn-try-right" onclick="switchTab(4)">⚡ Трасирай запълвания &rarr;</button>
+                </div>
+
+                <p>В много състезателни задачи на входа се подават само размерите <code>n</code> и <code>m</code>, а програмата сама трябва да построи и запълни таблицата по определено правило (най-често с числата от <code>1</code> до <code>n * m</code> через брояч <code>br = 1</code>):</p>
+                <div class="note-box info-blue">
+                    <h4>📌 Златно правило при задачи за запълване</h4>
+                    <p style="margin: 0;"><strong>Запълването</strong> следва специалната посока от условието (по колони, на зигзаг, по диагонали или спирала), но <strong>отпечатването след това винаги остава стандартно</strong> — ред по ред от <code>0</code> до <code>n - 1</code> и колона по колона от <code>0</code> до <code>m - 1</code> (с <code>setw(4)</code> от <code>&lt;iomanip&gt;</code> за подравнен вид)!</p>
+                </div>
+
+                <ul>
+                    <li><strong>По редове (rows.cpp) и по колони (cols.cpp):</strong> Увеличаваме <code>br++</code> при обхождане съответно с външен цикъл по <code>i</code> или по <code>j</code>.</li>
+                    <li><strong>Тип „Змия“ / зигзаг по редове (snake.cpp):</strong> Четните редове (<code>i % 2 == 0</code>) се пълнят отляво надясно (<code>j = 0 .. m - 1</code>), а нечетните редове — отдясно наляво (<code>j = m - 1 .. 0</code>).</li>
+                    <li><strong>Шахматно запълване (chess.cpp) и зони (zones.cpp):</strong> Без брояч! При всяка стъпка наляво, надясно, нагоре или надолу сборът <code>i + j</code> сменя четността си: при <code>(i + j) % 2 == 0</code> слагаме <code>1</code> („бяло“ поле), иначе <code>0</code> („черно“ поле). За зони слагаме <code>0</code> на главния диагонал, <code>1</code> над него (<code>i &lt; j</code>) и <code>2</code> под него (<code>i &gt; j</code>). <button class="btn-try-right" style="margin-left:6px;" onclick="switchTab(5)">Виж Таб 5 &rarr;</button></li>
+                    <li><strong>По наклонени диагонали (diag.cpp) и по спирала (spiral.cpp):</strong> Всички клетки от един наклонен диагонал (отгоре надолу и наляво) имат <strong>един и същ сбор на индексите <code>s = i + j</code></strong> (за <code>s</code> от <code>0</code> до <code>n + m - 2</code>, където <code>j = s - i</code>). При спиралата поддържаме четири подвижни стени: <code>top</code>, <code>bottom</code>, <code>left</code> и <code>right</code>, които свиваме навътре след всяка страна! <button class="btn-try-right" style="margin-left:6px;" onclick="switchTab(6)">Виж Таб 6 &rarr;</button></li>
+                </ul>
+            </div>
+
+            <!-- РАЗДЕЛ 5: ШЕСТТЕ БАЗОВИ ЗАДАЧИ -->
+            <div class="section-block" style="border-bottom: none;">
+                <div class="section-head">
+                    <h2>5. Базови задачи за упражнение</h2>
+                    <button class="btn-try-right" onclick="switchTab(7)">⚡ Отвори лабораторията &rarr;</button>
+                </div>
+                <p>Кликнете върху някоя от шестте задачи по-долу, за да я заредите и визуализирате директно в десния панел:</p>
+
+                <div class="app-task-card" onclick="openTaskLab(1)">
+                    <h4>Задача 1: Съкровището на редовете <span>1 &le; n, m &le; 100</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Намерете индекса на реда (0-базирано) с най-голяма сума на елементите и самата сума (при равенство — най-горния ред). <strong>Насока:</strong> Вземете сумата на ред 0 за първоначален рекорд <code>bestSum</code> и сравнявайте строго с <code>&gt;</code>.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>3 4
+5 2 1 4
+3 8 2 5
+9 1 4 4</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>1 18</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openTaskLab(2)">
+                    <h4>Задача 2: Рекорди по колони <span>1 &le; n, m &le; 100</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">За всяка от <code>m</code>-те дисциплини (колони) изведете най-високия постигнат резултат сред <code>n</code>-те ученици. <strong>Насока:</strong> Външен цикъл по <code>j</code>, начален максимум <code>a[0][j]</code> и вътрешен цикъл по <code>i</code> от <code>1</code> до <code>n - 1</code>.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>3 4
+4 9 1 7
+8 3 5 7
+2 6 5 1</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>8 9 5 7</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openTaskLab(3)">
+                    <h4>Задача 3: Магически квадрат <span>1 &le; n &le; 100</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Проверете дали сумите във всеки ред, всяка колона, главния и второстепенния диагонал са равни. Изведете <code>YES</code> и сумата или <code>NO</code>. <strong>Насока:</strong> Запишете сумата на ред 0 в <code>targetSum</code> и сверете всичко спрямо нея.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>3
+8 1 6
+3 5 7
+4 9 2</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>YES 15</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openTaskLab(4)">
+                    <h4>Задача 4: Пясъчен часовник <span>нечетно n, 3 &le; n &le; 99</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Намерете сумата на елементите във фигурата „пясъчен часовник“ (двата диагонала + горния и долния триъгълник между тях). <strong>Насока:</strong> Горна част: <code>(i &le; j &amp;&amp; i + j &le; n - 1)</code>, долна част: <code>(i &ge; j &amp;&amp; i + j &ge; n - 1)</code>.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>3
+2 5 3
+9 4 8
+1 6 7</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>28</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openTaskLab(5)">
+                    <h4>Задача 5: Вертикална змия <span>1 &le; n, m &le; 50</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Запълнете таблица <code>n &times; m</code> с числата от <code>1</code> до <code>n * m</code> по колони на зигзаг: четните колони отгоре надолу, а нечетните — отдолу нагоре.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>3 4</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>1 6 7 12
+2 5 8 11
+3 4 9 10</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openTaskLab(6)">
+                    <h4>Задача 6: Концентрични рамки <span>1 &le; n &le; 50</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Постройте матрица <code>n &times; n</code>, чиято най-външна рамка е <code>1</code>, следващата навътре — <code>2</code> и т.н. <strong>Насока:</strong> За всяка клетка <code>(i, j)</code> намерете минимума от <code>i</code>, <code>j</code>, <code>n - 1 - i</code> и <code>n - 1 - j</code> и прибавете <code>1</code>!</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>5</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>1 1 1 1 1
+1 2 2 2 1
+1 2 3 2 1
+1 2 2 2 1
+1 1 1 1 1</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ВЕРТИКАЛЕН РАЗДЕЛИТЕЛ ТОЧНО ПО СРЕДАТА (50/50) -->
+        <div class="resizer" id="resizer" title="Влачете наляво/надясно за преоразмеряване (Двоен клик за точно 50/50)"></div>
+
+        <!-- =======================================================
+             ДЕСЕН ПАНЕЛ: 7 ТАБА С ТРАСИРАНЕ НА ВСИЧКИ КОДОВЕ
+        ======================================================== -->
+        <div class="right-panel" id="right-panel">
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">1. suma.cpp</button>
+                <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">2. maxel.cpp</button>
+                <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">3. sym.cpp</button>
+                <button class="tab-btn" onclick="switchTab(4)" id="tab-btn-4">4. Редове / Колони / Змия</button>
+                <button class="tab-btn" onclick="switchTab(5)" id="tab-btn-5">5. Шахмат и Зони</button>
+                <button class="tab-btn" onclick="switchTab(6)" id="tab-btn-6">6. Диагонали и Спирала</button>
+                <button class="tab-btn" onclick="switchTab(7)" id="tab-btn-7">7. Базови задачи</button>
+            </div>
+
+            <div class="tabs-content">
+
+                <!-- ТАБ 1: suma.cpp -->
+                <div class="tab-pane active" id="tab-1">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>➕ Трасиране на сума по редове и обща сума (suma.cpp)</span>
+                            <span id="t1-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">i (ред)</div><div class="ram-val" id="t1-i">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">j (колона)</div><div class="ram-val" id="t1-j">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">row_sum</div><div class="ram-val" id="t1-rsum" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">total_sum</div><div class="ram-val" id="t1-tsum" style="color:var(--success);">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t1-prev" onclick="stepT1(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t1-next" onclick="stepT1(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="resetT1()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box"><div id="t1-mat"></div></div>
+                        <div class="code-box" id="t1-code"></div>
+                        <div class="console-out" id="t1-out">Изход на екрана: (празно)</div>
+                        <div class="calc-box" id="t1-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 2: maxel.cpp -->
+                <div class="tab-pane" id="tab-2">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🏔️ Сума по колони и максимален елемент с координати (maxel.cpp)</span>
+                            <span id="t2-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">(i, j)</div><div class="ram-val" id="t2-ij">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">col_sum</div><div class="ram-val" id="t2-csum" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">max_val</div><div class="ram-val" id="t2-mval" style="color:var(--success);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">(max_row, max_col)</div><div class="ram-val" id="t2-mpos">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t2-prev" onclick="stepT2(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t2-next" onclick="stepT2(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="resetT2()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box"><div id="t2-mat"></div></div>
+                        <div class="code-box" id="t2-code"></div>
+                        <div class="console-out" id="t2-out"></div>
+                        <div class="calc-box" id="t2-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 3: sym.cpp -->
+                <div class="tab-pane" id="tab-3">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🪞 Диагонали, над главен диагонал и симетрия (sym.cpp)</span>
+                            <span id="t3-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">main_diag</div><div class="ram-val" id="t3-md">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">sec_diag</div><div class="ram-val" id="t3-sd" style="color:#c4b5fd;">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">above_main</div><div class="ram-val" id="t3-ab" style="color:#93c5fd;">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">is_symmetric</div><div class="ram-val" id="t3-sym" style="color:var(--success);">true</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="t3-m1" onclick="loadT3Preset(true)">Симетрична 3&times;3</button>
+                            <button class="btn-slate" id="t3-m2" onclick="loadT3Preset(false)">Несиметрична 3&times;3</button>
+                            <button class="btn-slate" id="t3-prev" onclick="stepT3(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t3-next" onclick="stepT3(1)">Следваща стъпка &rarr;</button>
+                        </div>
+
+                        <div class="stage-box"><div id="t3-mat"></div></div>
+                        <div class="code-box" id="t3-code"></div>
+                        <div class="console-out" id="t3-out"></div>
+                        <div class="calc-box" id="t3-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 4: rows.cpp, cols.cpp, snake.cpp -->
+                <div class="tab-pane" id="tab-4">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🐍 Запълване по редове, по колони и тип „Змия“ (3&times;4)</span>
+                            <span id="t4-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Режим</div><div class="ram-val" id="t4-mode">snake.cpp</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">i (ред)</div><div class="ram-val" id="t4-i">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">j (колона)</div><div class="ram-val" id="t4-j">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Брояч br</div><div class="ram-val" id="t4-br" style="color:var(--success);">1</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t4-btn-rows" onclick="setT4Mode('rows')">rows.cpp (Редове)</button>
+                            <button class="btn-slate" id="t4-btn-cols" onclick="setT4Mode('cols')">cols.cpp (Колони)</button>
+                            <button id="t4-btn-snake" onclick="setT4Mode('snake')">snake.cpp (Змия)</button>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t4-prev" onclick="stepT4(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t4-next" onclick="stepT4(1)">Постави клетка &rarr;</button>
+                            <button onclick="buildT4()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box"><div id="t4-mat"></div></div>
+                        <div class="code-box" id="t4-code"></div>
+                        <div class="calc-box" id="t4-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 5: chess.cpp & zones.cpp -->
+                <div class="tab-pane" id="tab-5">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>♟️ Шаблони без брояч: Шахматна дъска и Зони спрямо диагонал (4&times;4)</span>
+                            <span id="t5-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Файл</div><div class="ram-val" id="t5-file">chess.cpp</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">(i, j)</div><div class="ram-val" id="t5-ij">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Условие</div><div class="ram-val" id="t5-cond" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Записано</div><div class="ram-val" id="t5-val" style="color:var(--success);">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="t5-btn-chess" onclick="setT5Mode('chess')">chess.cpp (Шахматна дъска)</button>
+                            <button class="btn-slate" id="t5-btn-zones" onclick="setT5Mode('zones')">zones.cpp (Зони 0 / 1 / 2)</button>
+                            <button class="btn-slate" id="t5-prev" onclick="stepT5(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t5-next" onclick="stepT5(1)">Следващ ред &rarr;</button>
+                        </div>
+
+                        <div class="stage-box"><div id="t5-mat"></div></div>
+                        <div class="code-box" id="t5-code"></div>
+                        <div class="calc-box" id="t5-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 6: diag.cpp & spiral.cpp -->
+                <div class="tab-pane" id="tab-6">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🌀 Запълване по наклонени диагонали (diag.cpp) и Спирала (spiral.cpp)</span>
+                            <span id="t6-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl" id="t6-k1-lbl">top / bottom</div><div class="ram-val" id="t6-k1">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl" id="t6-k2-lbl">left / right</div><div class="ram-val" id="t6-k2" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Клетка (i, j)</div><div class="ram-val" id="t6-ij">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">br</div><div class="ram-val" id="t6-br" style="color:var(--success);">1</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t6-btn-diag" onclick="setT6Mode('diag')">diag.cpp (Диагонали s = i + j)</button>
+                            <button id="t6-btn-spiral" onclick="setT6Mode('spiral')">spiral.cpp (Спирала с 4 граници)</button>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t6-prev" onclick="stepT6(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t6-next" onclick="stepT6(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="buildT6()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box"><div id="t6-mat"></div></div>
+                        <div class="code-box" id="t6-code"></div>
+                        <div class="calc-box" id="t6-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 7: ЛАБОРАТОРИЯ ЗА 6-ТЕ БАЗОВИ ЗАДАЧИ -->
+                <div class="tab-pane" id="tab-7">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🏆 Интерактивна визуализация на 6-те базови задачи</span>
+                        </div>
+
+                        <div class="controls">
+                            <button id="lab-btn-1" onclick="openTaskLab(1)">1. Съкровище</button>
+                            <button class="btn-slate" id="lab-btn-2" onclick="openTaskLab(2)">2. Колони</button>
+                            <button class="btn-slate" id="lab-btn-3" onclick="openTaskLab(3)">3. Магически кв.</button>
+                            <button class="btn-slate" id="lab-btn-4" onclick="openTaskLab(4)">4. Пясъчен часовник</button>
+                            <button class="btn-slate" id="lab-btn-5" onclick="openTaskLab(5)">5. Верт. змия</button>
+                            <button class="btn-slate" id="lab-btn-6" onclick="openTaskLab(6)">6. Рамки</button>
+                        </div>
+
+                        <div class="stage-box"><div id="lab-mat"></div></div>
+                        <div class="console-out" id="lab-out"></div>
+                        <div class="calc-box" id="lab-exp"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. ПОДВИЖЕН РАЗДЕЛИТЕЛ (50/50) И ПОМОЩНИ ФУНКЦИИ
+        // ==========================================
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const container = document.getElementById('lesson-container');
+        let isDragging = false;
+
+        function startResize(e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function doResize(clientX) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const halfResizer = resizer.offsetWidth / 2;
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(22, Math.min(78, pct));
+            leftPanel.style.width = 'calc(' + pct + '% - ' + halfResizer + 'px)';
+            rightPanel.style.width = 'calc(' + (100 - pct) + '% - ' + halfResizer + 'px)';
+        }
+
+        function stopResize() {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        }
+
+        resizer.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', (e) => doResize(e.clientX));
+        document.addEventListener('mouseup', stopResize);
+        resizer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startResize(e); }, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length === 1) doResize(e.touches[0].clientX); }, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        resizer.addEventListener('dblclick', () => {
+            const halfResizer = resizer.offsetWidth / 2;
+            leftPanel.style.width = 'calc(50% - ' + halfResizer + 'px)';
+            rightPanel.style.width = 'calc(50% - ' + halfResizer + 'px)';
+        });
+
+        function switchTab(num) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + num).classList.add('active');
+            document.getElementById('tab-btn-' + num).classList.add('active');
+        }
+
+        function renderCodeBox(boxId, linesArr, activeLine) {
+            const box = document.getElementById(boxId);
+            box.innerHTML = linesArr.map((txt, idx) => {
+                const ln = idx + 1;
+                const esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const cls = (ln === activeLine) ? 'code-line active-line' : 'code-line';
+                return '<div class="' + cls + '" id="' + boxId + '-ln-' + ln + '">' +
+                    '<span class="line-num">' + ln + '</span>' +
+                    '<span class="line-text">' + esc + '</span>' +
+                    '</div>';
+            }).join('');
+            const actEl = document.getElementById(boxId + '-ln-' + activeLine);
+            if (actEl) actEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        function renderMatrix(targetId, grid, cellClassifier) {
+            const rows = grid.length;
+            const cols = grid[0].length;
+            const el = document.getElementById(targetId);
+            let html = '<div class="matrix-wrap" style="grid-template-columns: 30px repeat(' + cols + ', 50px);">';
+            html += '<div></div>';
+            for (let j = 0; j < cols; j++) {
+                html += '<div class="idx-hdr">' + j + '</div>';
+            }
+            for (let i = 0; i < rows; i++) {
+                html += '<div class="idx-hdr">' + i + '</div>';
+                for (let j = 0; j < cols; j++) {
+                    const extraCls = cellClassifier ? cellClassifier(i, j, grid[i][j]) : '';
+                    const valDisp = (grid[i][j] === null || grid[i][j] === undefined) ? '' : grid[i][j];
+                    html += '<div class="m-cell ' + extraCls + '">' +
+                        '<span>' + valDisp + '</span>' +
+                        '<span class="coord">[' + i + '][' + j + ']</span>' +
+                        '</div>';
+                }
+            }
+            html += '</div>';
+            el.innerHTML = html;
+        }
+
+        // ==========================================
+        // ТАБ 1: suma.cpp
+        // ==========================================
+        const codeSuma = [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 105;',
+            'const int MAXM = 105;',
+            'int a[MAXN][MAXM];',
+            '',
+            'int main()',
+            '{',
+            '    int n, m;',
+            '    cin >> n >> m;',
+            '    for(int i = 0; i < n; i++)',
+            '        for(int j = 0; j < m; j++)',
+            '            cin >> a[i][j];',
+            '',
+            '    int total_sum = 0;',
+            '    for(int i = 0; i < n; i++)',
+            '    {',
+            '        int row_sum = 0;',
+            '        for(int j = 0; j < m; j++)',
+            '        {',
+            '            row_sum = row_sum + a[i][j];',
+            '            total_sum = total_sum + a[i][j];',
+            '        }',
+            '        cout << i << ": " << row_sum << "\\n";',
+            '    }',
+            '    cout << total_sum << "\\n";',
+            '}'
+        ];
+
+        const matSuma = [
+            [5, 2, 1, 4],
+            [3, 8, 2, 5],
+            [9, 1, 4, 4]
+        ];
+        let t1Steps = [];
+        let t1Idx = 0;
+
+        function buildT1() {
+            t1Steps = [{
+                line: 16, i: '-', j: '-', rsum: '-', tsum: 0, actRow: -1, actCol: -1, out: '',
+                exp: 'Прочитаме таблица с <code>n = 3</code> реда и <code>m = 4</code> колони и инициализираме <code>total_sum = 0</code>.'
+            }];
+            let total = 0;
+            let outLines = [];
+            for (let i = 0; i < 3; i++) {
+                let rsum = 0;
+                t1Steps.push({
+                    line: 19, i: i, j: '-', rsum: 0, tsum: total, actRow: i, actCol: -1, out: outLines.join('\n'),
+                    exp: 'Започваме ред <strong>i = ' + i + '</strong> и задължително зануляваме локалния акумулатор <code>row_sum = 0</code>!'
+                });
+                for (let j = 0; j < 4; j++) {
+                    rsum += matSuma[i][j];
+                    total += matSuma[i][j];
+                    t1Steps.push({
+                        line: 22, i: i, j: j, rsum: rsum, tsum: total, actRow: i, actCol: j, out: outLines.join('\n'),
+                        exp: 'Прибавяме клетка <code>a[' + i + '][' + j + '] = ' + matSuma[i][j] + '</code>: <code>row_sum = ' + rsum + '</code>, <code>total_sum = ' + total + '</code>.'
+                    });
+                }
+                outLines.push(i + ': ' + rsum);
+                t1Steps.push({
+                    line: 25, i: i, j: 'Край на реда', rsum: rsum, tsum: total, actRow: i, actCol: -1, out: outLines.join('\n'),
+                    exp: 'Отпечатваме сумата на ред <code>' + i + '</code>: <strong>' + rsum + '</strong>.'
+                });
+            }
+            outLines.push(String(total));
+            t1Steps.push({
+                line: 27, i: 'Край', j: '-', rsum: '-', tsum: total, actRow: -1, actCol: -1, out: outLines.join('\n'),
+                exp: '✅ Обхождането по редове приключи! Отпечатваме общата сума на всички елементи: <strong>' + total + '</strong>.'
+            });
+            t1Idx = 0;
+            renderT1();
+        }
+
+        function renderT1() {
+            const s = t1Steps[t1Idx];
+            document.getElementById('t1-lbl').innerText = 'Стъпка ' + (t1Idx + 1) + ' от ' + t1Steps.length;
+            document.getElementById('t1-i').innerText = s.i;
+            document.getElementById('t1-j').innerText = s.j;
+            document.getElementById('t1-rsum').innerText = s.rsum;
+            document.getElementById('t1-tsum').innerText = s.tsum;
+
+            renderMatrix('t1-mat', matSuma, (i, j) => {
+                if (i === s.actRow && j === s.actCol) return 'active-cell';
+                if (i === s.actRow) return 'blue-cell';
+                if (typeof s.actRow === 'number' && s.actRow >= 0 && i < s.actRow) return 'done-cell';
+                return '';
+            });
+
+            renderCodeBox('t1-code', codeSuma, s.line);
+            document.getElementById('t1-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t1-exp').innerHTML = s.exp;
+            document.getElementById('t1-prev').disabled = (t1Idx === 0);
+            document.getElementById('t1-next').disabled = (t1Idx === t1Steps.length - 1);
+        }
+        function stepT1(d) { t1Idx = Math.max(0, Math.min(t1Steps.length - 1, t1Idx + d)); renderT1(); }
+        function resetT1() { t1Idx = 0; renderT1(); }
+
+        // ==========================================
+        // ТАБ 2: maxel.cpp
+        // ==========================================
+        const codeMaxel = [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 105, MAXM = 105;',
+            'int a[MAXN][MAXM];',
+            '',
+            'int main()',
+            '{',
+            '    int n, m; cin >> n >> m;',
+            '    for(int i = 0; i < n; i++)',
+            '        for(int j = 0; j < m; j++) cin >> a[i][j];',
+            '',
+            '    for(int j = 0; j < m; j++)',
+            '    {',
+            '        int col_sum = 0;',
+            '        for(int i = 0; i < n; i++)',
+            '            col_sum = col_sum + a[i][j];',
+            '        cout << col_sum << " ";',
+            '    }',
+            '    cout << "\\n";',
+            '',
+            '    int max_val = a[0][0], max_row = 0, max_col = 0;',
+            '    for(int i = 0; i < n; i++)',
+            '        for(int j = 0; j < m; j++)',
+            '            if(a[i][j] > max_val)',
+            '            {',
+            '                max_val = a[i][j];',
+            '                max_row = i; max_col = j;',
+            '            }',
+            '    cout << "MaxVal: " << max_val << " Row: " << max_row << ", Col: " << max_col;',
+            '}'
+        ];
+
+        const matMaxel = [
+            [-4, 12, 7],
+            [19, -2, 25],
+            [8, 25, 10]
+        ];
+        let t2Steps = [];
+        let t2Idx = 0;
+
+        function buildT2() {
+            t2Steps = [];
+            let colOut = [];
+            for (let j = 0; j < 3; j++) {
+                let csum = 0;
+                for (let i = 0; i < 3; i++) csum += matMaxel[i][j];
+                colOut.push(csum);
+                t2Steps.push({
+                    line: 18, ij: 'Колона j = ' + j, csum: csum, mval: '-', mpos: '-',
+                    colHighlight: j, actCell: null, bestCell: null, out: colOut.join(' '),
+                    exp: 'Обхождаме вертикално <strong>колона j = ' + j + '</strong> отгоре надолу (<code>i = 0..2</code>) и намираме <code>col_sum = ' + csum + '</code>.'
+                });
+            }
+
+            let mv = matMaxel[0][0], mr = 0, mc = 0;
+            t2Steps.push({
+                line: 22, ij: '(0, 0)', csum: '-', mval: mv, mpos: '(0, 0)',
+                colHighlight: -1, actCell: [0, 0], bestCell: [0, 0], out: colOut.join(' '),
+                exp: 'Задаваме начален максимум от първата клетка: <code>max_val = a[0][0] = ' + mv + '</code> на позиция <code>(0, 0)</code>.'
+            });
+
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) {
+                    if (i === 0 && j === 0) continue;
+                    const v = matMaxel[i][j];
+                    if (v > mv) {
+                        mv = v; mr = i; mc = j;
+                        t2Steps.push({
+                            line: 27, ij: '(' + i + ', ' + j + ')', csum: '-', mval: mv, mpos: '(' + mr + ', ' + mc + ')',
+                            colHighlight: -1, actCell: [i, j], bestCell: [mr, mc], out: colOut.join(' '),
+                            exp: 'Открихме <strong>нов рекорд</strong>! <code>a[' + i + '][' + j + '] = ' + v + ' &gt; max_val</code> &rarr; обновяваме <code>max_val = ' + mv + '</code> и координати <code>(' + mr + ', ' + mc + ')</code>.'
+                        });
+                    } else if (v === mv) {
+                        t2Steps.push({
+                            line: 25, ij: '(' + i + ', ' + j + ')', csum: '-', mval: mv, mpos: '(' + mr + ', ' + mc + ')',
+                            colHighlight: -1, actCell: [i, j], bestCell: [mr, mc], out: colOut.join(' '),
+                            exp: 'Забележете: <code>a[' + i + '][' + j + '] = ' + v + '</code> е равно на <code>max_val</code>, но проверката е строго <code>&gt;</code>, затова се запазва първото срещане на <code>(' + mr + ', ' + mc + ')</code>!'
+                        });
+                    }
+                }
+            }
+
+            const finalOut = colOut.join(' ') + '\nMaxVal: ' + mv + ' Row: ' + mr + ', Col: ' + mc;
+            t2Steps.push({
+                line: 30, ij: 'Финал', csum: '-', mval: mv, mpos: '(' + mr + ', ' + mc + ')',
+                colHighlight: -1, actCell: null, bestCell: [mr, mc], out: finalOut,
+                exp: '✅ Най-големият елемент е <strong>' + mv + '</strong> на ред <strong>' + mr + '</strong> и колона <strong>' + mc + '</strong>!'
+            });
+            t2Idx = 0;
+            renderT2();
+        }
+
+        function renderT2() {
+            const s = t2Steps[t2Idx];
+            document.getElementById('t2-lbl').innerText = 'Стъпка ' + (t2Idx + 1) + ' от ' + t2Steps.length;
+            document.getElementById('t2-ij').innerText = s.ij;
+            document.getElementById('t2-csum').innerText = s.csum;
+            document.getElementById('t2-mval').innerText = s.mval;
+            document.getElementById('t2-mpos').innerText = s.mpos;
+
+            renderMatrix('t2-mat', matMaxel, (i, j) => {
+                if (s.actCell && s.actCell[0] === i && s.actCell[1] === j) return 'active-cell';
+                if (s.bestCell && s.bestCell[0] === i && s.bestCell[1] === j) return 'done-cell';
+                if (j === s.colHighlight) return 'blue-cell';
+                return '';
+            });
+
+            renderCodeBox('t2-code', codeMaxel, s.line);
+            document.getElementById('t2-out').innerText = 'Изход на екрана:\n' + s.out;
+            document.getElementById('t2-exp').innerHTML = s.exp;
+            document.getElementById('t2-prev').disabled = (t2Idx === 0);
+            document.getElementById('t2-next').disabled = (t2Idx === t2Steps.length - 1);
+        }
+        function stepT2(d) { t2Idx = Math.max(0, Math.min(t2Steps.length - 1, t2Idx + d)); renderT2(); }
+        function resetT2() { t2Idx = 0; renderT2(); }
+
+        // ==========================================
+        // ТАБ 3: sym.cpp
+        // ==========================================
+        const codeSym = [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 105;',
+            'int a[MAXN][MAXN];',
+            '',
+            'int main()',
+            '{',
+            '    int n; cin >> n;',
+            '    for(int i = 0; i < n; i++)',
+            '        for(int j = 0; j < n; j++) cin >> a[i][j];',
+            '',
+            '    int main_diag_sum = 0, sec_diag_sum = 0;',
+            '    for(int i = 0; i < n; i++)',
+            '    {',
+            '        main_diag_sum = main_diag_sum + a[i][i];',
+            '        sec_diag_sum = sec_diag_sum + a[i][n - 1 - i];',
+            '    }',
+            '    int above_main_sum = 0;',
+            '    bool is_symmetric = true;',
+            '    for(int i = 0; i < n; i++)',
+            '    {',
+            '        for(int j = i + 1; j < n; j++)',
+            '        {',
+            '            above_main_sum = above_main_sum + a[i][j];',
+            '            if(a[i][j] != a[j][i]) is_symmetric = false;',
+            '        }',
+            '    }',
+            '    cout << "main: " << main_diag_sum << "\\nsec: " << sec_diag_sum << "\\n";',
+            '    cout << "above: " << above_main_sum << "\\n";',
+            '    if(is_symmetric) cout << "sym\\n"; else cout << "not sym\\n";',
+            '}'
+        ];
+
+        let matSym = [];
+        let t3Steps = [];
+        let t3Idx = 0;
+
+        function loadT3Preset(isSym) {
+            document.getElementById('t3-m1').className = isSym ? '' : 'btn-slate';
+            document.getElementById('t3-m2').className = !isSym ? '' : 'btn-slate';
+            matSym = isSym
+                ? [[4, 7, 2], [7, 5, 9], [2, 9, 1]]
+                : [[4, 7, 2], [7, 5, 8], [2, 9, 1]];
+
+            t3Steps = [];
+            let md = 0, sd = 0;
+            for (let i = 0; i < 3; i++) {
+                md += matSym[i][i];
+                sd += matSym[i][2 - i];
+                t3Steps.push({
+                    line: 16, md, sd, ab: 0, sym: true, mode: 'diag', idx: i, out: '',
+                    exp: 'С един цикъл при <strong>i = ' + i + '</strong> вземаме главния диагонал <code>a[' + i + '][' + i + '] = ' + matSym[i][i] + '</code> и второстепенния <code>a[' + i + '][' + (2 - i) + '] = ' + matSym[i][2 - i] + '</code>.'
+                });
+            }
+
+            let ab = 0;
+            let sym = true;
+            for (let i = 0; i < 3; i++) {
+                for (let j = i + 1; j < 3; j++) {
+                    ab += matSym[i][j];
+                    const eq = (matSym[i][j] === matSym[j][i]);
+                    if (!eq) sym = false;
+                    t3Steps.push({
+                        line: 26, md, sd, ab, sym, mode: 'pair', pair: [[i, j], [j, i]], out: '',
+                        exp: 'Клетка над главния диагонал <code>a[' + i + '][' + j + '] = ' + matSym[i][j] + '</code> (<code>above_main_sum = ' + ab + '</code>). Сравняваме с огледалната ѝ <code>a[' + j + '][' + i + '] = ' + matSym[j][i] + '</code> &rarr; ' + (eq ? '<strong style="color:var(--success);">равни са!</strong>' : '<strong style="color:var(--danger);">различни са (is_symmetric = false)!</strong>')
+                    });
+                }
+            }
+
+            const outStr = 'main: ' + md + '\nsec: ' + sd + '\nabove: ' + ab + '\n' + (sym ? 'sym' : 'not sym');
+            t3Steps.push({
+                line: 31, md, sd, ab, sym, mode: 'done', out: outStr,
+                exp: '✅ Всички суми по диагоналите и проверката за симетричност са изчислени!'
+            });
+            t3Idx = 0;
+            renderT3();
+        }
+
+        function renderT3() {
+            const s = t3Steps[t3Idx];
+            document.getElementById('t3-lbl').innerText = 'Стъпка ' + (t3Idx + 1) + ' от ' + t3Steps.length;
+            document.getElementById('t3-md').innerText = s.md;
+            document.getElementById('t3-sd').innerText = s.sd;
+            document.getElementById('t3-ab').innerText = s.ab;
+            document.getElementById('t3-sym').innerText = s.sym ? 'true' : 'false';
+            document.getElementById('t3-sym').style.color = s.sym ? 'var(--success)' : 'var(--danger)';
+
+            renderMatrix('t3-mat', matSym, (i, j) => {
+                if (s.mode === 'diag') {
+                    if (i === s.idx && j === s.idx) return 'active-cell';
+                    if (i === s.idx && j === 2 - s.idx) return 'purple-cell';
+                    if (i === j) return 'done-cell';
+                } else if (s.mode === 'pair') {
+                    if (i === s.pair[0][0] && j === s.pair[0][1]) return 'active-cell';
+                    if (i === s.pair[1][0] && j === s.pair[1][1]) return 'blue-cell';
+                    if (i === j) return 'done-cell';
+                }
+                return '';
+            });
+
+            renderCodeBox('t3-code', codeSym, s.line);
+            document.getElementById('t3-out').innerText = 'Изход на екрана:\n' + (s.out || '(изчислява се...)');
+            document.getElementById('t3-exp').innerHTML = s.exp;
+            document.getElementById('t3-prev').disabled = (t3Idx === 0);
+            document.getElementById('t3-next').disabled = (t3Idx === t3Steps.length - 1);
+        }
+        function stepT3(d) { t3Idx = Math.max(0, Math.min(t3Steps.length - 1, t3Idx + d)); renderT3(); }
+
+        // ==========================================
+        // ТАБ 4: rows.cpp, cols.cpp, snake.cpp
+        // ==========================================
+        let t4Mode = 'snake';
+        let t4Steps = [];
+        let t4Idx = 0;
+        let t4CodeLines = [];
+
+        function setT4Mode(m) {
+            t4Mode = m;
+            document.getElementById('t4-btn-rows').className = (m === 'rows') ? '' : 'btn-slate';
+            document.getElementById('t4-btn-cols').className = (m === 'cols') ? '' : 'btn-slate';
+            document.getElementById('t4-btn-snake').className = (m === 'snake') ? '' : 'btn-slate';
+            buildT4();
+        }
+
+        function buildT4() {
+            const R = 3, C = 4;
+            const g = Array.from({ length: R }, () => new Array(C).fill(null));
+            t4Steps = [];
+            let br = 1;
+
+            if (t4Mode === 'rows') {
+                t4CodeLines = [
+                    'int br = 1;',
+                    'for(int i = 0; i < n; i++)',
+                    '{',
+                    '    for(int j = 0; j < m; j++)',
+                    '    {',
+                    '        r[i][j] = br;',
+                    '        br++;',
+                    '    }',
+                    '}'
+                ];
+                for (let i = 0; i < R; i++) {
+                    for (let j = 0; j < C; j++) {
+                        g[i][j] = br;
+                        t4Steps.push({
+                            line: 6, i, j, br, snap: g.map(r => [...r]),
+                            exp: 'По редове: Записваме <code>r[' + i + '][' + j + '] = ' + br + '</code> и увеличаваме брояча.'
+                        });
+                        br++;
+                    }
+                }
+            } else if (t4Mode === 'cols') {
+                t4CodeLines = [
+                    'int br = 1;',
+                    'for(int j = 0; j < m; j++) // Външният цикъл е по колоните j!',
+                    '{',
+                    '    for(int i = 0; i < n; i++)',
+                    '    {',
+                    '        c[i][j] = br;',
+                    '        br++;',
+                    '    }',
+                    '}'
+                ];
+                for (let j = 0; j < C; j++) {
+                    for (let i = 0; i < R; i++) {
+                        g[i][j] = br;
+                        t4Steps.push({
+                            line: 6, i, j, br, snap: g.map(r => [...r]),
+                            exp: 'По колони: Пълним колона <code>j = ' + j + '</code> отгоре надолу &rarr; <code>c[' + i + '][' + j + '] = ' + br + '</code>.'
+                        });
+                        br++;
+                    }
+                }
+            } else {
+                t4CodeLines = [
+                    'int br = 1;',
+                    'for(int i = 0; i < n; i++)',
+                    '{',
+                    '    if(i % 2 == 0)',
+                    '        for(int j = 0; j < m; j++) { a[i][j] = br; br++; }',
+                    '    else',
+                    '        for(int j = m - 1; j >= 0; j--) { a[i][j] = br; br++; }',
+                    '}'
+                ];
+                for (let i = 0; i < R; i++) {
+                    if (i % 2 === 0) {
+                        for (let j = 0; j < C; j++) {
+                            g[i][j] = br;
+                            t4Steps.push({
+                                line: 5, i, j, br, snap: g.map(r => [...r]),
+                                exp: 'Ред <strong>i = ' + i + ' е четен</strong> &rarr; движим се отляво надясно: <code>a[' + i + '][' + j + '] = ' + br + '</code>.'
+                            });
+                            br++;
+                        }
+                    } else {
+                        for (let j = C - 1; j >= 0; j--) {
+                            g[i][j] = br;
+                            t4Steps.push({
+                                line: 7, i, j, br, snap: g.map(r => [...r]),
+                                exp: 'Ред <strong>i = ' + i + ' е нечетен</strong> &rarr; обръщаме посоката отдясно наляво: <code>a[' + i + '][' + j + '] = ' + br + '</code>!'
+                            });
+                            br++;
+                        }
+                    }
+                }
+            }
+            t4Idx = 0;
+            renderT4();
+        }
+
+        function renderT4() {
+            const s = t4Steps[t4Idx];
+            document.getElementById('t4-lbl').innerText = 'Клетка ' + (t4Idx + 1) + ' от ' + t4Steps.length;
+            document.getElementById('t4-mode').innerText = t4Mode + '.cpp';
+            document.getElementById('t4-i').innerText = s.i;
+            document.getElementById('t4-j').innerText = s.j;
+            document.getElementById('t4-br').innerText = s.br;
+
+            renderMatrix('t4-mat', s.snap, (i, j, val) => {
+                if (i === s.i && j === s.j) return 'active-cell';
+                if (val !== null) return 'done-cell';
+                return '';
+            });
+
+            renderCodeBox('t4-code', t4CodeLines, s.line);
+            document.getElementById('t4-exp').innerHTML = s.exp;
+            document.getElementById('t4-prev').disabled = (t4Idx === 0);
+            document.getElementById('t4-next').disabled = (t4Idx === t4Steps.length - 1);
+        }
+        function stepT4(d) { t4Idx = Math.max(0, Math.min(t4Steps.length - 1, t4Idx + d)); renderT4(); }
+
+        // ==========================================
+        // ТАБ 5: chess.cpp & zones.cpp
+        // ==========================================
+        let t5Mode = 'chess';
+        let t5Steps = [];
+        let t5Idx = 0;
+        let t5CodeLines = [];
+
+        function setT5Mode(m) {
+            t5Mode = m;
+            document.getElementById('t5-btn-chess').className = (m === 'chess') ? '' : 'btn-slate';
+            document.getElementById('t5-btn-zones').className = (m === 'zones') ? '' : 'btn-slate';
+
+            const N = 4;
+            const g = Array.from({ length: N }, () => new Array(N).fill(null));
+            t5Steps = [];
+
+            if (m === 'chess') {
+                t5CodeLines = [
+                    'for(int i = 0; i < n; i++)',
+                    '{',
+                    '    for(int j = 0; j < n; j++)',
+                    '    {',
+                    '        if((i + j) % 2 == 0) c[i][j] = 1;',
+                    '        else c[i][j] = 0;',
+                    '    }',
+                    '}'
+                ];
+                for (let i = 0; i < N; i++) {
+                    for (let j = 0; j < N; j++) {
+                        g[i][j] = ((i + j) % 2 === 0) ? 1 : 0;
+                    }
+                    t5Steps.push({
+                        line: 5, rowDone: i, snap: g.map(r => [...r]),
+                        ij: 'Ред i = ' + i, cond: '(i + j) % 2 == 0', val: '1 или 0',
+                        exp: 'Запълваме ред <strong>i = ' + i + '</strong>: клетките с четен сбор <code>i + j</code> получават <code>1</code> (зелено), а с нечетен сбор — <code>0</code> (синьо).'
+                    });
+                }
+            } else {
+                t5CodeLines = [
+                    'for(int i = 0; i < n; i++)',
+                    '{',
+                    '    for(int j = 0; j < n; j++)',
+                    '    {',
+                    '        if(i == j) a[i][j] = 0;      // Главен диагонал',
+                    '        else if(i < j) a[i][j] = 1;  // Над главния диагонал',
+                    '        else a[i][j] = 2;            // Под главния диагонал',
+                    '    }',
+                    '}'
+                ];
+                for (let i = 0; i < N; i++) {
+                    for (let j = 0; j < N; j++) {
+                        g[i][j] = (i === j) ? 0 : (i < j ? 1 : 2);
+                    }
+                    t5Steps.push({
+                        line: 6, rowDone: i, snap: g.map(r => [...r]),
+                        ij: 'Ред i = ' + i, cond: 'i == j / i < j / i > j', val: '0, 1, 2',
+                        exp: 'В ред <strong>i = ' + i + '</strong>: на <code>a[' + i + '][' + i + ']</code> слагаме <code>0</code>, вдясно (<code>i &lt; j</code>) слагаме <code>1</code>, а вляво (<code>i &gt; j</code>) слагаме <code>2</code>.'
+                    });
+                }
+            }
+            t5Idx = 0;
+            renderT5();
+        }
+
+        function renderT5() {
+            const s = t5Steps[t5Idx];
+            document.getElementById('t5-lbl').innerText = 'Ред ' + (t5Idx + 1) + ' от ' + t5Steps.length;
+            document.getElementById('t5-file').innerText = t5Mode + '.cpp';
+            document.getElementById('t5-ij').innerText = s.ij;
+            document.getElementById('t5-cond').innerText = s.cond;
+            document.getElementById('t5-val').innerText = s.val;
+
+            renderMatrix('t5-mat', s.snap, (i, j, val) => {
+                if (val === null) return '';
+                if (t5Mode === 'chess') return val === 1 ? 'done-cell' : 'blue-cell';
+                if (val === 0) return 'active-cell';
+                if (val === 1) return 'blue-cell';
+                return 'purple-cell';
+            });
+
+            renderCodeBox('t5-code', t5CodeLines, s.line);
+            document.getElementById('t5-exp').innerHTML = s.exp;
+            document.getElementById('t5-prev').disabled = (t5Idx === 0);
+            document.getElementById('t5-next').disabled = (t5Idx === t5Steps.length - 1);
+        }
+        function stepT5(d) { t5Idx = Math.max(0, Math.min(t5Steps.length - 1, t5Idx + d)); renderT5(); }
+
+        // ==========================================
+        // ТАБ 6: diag.cpp & spiral.cpp
+        // ==========================================
+        let t6Mode = 'spiral';
+        let t6Steps = [];
+        let t6Idx = 0;
+        let t6CodeLines = [];
+
+        function setT6Mode(m) {
+            t6Mode = m;
+            document.getElementById('t6-btn-diag').className = (m === 'diag') ? '' : 'btn-slate';
+            document.getElementById('t6-btn-spiral').className = (m === 'spiral') ? '' : 'btn-slate';
+            buildT6();
+        }
+
+        function buildT6() {
+            const n = 3, m = 4;
+            const g = Array.from({ length: n }, () => new Array(m).fill(null));
+            t6Steps = [];
+            let br = 1;
+
+            if (t6Mode === 'diag') {
+                document.getElementById('t6-k1-lbl').innerText = 'Сбор s = i + j';
+                document.getElementById('t6-k2-lbl').innerText = 'j = s - i';
+                t6CodeLines = [
+                    'int br = 1;',
+                    'for(int s = 0; s <= n + m - 2; s++)',
+                    '{',
+                    '    for(int i = 0; i < n; i++)',
+                    '    {',
+                    '        int j = s - i;',
+                    '        if(j >= 0 && j < m) { a[i][j] = br; br++; }',
+                    '    }',
+                    '}'
+                ];
+                for (let s = 0; s <= n + m - 2; s++) {
+                    for (let i = 0; i < n; i++) {
+                        const j = s - i;
+                        if (j >= 0 && j < m) {
+                            g[i][j] = br;
+                            t6Steps.push({
+                                line: 7, k1: 's = ' + s, k2: 'j = ' + s + ' - ' + i + ' = ' + j,
+                                i, j, br, snap: g.map(r => [...r]), curS: s,
+                                exp: 'Диагонал със сбор <strong>s = ' + s + '</strong>: за ред <code>i = ' + i + '</code> намираме валидна колона <code>j = ' + j + '</code> и записваме <strong>' + br + '</strong>.'
+                            });
+                            br++;
+                        }
+                    }
+                }
+            } else {
+                document.getElementById('t6-k1-lbl').innerText = 'top .. bottom';
+                document.getElementById('t6-k2-lbl').innerText = 'left .. right';
+                t6CodeLines = [
+                    'int top = 0, bottom = n - 1, left = 0, right = m - 1, br = 1;',
+                    'while(br <= n * m)',
+                    '{',
+                    '    for(int j = left; j <= right && br <= n * m; j++) a[top][j] = br++;',
+                    '    top++;',
+                    '    for(int i = top; i <= bottom && br <= n * m; i++) a[i][right] = br++;',
+                    '    right--;',
+                    '    for(int j = right; j >= left && br <= n * m; j--) a[bottom][j] = br++;',
+                    '    bottom--;',
+                    '    for(int i = bottom; i >= top && br <= n * m; i--) a[i][left] = br++;',
+                    '    left++;',
+                    '}'
+                ];
+                let top = 0, bottom = n - 1, left = 0, right = m - 1;
+                while (br <= n * m) {
+                    for (let j = left; j <= right && br <= n * m; j++) {
+                        g[top][j] = br;
+                        t6Steps.push({
+                            line: 4, k1: top + '..' + bottom, k2: left + '..' + right, i: top, j, br,
+                            bounds: [top, bottom, left, right], snap: g.map(r => [...r]),
+                            exp: '➡️ Движение <strong>надясно по горната стена top = ' + top + '</strong>: поставяме <code>a[' + top + '][' + j + '] = ' + br + '</code>.'
+                        });
+                        br++;
+                    }
+                    top++;
+                    for (let i = top; i <= bottom && br <= n * m; i++) {
+                        g[i][right] = br;
+                        t6Steps.push({
+                            line: 6, k1: top + '..' + bottom, k2: left + '..' + right, i, j: right, br,
+                            bounds: [top, bottom, left, right], snap: g.map(r => [...r]),
+                            exp: '⬇️ Движение <strong>надолу по дясната стена right = ' + right + '</strong>: поставяме <code>a[' + i + '][' + right + '] = ' + br + '</code>.'
+                        });
+                        br++;
+                    }
+                    right--;
+                    for (let j = right; j >= left && br <= n * m; j--) {
+                        g[bottom][j] = br;
+                        t6Steps.push({
+                            line: 8, k1: top + '..' + bottom, k2: left + '..' + right, i: bottom, j, br,
+                            bounds: [top, bottom, left, right], snap: g.map(r => [...r]),
+                            exp: '⬅️ Движение <strong>наляво по долната стена bottom = ' + bottom + '</strong>: поставяме <code>a[' + bottom + '][' + j + '] = ' + br + '</code>.'
+                        });
+                        br++;
+                    }
+                    bottom--;
+                    for (let i = bottom; i >= top && br <= n * m; i--) {
+                        g[i][left] = br;
+                        t6Steps.push({
+                            line: 10, k1: top + '..' + bottom, k2: left + '..' + right, i, j: left, br,
+                            bounds: [top, bottom, left, right], snap: g.map(r => [...r]),
+                            exp: '⬆️ Движение <strong>нагоре по лявата стена left = ' + left + '</strong>: поставяме <code>a[' + i + '][' + left + '] = ' + br + '</code>.'
+                        });
+                        br++;
+                    }
+                    left++;
+                }
+            }
+            t6Idx = 0;
+            renderT6();
+        }
+
+        function renderT6() {
+            const s = t6Steps[t6Idx];
+            document.getElementById('t6-lbl').innerText = 'Клетка ' + (t6Idx + 1) + ' от ' + t6Steps.length;
+            document.getElementById('t6-k1').innerText = s.k1;
+            document.getElementById('t6-k2').innerText = s.k2;
+            document.getElementById('t6-ij').innerText = '(' + s.i + ', ' + s.j + ')';
+            document.getElementById('t6-br').innerText = s.br;
+
+            renderMatrix('t6-mat', s.snap, (i, j, val) => {
+                if (i === s.i && j === s.j) return 'active-cell';
+                if (t6Mode === 'diag' && val !== null && (i + j === s.curS)) return 'blue-cell';
+                if (val !== null) return 'done-cell';
+                if (t6Mode === 'spiral' && s.bounds && i >= s.bounds[0] && i <= s.bounds[1] && j >= s.bounds[2] && j <= s.bounds[3]) return 'wall-frame';
+                return '';
+            });
+
+            renderCodeBox('t6-code', t6CodeLines, s.line);
+            document.getElementById('t6-exp').innerHTML = s.exp;
+            document.getElementById('t6-prev').disabled = (t6Idx === 0);
+            document.getElementById('t6-next').disabled = (t6Idx === t6Steps.length - 1);
+        }
+        function stepT6(d) { t6Idx = Math.max(0, Math.min(t6Steps.length - 1, t6Idx + d)); renderT6(); }
+
+        // ==========================================
+        // ТАБ 7: ЛАБОРАТОРИЯ ЗА 6-ТЕ БАЗОВИ ЗАДАЧИ
+        // ==========================================
+        function openTaskLab(num) {
+            switchTab(7);
+            for (let k = 1; k <= 6; k++) {
+                document.getElementById('lab-btn-' + k).className = (k === num) ? '' : 'btn-slate';
+            }
+
+            if (num === 1) {
+                const m = [[5, 2, 1, 4], [3, 8, 2, 5], [9, 1, 4, 4]];
+                renderMatrix('lab-mat', m, (i) => i === 1 ? 'active-cell' : 'blue-cell');
+                document.getElementById('lab-out').innerText = 'Изход: 1 18';
+                document.getElementById('lab-exp').innerHTML = '<strong>Задача 1 (Съкровището на редовете):</strong> Ред 0 има сума <code>12</code>, ред 1 има сума <code>18</code>, ред 2 също има сума <code>18</code>. Тъй като проверяваме строго с <code>if (rowSum &gt; bestSum)</code>, печели най-горният ред с максимална сума: <strong>ред 1 със сума 18</strong>!';
+            } else if (num === 2) {
+                const m = [[4, 9, 1, 7], [8, 3, 5, 7], [2, 6, 5, 1]];
+                const bestPos = [[1, 0], [0, 1], [1, 2], [0, 3]];
+                renderMatrix('lab-mat', m, (i, j) => bestPos.some(p => p[0] === i && p[1] === j) ? 'active-cell' : '');
+                document.getElementById('lab-out').innerText = 'Изход: 8 9 5 7';
+                document.getElementById('lab-exp').innerHTML = '<strong>Задача 2 (Рекорди по колони):</strong> За всяка колона <code>j</code> обхождаме вертикално елементите ѝ и намираме рекордите: <strong>8, 9, 5 и 7</strong>.';
+            } else if (num === 3) {
+                const m = [[8, 1, 6], [3, 5, 7], [4, 9, 2]];
+                renderMatrix('lab-mat', m, (i, j) => (i === j || i + j === 2) ? 'done-cell' : 'blue-cell');
+                document.getElementById('lab-out').innerText = 'Изход: YES 15';
+                document.getElementById('lab-exp').innerHTML = '<strong>Задача 3 (Магически квадрат):</strong> Всеки от трите реда, всяка от трите колони, главният диагонал (<code>8+5+2=15</code>) и второстепенният диагонал (<code>6+5+4=15</code>) имат една и съща сума <strong>targetSum = 15</strong>!';
+            } else if (num === 4) {
+                const m = [
+                    [2, 5, 3, 1, 4],
+                    [9, 4, 8, 2, 6],
+                    [1, 6, 7, 3, 5],
+                    [4, 2, 1, 9, 8],
+                    [3, 7, 2, 4, 1]
+                ];
+                let sum = 0;
+                const N = 5;
+                for (let i = 0; i < N; i++) {
+                    for (let j = 0; j < N; j++) {
+                        if ((i <= j && i + j <= N - 1) || (i >= j && i + j >= N - 1)) sum += m[i][j];
+                    }
+                }
+                renderMatrix('lab-mat', m, (i, j) => ((i <= j && i + j <= N - 1) || (i >= j && i + j >= N - 1)) ? 'active-cell' : '');
+                document.getElementById('lab-out').innerText = 'Пример 5x5 -> Сума на пясъчния часовник: ' + sum + ' (за примера 3x3 от условието изходът е 28)';
+                document.getElementById('lab-exp').innerHTML = '<strong>Задача 4 (Пясъчен часовник):</strong> Оцветените клетки удовлетворяват условието за горния триъгълник <code>(i &le; j &amp;&amp; i + j &le; n - 1)</code> ИЛИ за долния триъгълник <code>(i &ge; j &amp;&amp; i + j &ge; n - 1)</code>, като центърът се брои точно веднъж!';
+            } else if (num === 5) {
+                const m = [[1, 6, 7, 12], [2, 5, 8, 11], [3, 4, 9, 10]];
+                renderMatrix('lab-mat', m, (i, j) => (j % 2 === 0) ? 'done-cell' : 'blue-cell');
+                document.getElementById('lab-out').innerText = 'Изход за 3x4:\n1 6 7 12\n2 5 8 11\n3 4 9 10';
+                document.getElementById('lab-exp').innerHTML = '<strong>Задача 5 (Вертикална змия):</strong> Зелените (четни) колони се спускат отгоре надолу, а сините (нечетни) колони се изкачват отдолу нагоре!';
+            } else {
+                const N = 5;
+                const m = Array.from({ length: N }, (_, i) =>
+                    Array.from({ length: N }, (__, j) => 1 + Math.min(i, j, N - 1 - i, N - 1 - j))
+                );
+                renderMatrix('lab-mat', m, (i, j, v) => v === 1 ? 'blue-cell' : (v === 2 ? 'done-cell' : 'active-cell'));
+                document.getElementById('lab-out').innerText = 'Изход за n = 5:\n1 1 1 1 1\n1 2 2 2 1\n1 2 3 2 1\n1 2 2 2 1\n1 1 1 1 1';
+                document.getElementById('lab-exp').innerHTML = '<strong>Задача 6 (Концентрични рамки):</strong> За всяка клетка <code>(i, j)</code> стойността се пресмята за константно време с формулата <code>1 + min({i, j, n - 1 - i, n - 1 - j})</code>!';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildT1();
+            buildT2();
+            loadT3Preset(true);
+            setT4Mode('snake');
+            setT5Mode('chess');
+            setT6Mode('spiral');
+            openTaskLab(1);
+            switchTab(1);
+        });
+    </script>
+</body>
+
+</html>
