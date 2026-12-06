@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 9 (С): Алчни алгоритми (Greedy) - Algorithma 13</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #10b981;       /* Зелен акцент за Група C */
+            --accent-hover: #059669;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #0f172a;
+            --panel-bg: #162032;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --highlight: #3b82f6;    /* Син акцент за лого и задачи */
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background-color: rgba(11, 17, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.95rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--highlight); }
+        .logo svg { width: 24px; height: 24px; color: var(--highlight); }
+
+        .header-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.3rem 0.95rem;
+            border-radius: 1.25rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-controls a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-left: 1.5rem;
+            transition: color 0.2s;
+        }
+
+        .nav-controls a:hover {
+            color: var(--accent);
+        }
+
+        /* ДВУПАНЕЛЕН КОНТЕЙНЕР С ТОЧНО ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) */
+        .lesson-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        .left-panel {
+            width: calc(50% - 5px);
+            min-width: 270px;
+            max-width: calc(80% - 5px);
+            padding: 2.3rem 2.5rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            scroll-behavior: smooth;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 10px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .resizer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(16, 185, 129, 0.35);
+            transition: background-color 0.2s;
+        }
+
+        .resizer::after {
+            content: '||';
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background-color: var(--bg-secondary);
+            padding: 6px 0;
+            z-index: 1;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .resizer:hover::before, .resizer.dragging::before {
+            background-color: #000;
+        }
+
+        .resizer:hover::after, .resizer.dragging::after {
+            color: #000;
+            background-color: var(--accent);
+        }
+
+        .right-panel {
+            width: calc(50% - 5px);
+            min-width: 270px;
+            max-width: calc(80% - 5px);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* ТИПОГРАФИЯ В ЛЕВИЯ ПАНЕЛ */
+        .lesson-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(16, 185, 129, 0.3);
+            padding-bottom: 1.4rem;
+        }
+
+        .lesson-header h1 {
+            font-size: 2.05rem;
+            color: var(--accent);
+            margin-bottom: 0.85rem;
+            line-height: 1.25;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-family: 'Consolas', monospace;
+            background: var(--code-bg);
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .section-block {
+            margin-bottom: 2.6rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.4rem 0 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin: 0;
+        }
+
+        h3 {
+            font-size: 1.08rem;
+            color: #34d399;
+            margin: 1.2rem 0 0.5rem 0;
+        }
+
+        .btn-try-right {
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.32rem 0.78rem;
+            border-radius: 0.45rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-try-right:hover {
+            background: var(--accent);
+            color: #000;
+        }
+
+        p { margin-bottom: 0.9rem; color: #cbd5e1; font-size: 1.01rem; }
+        ul, ol { margin-bottom: 1.2rem; padding-left: 1.5rem; color: #cbd5e1; }
+        li { margin-bottom: 0.45rem; }
+
+        pre {
+            background-color: var(--code-bg);
+            padding: 0.9rem 1.1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin-bottom: 1.1rem;
+            font-family: 'Consolas', monospace;
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', monospace;
+            background-color: var(--code-bg);
+            padding: 0.14rem 0.38rem;
+            border-radius: 0.25rem;
+            color: #38bdf8;
+        }
+
+        .note-box {
+            background-color: rgba(16, 185, 129, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 1.2rem;
+        }
+
+        .note-box.warn {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--warning);
+        }
+
+        .note-box.danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        .note-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+            font-size: 0.98rem;
+        }
+
+        .note-box.warn h4 { color: var(--warning); }
+        .note-box.danger h4 { color: var(--danger); }
+
+        table.func-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.25rem;
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            font-size: 0.87rem;
+        }
+
+        table.func-table th, table.func-table td {
+            padding: 0.62rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.func-table th {
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        table.func-table td { color: #cbd5e1; }
+        table.func-table tr:last-child td { border-bottom: none; }
+
+        .app-task-card {
+            background-color: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 0.65rem;
+            padding: 1.1rem 1.25rem;
+            margin-bottom: 1.1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .app-task-card:hover {
+            border-color: var(--accent);
+            background-color: rgba(16, 185, 129, 0.08);
+        }
+
+        .app-task-card h4 {
+            color: var(--text-main);
+            margin-bottom: 0.45rem;
+            font-size: 1.03rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .app-task-card h4 span {
+            font-size: 0.74rem;
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--accent);
+            padding: 0.15rem 0.55rem;
+            border-radius: 0.3rem;
+            font-family: 'Consolas', monospace;
+        }
+
+        .io-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.6rem;
+        }
+
+        .io-mini-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.55rem 0.75rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.83rem;
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .io-mini-lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        /* ДЕСЕН ПАНЕЛ: ТАБОВЕ, ВИЗУАЛИЗАЦИИ И ТРАСИРАНЕ */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            padding: 0.8rem 1.1rem;
+            background-color: rgba(11, 17, 32, 0.88);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.42rem 0.7rem;
+            border-radius: 0.45rem;
+            font-size: 0.77rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #03150e;
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.32);
+        }
+
+        .tabs-content {
+            flex: 1;
+            padding: 1.2rem 1.45rem;
+            overflow-y: auto;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .vis-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.95rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .vis-title {
+            font-size: 1.03rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ФИКСИРАН КОМПАКТЕН RAM ПАНЕЛ */
+        .ram-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(22, 32, 50, 0.95);
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .ram-cell {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.4rem;
+            border-radius: 0.4rem;
+            text-align: center;
+        }
+
+        .ram-lbl {
+            font-size: 0.63rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ram-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'Consolas', monospace;
+            margin-top: 1px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: rgba(11, 17, 32, 0.55);
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.42rem 0.8rem;
+            border: none;
+            border-radius: 0.38rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #03150e;
+        }
+
+        button:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+        button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .btn-blue { background-color: var(--highlight); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background-color: #2563eb; }
+        .btn-slate { background-color: #475569; color: #fff; }
+        .btn-slate:hover:not(:disabled) { background-color: #334155; }
+        .btn-warn { background-color: var(--warning); color: #111827; }
+
+        input[type="number"] {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.35rem 0.55rem;
+            border-radius: 0.35rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.86rem;
+            width: 72px;
+            outline: none;
+        }
+
+        /* СЦЕНИ С ЕЛЕМЕНТИ, ВРЕМЕВА ОС, РАНИЦА И УКАЗАТЕЛИ */
+        .stage-box {
+            background: rgba(11, 17, 32, 0.78);
+            border: 1px solid var(--border);
+            border-radius: 0.7rem;
+            padding: 0.95rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .pills-row {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .item-pill {
+            min-width: 52px;
+            height: 50px;
+            padding: 0 0.55rem;
+            background: var(--code-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            font-size: 0.92rem;
+            transition: all 0.22s ease;
+        }
+
+        .item-pill .sub {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .item-pill.active-pill {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.24);
+            color: #fef08a;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        }
+
+        .item-pill.taken-pill {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+        }
+
+        .item-pill.skip-pill {
+            border-color: rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            opacity: 0.65;
+            text-decoration: line-through;
+        }
+
+        .item-pill.blue-pill {
+            border-color: #60a5fa;
+            background: rgba(59, 130, 246, 0.22);
+            color: #dbeafe;
+        }
+
+        /* ИНТЕРАКТИВНА ВРЕМЕВА ОС (ЗА ИНТЕРВАЛИТЕ В ТАБ 2) */
+        .timeline-container {
+            position: relative;
+            width: 100%;
+            height: 255px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px dashed var(--border);
+            border-radius: 0.55rem;
+            padding: 8px 0;
+        }
+
+        .axis {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 26px;
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            padding: 0 6px;
+        }
+
+        .tick {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            width: 10%;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-family: 'Consolas', monospace;
+            padding-top: 3px;
+        }
+
+        .tick::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            width: 2px;
+            height: 5px;
+            background: var(--border);
+        }
+
+        .task-bar {
+            position: absolute;
+            height: 30px;
+            border-radius: 0.45rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: 'Consolas', monospace;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .task-bar:hover:not(.locked) {
+            border-color: #cbd5e1;
+            color: #fff;
+        }
+
+        .task-bar.selected {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: var(--accent);
+            color: #6ee7b7;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+        }
+
+        .task-bar.testing {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.25);
+            color: #fef08a;
+            z-index: 5;
+        }
+
+        .task-bar.rejected {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            opacity: 0.55;
+            text-decoration: line-through;
+        }
+
+        .task-bar.error {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: var(--danger);
+            color: #fecaca;
+        }
+
+        /* ПРОГРЕС НА РАНИЦАТА В ТАБ 3 */
+        .knapsack-bar-outer {
+            width: 100%;
+            height: 34px;
+            background: var(--code-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .knap-seg {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #06120d;
+            transition: width 0.3s ease;
+        }
+
+        /* КОДОВ ПРОЗОРЕЦ И ОБЯСНЕНИЯ */
+        .code-box {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            padding: 0.45rem 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            overflow-x: auto;
+            margin-bottom: 0.75rem;
+            max-height: 235px;
+            overflow-y: auto;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 0.13rem 0.85rem;
+            border-left: 4px solid transparent;
+            transition: background-color 0.12s;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(16, 185, 129, 0.24);
+            border-left-color: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .line-num {
+            width: 28px;
+            color: #64748b;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .line-text {
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .console-out {
+            background: #060b14;
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.55rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            color: #34d399;
+            margin-bottom: 0.75rem;
+            white-space: pre-wrap;
+        }
+
+        .calc-box {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.85rem 1.05rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-left: 4px solid var(--accent);
+            font-size: 0.89rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: var(--bg-primary);
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            margin: 0;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 920px) {
+            body { height: auto; overflow: auto; }
+            .lesson-container { flex-direction: column; }
+            .left-panel, .right-panel { width: 100% !important; max-width: 100% !important; }
+            .resizer { display: none; }
+            .ram-bar, .io-mini-grid { grid-template-columns: 1fr 1fr; position: static; }
+            .header-center-badge { position: static; transform: none; }
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+    <header>
+        <a href="../../index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="header-center-badge">Раздел V: Алчен алгоритъм</span>
+        <div class="nav-controls">
+            <a href="../../group-c.html">&larr; Обратно към Група C</a>
+        </div>
+    </header>
+
+    <div class="lesson-container" id="lesson-container">
+
+        <!-- =======================================================
+             ЛЯВ ПАНЕЛ: ПЪЛНА ТЕОРИЯ, КОДОВЕ И ПРИЛОЖНИ ЗАДАЧИ
+        ======================================================== -->
+        <div class="left-panel" id="left-panel">
+            <div class="lesson-header">
+                <h1>Алчни алгоритми (Greedy Algorithms)</h1>
+                <div class="lesson-meta">
+                    <div>🎓 <strong>Група C:</strong> 7–8. клас</div>
+                    <div>⏱️ <strong>Време:</strong> 75 мин</div>
+                    <div>⚡ <strong>Типична сложност:</strong> O(N log N) със sort / priority_queue</div>
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 1: СЪЩНОСТ И ДВЕТЕ ЗЛАТНИ СВОЙСТВА -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>1. Какво е „Алчен алгоритъм“ и двете му свойства</h2>
+                    <button class="btn-try-right" onclick="switchTab(1)">⚡ Трасирай Пример 1 &rarr;</button>
+                </div>
+
+                <p>Представете си, че пред вас има плато с парчета торта с различни размери. Алчният подход е прост: <strong>във всеки един момент вземате най-доброто (най-голямото) парче, което виждате сега, без никога да връщате избора си назад!</strong></p>
+
+                <div class="note-box">
+                    <h4>🏆 Двете златни правила (Кога алчният подход дава 100 точки?)</h4>
+                    <ul style="margin-bottom: 0;">
+                        <li><strong>1. Свойство на алчния избор (Greedy Choice Property):</strong> Локално най-добрият избор на текущата стъпка винаги е част от поне едно глобално оптимално решение (не се налага да проверяваме всички бъдещи разклонения както в ДП).</li>
+                        <li><strong>2. Оптимална подструктура (Optimal Substructure):</strong> След като направим първия алчен избор, оставащата по-малка задача е от същия вид и се решава оптимално по същото правило.</li>
+                    </ul>
+                </div>
+
+                <h3>Пример 1: Ресто с монети (Coin Change) и капанът на номиналите</h3>
+                <p>Имаме сума <code>S</code> и неограничен брой стандартни монети <code>{100, 50, 20, 10, 5, 2, 1}</code>. Искаме да върнем сумата <code>S</code> с <strong>минимален брой монети</strong>.</p>
+                <ul>
+                    <li><strong>Алчна стратегия:</strong> Подреждаме монетите в намаляващ ред и на всяка стъпка вземаме колкото може повече броя от най-голямата възможна монета. За <code>S = 67</code> вземаме: <code>50 + 10 + 5 + 2</code> (общо 4 монети).</li>
+                    <li><strong>Състезателна оптимизация:</strong> Вместо бавен вътрешен цикъл <code>while (sum &gt;= coin)</code> (който при <code>S = 10<sup>9</sup></code> би дал TLE), намираме броя монети от даден номинал директно с целочислено деление: <code>int take = sum / coin;</code> и <code>sum %= coin;</code>!</li>
+                </ul>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+void solveCoins(long long sum)
+{
+    vector&lt;int&gt; c = { 100, 50, 20, 10, 5, 2, 1 };
+    long long br = 0;
+    for(int i = 0; i &lt; (int)c.size(); i++)
+    {
+        if(sum &gt;= c[i])
+        {
+            long long take = sum / c[i];
+            br += take;
+            sum %= c[i];
+        }
+    }
+    cout &lt;&lt; br &lt;&lt; "\n";
+}</code></pre>
+                <div class="note-box warn">
+                    <h4>⚠️ Внимание: Работи само за „канонични“ монетни системи!</h4>
+                    <p style="margin: 0;">Ако монетите са произволни — например <code>{4, 3, 1}</code> и търсим сума <code>S = 6</code> — алчният алгоритъм ще грабне <code>4</code> и после две единици (<code>4 + 1 + 1</code> &rarr; <strong>3 монети, ГРЕШНО!</strong>), докато оптимумът е <code>3 + 3</code> (<strong>2 монети</strong>, намира се с Динамично програмиране).</p>
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 2: ПЛАНИРАНЕ НА ЗАДАЧИ / ИНТЕРВАЛИ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>2. Планиране на интервали (Interval Scheduling)</h2>
+                    <button class="btn-try-right" onclick="switchTab(2)">🎮 Мини-игра и Трасьор &rarr;</button>
+                </div>
+
+                <p>Дадени са <code>N</code> събития (задачи), всяко с начален и краен час <code>[start, end]</code>. Можем да изпълняваме само по една задача в даден момент. Колко <strong>най-много непресичащи се задачи</strong> можем да изберем?</p>
+                <ul>
+                    <li>❌ <em>Грешна идея 1:</em> Да избираме тази, която започва най-рано — тя може да е огромна като <code>[0, 100]</code> и да блокира целия ден!</li>
+                    <li>❌ <em>Грешна идея 2:</em> Да избираме най-късата задача — къса задача като <code>[4, 6]</code> може да се застъпи с две съседни задачи <code>[1, 5]</code> и <code>[5, 9]</code>!</li>
+                    <li>✅ <strong>Вярната алчна стратегия:</strong> Сортираме интервалите по <strong>най-ранен краен час (<code>a.end &lt; b.end</code>)</strong>! Колкото по-рано приключи първата ни задача, толкова повече свободно време остава за всички останали.</li>
+                </ul>
+<pre><code>struct Activity
+{
+    int start, end;
+};
+
+bool cmp(Activity a, Activity b)
+{
+    if(a.end != b.end) return a.end &lt; b.end;
+    return a.start &lt; b.start;
+}
+
+int maxActivities(vector&lt;Activity&gt;&amp; t)
+{
+    sort(t.begin(), t.end(), cmp);
+    int br = 0;
+    int last_end = -1;
+    for(int i = 0; i &lt; (int)t.size(); i++)
+    {
+        if(t[i].start &gt;= last_end)
+        {
+            br++;
+            last_end = t[i].end;
+        }
+    }
+    return br;
+}</code></pre>
+            </div>
+
+            <!-- РАЗДЕЛ 3: ДРОБНА РАНИЦА СРЕЩУ 0/1 РАНИЦА -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>3. Дробна раница и кога алчният подход се проваля</h2>
+                    <button class="btn-try-right" onclick="switchTab(3)">⚡ Трасирай Раницата &rarr;</button>
+                </div>
+
+                <p>Имаме раница с капацитет <code>W</code> и <code>N</code> стоки с тегло <code>w</code> и цена <code>v</code>. При <strong>Дробната раница (Fractional Knapsack)</strong> можем да режем и вземаме части от стоките (напр. брашно, златен прах, течности).</p>
+                <p><strong>Алчна стратегия:</strong> Сортираме стоките по намаляваща <strong>единична цена за килограм (<code>v / w</code>)</strong>. За да избегнем неточност с <code>double</code> при сортирането, сравняваме на кръст с <code>long long</code>: <code>1LL * a.v * b.w &gt; 1LL * b.v * a.w</code>!</p>
+
+                <div class="note-box danger">
+                    <h4>🚨 Провалът при класическата 0/1 Раница (цели предмети)</h4>
+                    <p>Когато предметите са неделими (вземаме или целия предмет, или нищо) и капацитетът е <code>W = 50 кг</code>:</p>
+                    <table class="func-table" style="margin-top: 0.5rem;">
+                        <tr><th>Предмет</th><th>Тегло w</th><th>Цена v</th><th>Цена за 1 кг (v / w)</th></tr>
+                        <tr><td>Предмет A</td><td>10 кг</td><td>60</td><td><strong>6.0 (Най-скъп на кг!)</strong></td></tr>
+                        <tr><td>Предмет B</td><td>20 кг</td><td>100</td><td>5.0</td></tr>
+                        <tr><td>Предмет C</td><td>30 кг</td><td>120</td><td>4.0</td></tr>
+                    </table>
+                    <p style="margin: 0;">При 0/1 раница алчният алгоритъм взема <code>A</code> (10 кг) + <code>B</code> (20 кг), остават 20 кг празно място, в които <code>C</code> (30 кг) не влиза &rarr; печалба <strong>160</strong>. Оптималното решение пропуска <code>A</code> и взема <code>B + C</code> (точно 50 кг) за печалба <strong>220</strong>!</p>
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 4: ДВА УКАЗАТЕЛЯ И EXCHANGE ARGUMENT -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>4. Два указателя след сортиране и Метод на размяната</h2>
+                    <button class="btn-try-right" onclick="switchTab(4)">⚡ Трасирай Два указателя &rarr;</button>
+                </div>
+
+                <p>Много олимпийски задачи в Група C комбинират сортиране с <strong>два насрещни указателя (<code>left = 0</code> и <code>right = n - 1</code>)</strong>.</p>
+                <p><strong>Класически модел (Спасителни лодки):</strong> <code>N</code> души с тегла <code>w[i]</code> трябва да преминат река с лодки. Всяка лодка събира <strong>най-много двама души</strong> с общо тегло до <code>limit</code>. Как да ползваме минимален брой лодки?</p>
+                <ul>
+                    <li>Сортираме теглата във възходящ ред.</li>
+                    <li>Разглеждаме най-тежкия останал човек <code>w[right]</code>: ако той може да се качи заедно с най-лекия <code>w[left]</code> (<code>w[left] + w[right] &le; limit</code>), качваме и двамата (<code>left++, right--</code>)! В противен случай най-тежкият не може да се комбинира с никого и пътува сам (<code>right--</code>).</li>
+                </ul>
+                <p><strong>Метод на размяната (Exchange Argument):</strong> Така доказваме и защо за <em>минимално сумарно време за чакане на опашка</em> трябва да обслужваме хората по нарастване на времето им <code>t[i]</code> — ако по-бавен клиент стои пред по-бърз и разменим местата им, общото чакане строго намалява!</p>
+            </div>
+
+            <!-- РАЗДЕЛ 5: АЛЧЕН АЛГОРИТЪМ С ПРИОРИТЕТНА ОПАШКА + СРАВНЕНИЕ С ДП -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>5. Динамичен алчен избор с Приоритетна опашка (Min-Heap)</h2>
+                    <button class="btn-try-right" onclick="switchTab(5)">⚡ Трасирай Min-Heap &rarr;</button>
+                </div>
+
+                <p>Какво правим, когато по време на алгоритъма се появяват <strong>нови елементи</strong> и еднократното сортиране в началото не е достатъчно? Използваме <code>priority_queue</code>!</p>
+                <p><strong>Класически модел (Сливане на пръчки / въжета):</strong> Имаме <code>N</code> метални пръчки. Заваряването на две пръчки с дължини <code>x</code> и <code>y</code> струва <code>x + y</code> лева и създава нова пръчка с дължина <code>x + y</code>. За да минимизираме общата цена, на всяка стъпка вадим <strong>двете най-къси налични пръчки</strong> от Min-Heap, събираме ги и връщаме новата пръчка обратно в пирамидата!</p>
+<pre><code>priority_queue&lt;long long, vector&lt;long long&gt;, greater&lt;long long&gt;&gt; pq;
+for(int i = 0; i &lt; n; i++) pq.push(a[i]);
+
+long long total_cost = 0;
+while(pq.size() &gt; 1)
+{
+    long long x = pq.top(); pq.pop();
+    long long y = pq.top(); pq.pop();
+    total_cost += (x + y);
+    pq.push(x + y);
+}</code></pre>
+
+                <h3>Алчен алгоритъм срещу Динамично програмиране</h3>
+                <table class="func-table">
+                    <tr><th>Характеристика</th><th>Алчен алгоритъм (Greedy)</th><th>Динамично програмиране (DP)</th></tr>
+                    <tr><td><strong>Начин на избор</strong></td><td>Прави 1 категоричен избор на стъпка и продължава напред</td><td>Проверява всички възможни преходи и пази оптимума в таблица</td></tr>
+                    <tr><td><strong>Връщане назад</strong></td><td>Никога не преразглежда вече направен избор</td><td>Комбинира решенията на всички подзадачи</td></tr>
+                    <tr><td><strong>Сложност</strong></td><td>Много бърз: обикновено <code>O(N log N)</code> или <code>O(N)</code></td><td>По-бавен и ползва повече памет: <code>O(N &middot; W)</code>, <code>O(N<sup>2</sup>)</code></td></tr>
+                    <tr><td><strong>Как тестваме на състезание?</strong></td><td>Търсим малък контрапример; ако няма — сортираме и решаваме!</td><td>Сигурен избор, когато локално най-доброто води до капан</td></tr>
+                </table>
+            </div>
+
+            <!-- РАЗДЕЛ 6: ПРИЛОЖНИ СЪСТЕЗАТЕЛНИ ЗАДАЧИ -->
+            <div class="section-block" style="border-bottom: none;">
+                <div class="section-head">
+                    <h2>6. Приложни задачи за упражнение</h2>
+                    <button class="btn-try-right" onclick="switchTab(6)">⚡ Отвори лабораторията &rarr;</button>
+                </div>
+                <p>Кликнете върху някоя от четирите задачи по-долу, за да разгледате нейното решение в десния панел:</p>
+
+                <div class="app-task-card" onclick="openGreedyLab(1)">
+                    <h4>Задача 1: Спасителни лодки <span>Сортиране + Два указателя</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Дадени са теглата на <code>N</code> туристи и товароносимост <code>W</code> на една лодка (до 2 души в лодка). Намерете минималния брой нужни лодки.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход (N=5, W=100)</div>5 100
+40 80 50 60 90</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>4</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openGreedyLab(2)">
+                    <h4>Задача 2: Опашка на каса (Минимално сумарно чакане) <span>Exchange Argument</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">За всеки от <code>N</code> клиенти е дадено времето му за обслужване <code>t[i]</code>. Всеки клиент чака сумата от времената на хората преди него плюс собственото си време. Намерете минималната обща сума от времената на всички клиенти.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>4
+8 2 5 3</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>35</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openGreedyLab(3)">
+                    <h4>Задача 3: Сливане на метални пръчки <span>Greedy + Min-Heap</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Дадени са дължините на <code>N</code> пръчки. Сливането на две пръчки струва техния сбор. Намерете минималната обща цена, за да ги обедините в една-единствена пръчка.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>4
+4 3 2 6</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>29</div>
+                    </div>
+                </div>
+
+                <div class="app-task-card" onclick="openGreedyLab(4)">
+                    <h4>Задача 4: Покриване на точки с отсечки с дължина L <span>Сортиране + Линейно обхождане</span></h4>
+                    <p style="font-size: 0.93rem; margin-bottom: 0.4rem;">Върху числовата ос са дадени <code>N</code> точки с координати <code>x[i]</code>. Разполагате с отсечки с фиксирана дължина <code>L</code>. С колко най-малко отсечки можете да покриете всички точки? <strong>Насока:</strong> Поставяйте лявото начало на нова отсечка точно върху първата непокрита точка <code>x[i]</code> — така тя покрива всичко до <code>x[i] + L</code>!</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход (N=6, L=4)</div>6 4
+1 3 5 8 11 12</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход</div>3</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ВЕРТИКАЛЕН РАЗДЕЛИТЕЛ ТОЧНО ПО СРЕДАТА (50/50) -->
+        <div class="resizer" id="resizer" title="Влачете наляво/надясно за преоразмеряване (Двоен клик за точно 50/50)"></div>
+
+        <!-- =======================================================
+             ДЕСЕН ПАНЕЛ: 6 ТАБА С ИГРА, ВИЗУАЛИЗАЦИИ И ТРАСИРАНЕ
+        ======================================================== -->
+        <div class="right-panel" id="right-panel">
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">1. Монети</button>
+                <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">2. Интервали (Игра + Код)</button>
+                <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">3. Дробна vs 0/1 Раница</button>
+                <button class="tab-btn" onclick="switchTab(4)" id="tab-btn-4">4. Два указателя</button>
+                <button class="tab-btn" onclick="switchTab(5)" id="tab-btn-5">5. Min-Heap (Пръчки)</button>
+                <button class="tab-btn" onclick="switchTab(6)" id="tab-btn-6">6. Приложни задачи</button>
+            </div>
+
+            <div class="tabs-content">
+
+                <!-- ТАБ 1: РЕСТО С МОНЕТИ (С КАНОНИЧНИ И КОНТРАПРИМЕР) -->
+                <div class="tab-pane active" id="tab-1">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🪙 Трасиране на Ресто с монети (Coin Change)</span>
+                            <span id="t1-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Оставащо sum</div><div class="ram-val" id="t1-sum">67</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Монета c[i]</div><div class="ram-val" id="t1-coin" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">take = sum / c[i]</div><div class="ram-val" id="t1-take" style="color:#93c5fd;">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Общо монети br</div><div class="ram-val" id="t1-br">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="t1-m1" onclick="loadT1Mode('std')">Стандартни {100,50,20,10,5,2,1} (S=67)</button>
+                            <button class="btn-slate" id="t1-m2" onclick="loadT1Mode('trap')">Капан {4, 3, 1} за S = 6</button>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t1-prev" onclick="stepT1(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t1-next" onclick="stepT1(1)">Следваща монета &rarr;</button>
+                            <button onclick="resetT1()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div style="font-size:0.76rem; color:var(--text-muted);">Налични номинали (сортирани низходящо):</div>
+                            <div class="pills-row" id="t1-coins-row"></div>
+                            <div id="t1-chosen-row" style="font-family:Consolas,monospace; font-size:0.86rem; color:#6ee7b7;"></div>
+                        </div>
+
+                        <div class="code-box" id="t1-code"></div>
+                        <div class="calc-box" id="t1-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 2: ПЛАНИРАНЕ НА ЗАДАЧИ (МИНИ-ИГРА + ТРАСЬОР НА КОДА) -->
+                <div class="tab-pane" id="tab-2">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🎮 Мини-игра и Трасьор: Планиране на задачи (Interval Scheduling)</span>
+                            <span id="t2-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Интерактивен режим</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Режим</div><div class="ram-val" id="t2-mode-lbl">Играч</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Текущ интервал</div><div class="ram-val" id="t2-cur" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">last_end</div><div class="ram-val" id="t2-last" style="color:#93c5fd;">-1</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Избрани br (Опт: 4)</div><div class="ram-val" id="t2-br">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-warn" onclick="resetIntervalGame()">🎮 Играй сам (Разбъркани)</button>
+                            <button onclick="initIntervalTrace()">💻 Трасирай Алчния C++ код</button>
+                            <button class="btn-slate" id="t2-prev" onclick="stepT2(-1)" disabled>&larr; Назад</button>
+                            <button class="btn-blue" id="t2-next" onclick="stepT2(1)" disabled>Следваща стъпка &rarr;</button>
+                        </div>
+
+                        <div class="timeline-container" id="timeline"></div>
+                        <div class="code-box" id="t2-code"></div>
+                        <div class="calc-box" id="t2-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 3: ДРОБНА РАНИЦА СРЕЩУ 0/1 РАНИЦА -->
+                <div class="tab-pane" id="tab-3">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🎒 Дробна раница (Работи!) срещу 0/1 Раница (Провал на Greedy)</span>
+                            <span id="t3-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Оставащо W</div><div class="ram-val" id="t3-rem">50 кг</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Предмет (v/w)</div><div class="ram-val" id="t3-item" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Печалба Greedy</div><div class="ram-val" id="t3-val">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Реален оптимум</div><div class="ram-val" id="t3-opt" style="color:#93c5fd;">240</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="t3-btn-frac" onclick="setT3Mode('frac')">Дробна раница (Може да режем)</button>
+                            <button class="btn-slate" id="t3-btn-zero" onclick="setT3Mode('zero')">0/1 Раница (Цели предмети — Капан!)</button>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t3-prev" onclick="stepT3(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t3-next" onclick="stepT3(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="buildT3()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div style="font-size:0.76rem; color:var(--text-muted); width:100%; text-align:left;">Запълване на раницата (Капацитет W = 50 кг):</div>
+                            <div class="knapsack-bar-outer" id="t3-bar"></div>
+                            <div class="pills-row" id="t3-items"></div>
+                        </div>
+
+                        <div class="code-box" id="t3-code"></div>
+                        <div class="calc-box" id="t3-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 4: ДВА УКАЗАТЕЛЯ (СПАСИТЕЛНИ ЛОДКИ) -->
+                <div class="tab-pane" id="tab-4">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🚣 Алчно сдвояване с Два указателя: Спасителни лодки (limit = 100)</span>
+                            <span id="t4-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">left (най-лек)</div><div class="ram-val" id="t4-l">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">right (най-тежък)</div><div class="ram-val" id="t4-r" style="color:var(--warning);">5</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">w[left] + w[right]</div><div class="ram-val" id="t4-sum" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Лодки boats</div><div class="ram-val" id="t4-boats">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t4-prev" onclick="stepT4(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t4-next" onclick="stepT4(1)">Следваща лодка &rarr;</button>
+                            <button onclick="buildT4()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div style="font-size:0.76rem; color:var(--text-muted);">Сортирани тегла w[0..5]:</div>
+                            <div class="pills-row" id="t4-pills"></div>
+                            <div id="t4-boats-list" style="font-family:Consolas,monospace; font-size:0.84rem; color:#6ee7b7;"></div>
+                        </div>
+
+                        <div class="code-box" id="t4-code"></div>
+                        <div class="calc-box" id="t4-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 5: АЛЧЕН АЛГОРИТЪМ С MIN-HEAP (СЛИВАНЕ НА ПРЪЧКИ) -->
+                <div class="tab-pane" id="tab-5">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🔥 Динамичен Алчен алгоритъм с Min-Heap: Сливане на пръчки</span>
+                            <span id="t5-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Най-къса x</div><div class="ram-val" id="t5-x" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Втора най-къса y</div><div class="ram-val" id="t5-y" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Нова пръчка x+y</div><div class="ram-val" id="t5-xy" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">total_cost</div><div class="ram-val" id="t5-cost">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t5-prev" onclick="stepT5(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t5-next" onclick="stepT5(1)">Следващо сливане &rarr;</button>
+                            <button onclick="buildT5()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div style="font-size:0.76rem; color:var(--text-muted);">Съдържание на Min-Heap (най-малките винаги са отпред):</div>
+                            <div class="pills-row" id="t5-heap"></div>
+                        </div>
+
+                        <div class="code-box" id="t5-code"></div>
+                        <div class="calc-box" id="t5-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 6: ЛАБОРАТОРИЯ ЗА ПРИЛОЖНИТЕ ЗАДАЧИ -->
+                <div class="tab-pane" id="tab-6">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🏆 Интерактивна лаборатория за приложните задачи</span>
+                        </div>
+
+                        <div class="controls">
+                            <button id="glab-btn-1" onclick="openGreedyLab(1)">1. Лодки</button>
+                            <button class="btn-slate" id="glab-btn-2" onclick="openGreedyLab(2)">2. Опашка на каса</button>
+                            <button class="btn-slate" id="glab-btn-3" onclick="openGreedyLab(3)">3. Метални пръчки</button>
+                            <button class="btn-slate" id="glab-btn-4" onclick="openGreedyLab(4)">4. Отсечки с дължина L</button>
+                        </div>
+
+                        <div class="stage-box"><div class="pills-row" id="glab-stage"></div></div>
+                        <div class="code-box" id="glab-code"></div>
+                        <div class="console-out" id="glab-out"></div>
+                        <div class="calc-box" id="glab-exp"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. ПОДВИЖЕН РАЗДЕЛИТЕЛ (50/50) И ПОМОЩНИ ФУНКЦИИ
+        // ==========================================
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const container = document.getElementById('lesson-container');
+        let isDragging = false;
+
+        function startResize(e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function doResize(clientX) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const halfResizer = resizer.offsetWidth / 2;
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(22, Math.min(78, pct));
+            leftPanel.style.width = 'calc(' + pct + '% - ' + halfResizer + 'px)';
+            rightPanel.style.width = 'calc(' + (100 - pct) + '% - ' + halfResizer + 'px)';
+        }
+
+        function stopResize() {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        }
+
+        resizer.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', (e) => doResize(e.clientX));
+        document.addEventListener('mouseup', stopResize);
+        resizer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startResize(e); }, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length === 1) doResize(e.touches[0].clientX); }, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        resizer.addEventListener('dblclick', () => {
+            const halfResizer = resizer.offsetWidth / 2;
+            leftPanel.style.width = 'calc(50% - ' + halfResizer + 'px)';
+            rightPanel.style.width = 'calc(50% - ' + halfResizer + 'px)';
+        });
+
+        function switchTab(num) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + num).classList.add('active');
+            document.getElementById('tab-btn-' + num).classList.add('active');
+        }
+
+        function renderCodeBox(boxId, linesArr, activeLine) {
+            const box = document.getElementById(boxId);
+            box.innerHTML = linesArr.map((txt, idx) => {
+                const ln = idx + 1;
+                const esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const cls = (ln === activeLine) ? 'code-line active-line' : 'code-line';
+                return '<div class="' + cls + '" id="' + boxId + '-ln-' + ln + '">' +
+                    '<span class="line-num">' + ln + '</span>' +
+                    '<span class="line-text">' + esc + '</span>' +
+                    '</div>';
+            }).join('');
+            const actEl = document.getElementById(boxId + '-ln-' + activeLine);
+            if (actEl) actEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // ТАБ 1: РЕСТО С МОНЕТИ (Coin Change)
+        // ==========================================
+        const codeCoins = [
+            'void solveCoins(long long sum)',
+            '{',
+            '    int br = 0;',
+            '    for(int i = 0; i < (int)c.size(); i++)',
+            '    {',
+            '        if(sum >= c[i])',
+            '        {',
+            '            int take = sum / c[i];',
+            '            br = br + take;',
+            '            sum = sum % c[i];',
+            '        }',
+            '    }',
+            '    cout << br << "\\n";',
+            '}'
+        ];
+
+        let t1Mode = 'std';
+        let t1Coins = [];
+        let t1Steps = [];
+        let t1Idx = 0;
+
+        function loadT1Mode(m) {
+            t1Mode = m;
+            document.getElementById('t1-m1').className = (m === 'std') ? '' : 'btn-slate';
+            document.getElementById('t1-m2').className = (m === 'trap') ? '' : 'btn-slate';
+
+            t1Coins = (m === 'std') ? [100, 50, 20, 10, 5, 2, 1] : [4, 3, 1];
+            let sum = (m === 'std') ? 67 : 6;
+            let br = 0;
+            let chosen = [];
+
+            t1Steps = [{
+                line: 3, sum, coin: '-', take: 0, br: 0, actIdx: -1, chosen: [],
+                exp: (m === 'std')
+                    ? 'Начало за <strong>sum = 67</strong> със стандартните монети <code>{100, 50, 20, 10, 5, 2, 1}</code>.'
+                    : 'Тестваме неканоничната система <code>{4, 3, 1}</code> за <strong>sum = 6</strong> — гледайте как алчният избор ще ни вкара в капан!'
+            }];
+
+            for (let i = 0; i < t1Coins.length; i++) {
+                const coin = t1Coins[i];
+                if (sum >= coin) {
+                    const take = Math.floor(sum / coin);
+                    br += take;
+                    sum = sum % coin;
+                    for (let k = 0; k < take; k++) chosen.push(coin);
+                    t1Steps.push({
+                        line: 8, sum, coin, take, br, actIdx: i, chosen: [...chosen],
+                        exp: 'Монета <strong>' + coin + ' &le; текущата сума</strong>: вземаме <code>take = ' + take + '</code> бр. Остава <code>sum = ' + sum + '</code>, общо монети дотук: <strong>' + br + '</strong>.'
+                    });
+                } else {
+                    t1Steps.push({
+                        line: 6, sum, coin, take: 0, br, actIdx: i, chosen: [...chosen],
+                        exp: 'Монета <strong>' + coin + ' &gt; ' + sum + '</strong> — твърде голяма е, пропускаме я.'
+                    });
+                }
+            }
+
+            t1Steps.push({
+                line: 13, sum: 0, coin: 'Край', take: 0, br, actIdx: -1, chosen: [...chosen],
+                exp: (m === 'std')
+                    ? '✅ За <code>S = 67</code> алчният алгоритъм намира истинския минимум: <strong>4 монети</strong> (<code>50 + 10 + 5 + 2</code>)!'
+                    : '🚨 <strong>КАПАН!</strong> Алчният алгоритъм върна <strong>3 монети (4 + 1 + 1)</strong>, понеже се подлъга по голямата монета <code>4</code>, а истинският оптимум е <strong>2 монети (3 + 3)</strong>!'
+            });
+
+            t1Idx = 0;
+            renderT1();
+        }
+
+        function renderT1() {
+            const s = t1Steps[t1Idx];
+            document.getElementById('t1-lbl').innerText = 'Стъпка ' + (t1Idx + 1) + ' от ' + t1Steps.length;
+            document.getElementById('t1-sum').innerText = s.sum;
+            document.getElementById('t1-coin').innerText = s.coin;
+            document.getElementById('t1-take').innerText = s.take;
+            document.getElementById('t1-br').innerText = s.br;
+
+            const row = document.getElementById('t1-coins-row');
+            row.innerHTML = t1Coins.map((c, idx) => {
+                let cls = 'item-pill';
+                if (idx === s.actIdx) cls += ' active-pill';
+                else if (s.chosen.includes(c)) cls += ' taken-pill';
+                return '<div class="' + cls + '">' + c + '<span class="sub">номинал</span></div>';
+            }).join('');
+
+            document.getElementById('t1-chosen-row').innerText =
+                s.chosen.length ? ('Избрани монети: ' + s.chosen.join(' + ')) : 'Избрани монети: (още няма)';
+
+            renderCodeBox('t1-code', codeCoins, s.line);
+            document.getElementById('t1-exp').innerHTML = s.exp;
+            document.getElementById('t1-prev').disabled = (t1Idx === 0);
+            document.getElementById('t1-next').disabled = (t1Idx === t1Steps.length - 1);
+        }
+        function stepT1(d) { t1Idx = Math.max(0, Math.min(t1Steps.length - 1, t1Idx + d)); renderT1(); }
+        function resetT1() { t1Idx = 0; renderT1(); }
+
+        // ==========================================
+        // ТАБ 2: ИНТЕРВАЛИ (МИНИ-ИГРА + ПОСТЪПКОВ ТРАСЬОР)
+        // ==========================================
+        const codeIntervals = [
+            'bool cmp(Activity a, Activity b)',
+            '{',
+            '    return a.end < b.end; // Сортираме по най-ранен край!',
+            '}',
+            'void solveIntervals(vector<Activity>& t)',
+            '{',
+            '    sort(t.begin(), t.end(), cmp);',
+            '    int br = 0, last_end = -1;',
+            '    for(int i = 0; i < (int)t.size(); i++)',
+            '    {',
+            '        if(t[i].start >= last_end)',
+            '        {',
+            '            br++;',
+            '            last_end = t[i].end;',
+            '        }',
+            '    }',
+            '    cout << "Max: " << br << "\\n";',
+            '}'
+        ];
+
+        const baseIntervals = [
+            { id: 1, s: 5, e: 9, row: 4 },
+            { id: 2, s: 1, e: 2, row: 1 },
+            { id: 3, s: 3, e: 4, row: 2 },
+            { id: 4, s: 0, e: 6, row: 0 },
+            { id: 5, s: 5, e: 7, row: 3 },
+            { id: 6, s: 8, e: 9, row: 5 }
+        ];
+
+        let ivMode = 'game';
+        let gameTasks = [];
+        let t2Steps = [];
+        let t2Idx = 0;
+
+        function buildAxisHtml() {
+            let ticks = '';
+            for (let k = 0; k <= 9; k++) ticks += '<div class="tick">' + k + '</div>';
+            return '<div class="axis">' + ticks + '</div>';
+        }
+
+        function resetIntervalGame() {
+            ivMode = 'game';
+            gameTasks = baseIntervals.map(x => ({ ...x, selected: false }));
+            document.getElementById('t2-lbl').innerText = 'Режим: Мини-игра';
+            document.getElementById('t2-mode-lbl').innerText = 'Играч';
+            document.getElementById('t2-cur').innerText = 'Кликни бар';
+            document.getElementById('t2-last').innerText = '-';
+            document.getElementById('t2-prev').disabled = true;
+            document.getElementById('t2-next').disabled = true;
+            renderCodeBox('t2-code', codeIntervals, -1);
+            document.getElementById('t2-exp').innerHTML =
+                '🎮 <strong>Мини-игра:</strong> Кликайте директно върху отсечките на времевата ос, за да изберете <strong>4 непресичащи се задачи</strong>! След това натиснете „Трасирай Алчния C++ код“, за да проследите алгоритъма ред по ред.';
+            renderIntervalGame();
+        }
+
+        function renderIntervalGame() {
+            const tl = document.getElementById('timeline');
+            tl.innerHTML = buildAxisHtml();
+            const selList = gameTasks.filter(x => x.selected);
+            document.getElementById('t2-br').innerText = selList.length;
+
+            gameTasks.forEach(t => {
+                const bar = document.createElement('div');
+                bar.className = 'task-bar' + (t.selected ? ' selected' : '');
+                bar.style.left = (t.s * 10) + '%';
+                bar.style.width = ((t.e - t.s) * 10) + '%';
+                bar.style.top = (10 + t.row * 36) + 'px';
+                bar.innerText = '[' + t.s + ', ' + t.e + ']';
+                bar.onclick = () => {
+                    if (t.selected) {
+                        t.selected = false;
+                        renderIntervalGame();
+                        return;
+                    }
+                    const clash = gameTasks.find(other => other.selected && !(t.e <= other.s || t.s >= other.e));
+                    if (clash) {
+                        bar.classList.add('error');
+                        setTimeout(() => bar.classList.remove('error'), 380);
+                        document.getElementById('t2-exp').innerHTML =
+                            '❌ Застъпване! Интервалът <code>[' + t.s + ', ' + t.e + ']</code> се пресича с вече избрания <code>[' + clash.s + ', ' + clash.e + ']</code>.';
+                        return;
+                    }
+                    t.selected = true;
+                    renderIntervalGame();
+                    const cnt = gameTasks.filter(x => x.selected).length;
+                    if (cnt === 4) {
+                        document.getElementById('t2-exp').innerHTML =
+                            '🏆 <strong>Браво!</strong> Открихте оптималното разписание от <strong>4 задачи</strong>: <code>[1, 2], [3, 4], [5, 7], [8, 9]</code>!';
+                    }
+                };
+                tl.appendChild(bar);
+            });
+        }
+
+        function initIntervalTrace() {
+            ivMode = 'trace';
+            const raw = baseIntervals.map(x => ({ ...x, state: 'idle' }));
+            const sorted = baseIntervals.map(x => ({ ...x })).sort((a, b) => a.e - b.e).map((x, idx) => ({ ...x, row: idx, state: 'idle' }));
+
+            t2Steps = [
+                {
+                    line: 5, cur: '-', last: -1, br: 0, snap: raw.map(x => ({ ...x })),
+                    exp: 'В началото интервалите са разбъркани: <code>{5,9}, {1,2}, {3,4}, {0,6}, {5,7}, {8,9}</code>.'
+                },
+                {
+                    line: 7, cur: 'sort()', last: -1, br: 0, snap: sorted.map(x => ({ ...x })),
+                    exp: '<strong>Ключова стъпка:</strong> Сортираме интервалите по <strong>краен час (end)</strong> чрез функцията <code>cmp</code>! Вижте как те се подреждат стъпаловидно отгоре надолу.'
+                }
+            ];
+
+            let br = 0, lastEnd = -1;
+            const curArr = sorted.map(x => ({ ...x }));
+            for (let i = 0; i < curArr.length; i++) {
+                const it = curArr[i];
+                if (it.s >= lastEnd) {
+                    br++;
+                    const prevEnd = lastEnd;
+                    lastEnd = it.e;
+                    curArr[i].state = 'selected';
+                    t2Steps.push({
+                        line: 13, cur: '[' + it.s + ', ' + it.e + ']', last: lastEnd, br,
+                        snap: curArr.map((x, idx) => ({ ...x, activeNow: idx === i })),
+                        exp: 'Интервал <strong>[' + it.s + ', ' + it.e + ']</strong>: началото <code>' + it.s + ' &ge; last_end (' + prevEnd + ')</code> &rarr; <strong style="color:var(--accent);">ВЗЕМАМЕ ГО!</strong> Обновяваме <code>last_end = ' + lastEnd + '</code>.'
+                    });
+                } else {
+                    curArr[i].state = 'rejected';
+                    t2Steps.push({
+                        line: 11, cur: '[' + it.s + ', ' + it.e + ']', last: lastEnd, br,
+                        snap: curArr.map((x, idx) => ({ ...x, activeNow: idx === i })),
+                        exp: 'Интервал <strong>[' + it.s + ', ' + it.e + ']</strong>: началото <code>' + it.s + ' &lt; last_end (' + lastEnd + ')</code> &rarr; <strong style="color:var(--danger);">застъпва се, пропускаме го!</strong>'
+                    });
+                }
+            }
+
+            t2Steps.push({
+                line: 17, cur: 'Край', last: lastEnd, br,
+                snap: curArr.map(x => ({ ...x, activeNow: false })),
+                exp: '✅ Алгоритъмът приключи за <code>O(N log N)</code> време и намери максималните <strong>4 задачи</strong>!'
+            });
+
+            t2Idx = 0;
+            renderT2Trace();
+        }
+
+        function renderT2Trace() {
+            const s = t2Steps[t2Idx];
+            document.getElementById('t2-lbl').innerText = 'Стъпка ' + (t2Idx + 1) + ' от ' + t2Steps.length;
+            document.getElementById('t2-mode-lbl').innerText = 'C++ Трасьор';
+            document.getElementById('t2-cur').innerText = s.cur;
+            document.getElementById('t2-last').innerText = s.last;
+            document.getElementById('t2-br').innerText = s.br;
+
+            const tl = document.getElementById('timeline');
+            tl.innerHTML = buildAxisHtml();
+            s.snap.forEach(t => {
+                const bar = document.createElement('div');
+                let cls = 'task-bar locked';
+                if (t.activeNow) cls += ' testing';
+                else if (t.state === 'selected') cls += ' selected';
+                else if (t.state === 'rejected') cls += ' rejected';
+                bar.className = cls;
+                bar.style.left = (t.s * 10) + '%';
+                bar.style.width = ((t.e - t.s) * 10) + '%';
+                bar.style.top = (10 + t.row * 36) + 'px';
+                bar.innerText = '[' + t.s + ', ' + t.e + ']';
+                tl.appendChild(bar);
+            });
+
+            renderCodeBox('t2-code', codeIntervals, s.line);
+            document.getElementById('t2-exp').innerHTML = s.exp;
+            document.getElementById('t2-prev').disabled = (t2Idx === 0);
+            document.getElementById('t2-next').disabled = (t2Idx === t2Steps.length - 1);
+        }
+        function stepT2(d) {
+            if (ivMode !== 'trace') return;
+            t2Idx = Math.max(0, Math.min(t2Steps.length - 1, t2Idx + d));
+            renderT2Trace();
+        }
+
+        // ==========================================
+        // ТАБ 3: ДРОБНА РАНИЦА СРЕЩУ 0/1 РАНИЦА
+        // ==========================================
+        let t3Mode = 'frac';
+        let t3Steps = [];
+        let t3Idx = 0;
+        let t3CodeLines = [];
+
+        function setT3Mode(m) {
+            t3Mode = m;
+            document.getElementById('t3-btn-frac').className = (m === 'frac') ? '' : 'btn-slate';
+            document.getElementById('t3-btn-zero').className = (m === 'zero') ? '' : 'btn-slate';
+            buildT3();
+        }
+
+        function buildT3() {
+            if (t3Mode === 'frac') {
+                t3CodeLines = [
+                    'bool cmp(Item a, Item b) {',
+                    '    return 1LL * a.v * b.w > 1LL * b.v * a.w; // Сортиране по v/w без double!',
+                    '}',
+                    '// В цикъла за всеки предмет:',
+                    'if(W >= item.w) { W -= item.w; profit += item.v; }',
+                    'else { profit += (double)item.v * W / item.w; W = 0; }'
+                ];
+                t3Steps = [
+                    { line: 2, rem: 50, item: 'Сортирани: A(6), B(5), C(4)', val: 0, opt: 240, segs: [], st: ['idle','idle','idle'], exp: 'Сортираме по цена за килограм: <code>A(60/10 = 6)</code>, <code>B(100/20 = 5)</code>, <code>C(120/30 = 4)</code>.' },
+                    { line: 5, rem: 40, item: 'A (10кг, +60)', val: 60, opt: 240, segs: [{ w: 20, col: '#10b981', txt: 'A:10кг' }], st: ['taken','idle','idle'], exp: 'Вземаме целия предмет <strong>A (10 кг)</strong> за печалба <code>+60</code>. Остават <code>40 кг</code>.' },
+                    { line: 5, rem: 20, item: 'B (20кг, +100)', val: 160, opt: 240, segs: [{ w: 20, col: '#10b981', txt: 'A:10кг' }, { w: 40, col: '#3b82f6', txt: 'B:20кг' }], st: ['taken','taken','idle'], exp: 'Вземаме целия предмет <strong>B (20 кг)</strong> за печалба <code>+100</code>. Остават <code>20 кг</code>.' },
+                    { line: 6, rem: 0, item: '2/3 от C (20кг, +80)', val: 240, opt: 240, segs: [{ w: 20, col: '#10b981', txt: 'A:10кг' }, { w: 40, col: '#3b82f6', txt: 'B:20кг' }, { w: 40, col: '#f59e0b', txt: '2/3 C:20кг' }], st: ['taken','taken','taken'], exp: '✅ От <strong>C (30 кг)</strong> режем точно <code>20 кг</code> (2/3 от него) за <code>+80</code>! Раницата е 100% пълна с максимална печалба <strong>240</strong>!' }
+                ];
+            } else {
+                t3CodeLines = [
+                    '// Опит за същия Алчен подход при НЕДЕЛИМИ предмети (0/1 Раница):',
+                    'for(int i = 0; i < n; i++) {',
+                    '    if(W >= item[i].w) { W -= item[i].w; profit += item[i].v; }',
+                    '    // НЕ МОЖЕМ да режем част от предмета!',
+                    '}',
+                    '// За 0/1 Раница алчният подход СЕ ПРОВАЛЯ -> нужно е ДП!'
+                ];
+                t3Steps = [
+                    { line: 3, rem: 40, item: 'A (10кг, +60)', val: 60, opt: 220, segs: [{ w: 20, col: '#10b981', txt: 'A:10кг' }], st: ['taken','idle','idle'], exp: 'Алчният подход се подлъгва по високия коефициент <code>6 лв/кг</code> и взема <strong>A (10 кг)</strong>.' },
+                    { line: 3, rem: 20, item: 'B (20кг, +100)', val: 160, opt: 220, segs: [{ w: 20, col: '#10b981', txt: 'A:10кг' }, { w: 40, col: '#3b82f6', txt: 'B:20кг' }], st: ['taken','taken','idle'], exp: 'Взема и <strong>B (20 кг)</strong>. Обща печалба дотук: <code>160</code>. Остават <code>20 кг</code> свободни.' },
+                    { line: 4, rem: 20, item: 'C (30кг > 20кг!)', val: 160, opt: 220, segs: [{ w: 20, col: '#10b981', txt: 'A:10кг' }, { w: 40, col: '#3b82f6', txt: 'B:20кг' }, { w: 40, col: '#334155', txt: 'Празни 20кг!' }], st: ['taken','taken','skip'], exp: '🚨 <strong>ПРОВАЛ!</strong> Предмет <strong>C (30 кг, цена 120)</strong> не се побира в оставащите 20 кг и не можем да го срежем! Алчният алгоритъм дава <strong>160</strong>, докато комбинацията <strong>B + C (20+30=50 кг)</strong> дава <strong>220</strong>!' }
+                ];
+            }
+            t3Idx = 0;
+            renderT3();
+        }
+
+        function renderT3() {
+            const s = t3Steps[t3Idx];
+            document.getElementById('t3-lbl').innerText = 'Стъпка ' + (t3Idx + 1) + ' от ' + t3Steps.length;
+            document.getElementById('t3-rem').innerText = s.rem + ' кг';
+            document.getElementById('t3-item').innerText = s.item;
+            document.getElementById('t3-val').innerText = s.val;
+            document.getElementById('t3-opt').innerText = s.opt;
+
+            const bar = document.getElementById('t3-bar');
+            bar.innerHTML = s.segs.map(sg =>
+                '<div class="knap-seg" style="width:' + sg.w + '%; background:' + sg.col + '; color:' + (sg.col === '#334155' ? '#fca5a5' : '#04120c') + ';">' + sg.txt + '</div>'
+            ).join('');
+
+            const labels = [
+                { t: 'A: 10кг, 60лв', sub: '6 лв/кг' },
+                { t: 'B: 20кг, 100лв', sub: '5 лв/кг' },
+                { t: 'C: 30кг, 120лв', sub: '4 лв/кг' }
+            ];
+            document.getElementById('t3-items').innerHTML = labels.map((lb, i) => {
+                let cls = 'item-pill';
+                if (s.st[i] === 'taken') cls += ' taken-pill';
+                if (s.st[i] === 'skip') cls += ' skip-pill';
+                return '<div class="' + cls + '" style="min-width:115px;">' + lb.t + '<span class="sub">' + lb.sub + '</span></div>';
+            }).join('');
+
+            renderCodeBox('t3-code', t3CodeLines, s.line);
+            document.getElementById('t3-exp').innerHTML = s.exp;
+            document.getElementById('t3-prev').disabled = (t3Idx === 0);
+            document.getElementById('t3-next').disabled = (t3Idx === t3Steps.length - 1);
+        }
+        function stepT3(d) { t3Idx = Math.max(0, Math.min(t3Steps.length - 1, t3Idx + d)); renderT3(); }
+
+        // ==========================================
+        // ТАБ 4: ДВА УКАЗАТЕЛЯ (СПАСИТЕЛНИ ЛОДКИ)
+        // ==========================================
+        const codeBoats = [
+            'sort(w.begin(), w.end());',
+            'int left = 0, right = (int)w.size() - 1;',
+            'int boats = 0;',
+            'while(left <= right)',
+            '{',
+            '    if(w[left] + w[right] <= limit)',
+            '    {',
+            '        left++; // Най-лекият се качва с най-тежкия!',
+            '    }',
+            '    right--;    // Най-тежкият винаги се качва в лодката',
+            '    boats++;',
+            '}'
+        ];
+
+        const weightsSorted = [30, 40, 50, 60, 70, 85];
+        let t4Steps = [];
+        let t4Idx = 0;
+
+        function buildT4() {
+            let l = 0, r = weightsSorted.length - 1, boats = 0;
+            const limit = 100;
+            const used = new Array(weightsSorted.length).fill(false);
+            const boatDesc = [];
+
+            t4Steps = [{
+                line: 2, l, r, sum: '-', boats: 0, used: [...used], desc: [],
+                exp: 'След <code>sort()</code> имаме теглата <code>[30, 40, 50, 60, 70, 85]</code> и капацитет на лодка <code>limit = 100</code>. Поставяме <code>left = 0</code> и <code>right = 5</code>.'
+            }];
+
+            while (l <= r) {
+                if (l === r) {
+                    used[r] = true;
+                    boats++;
+                    boatDesc.push('[' + weightsSorted[r] + ']');
+                    t4Steps.push({
+                        line: 11, l: l + 1, r: r - 1, sum: weightsSorted[r], boats, used: [...used], desc: [...boatDesc],
+                        exp: 'Остана единствен човек (<code>left == right</code>) с тегло <code>' + weightsSorted[r] + '</code> &rarr; качва се в последната лодка.'
+                    });
+                    break;
+                }
+                const s = weightsSorted[l] + weightsSorted[r];
+                if (s <= limit) {
+                    used[l] = true; used[r] = true;
+                    boats++;
+                    boatDesc.push('[' + weightsSorted[l] + '+' + weightsSorted[r] + ']');
+                    t4Steps.push({
+                        line: 8, l, r, sum: weightsSorted[l] + '+' + weightsSorted[r] + '=' + s, boats, used: [...used], desc: [...boatDesc],
+                        exp: 'Сборът на най-лекия и най-тежкия е <code>' + s + ' &le; 100</code>! Качваме <strong>и двамата в една лодка</strong> и свиваме <code>left++</code> и <code>right--</code>.'
+                    });
+                    l++; r--;
+                } else {
+                    used[r] = true;
+                    boats++;
+                    boatDesc.push('[' + weightsSorted[r] + ']');
+                    t4Steps.push({
+                        line: 10, l, r, sum: weightsSorted[l] + '+' + weightsSorted[r] + '=' + s + ' > 100', boats, used: [...used], desc: [...boatDesc],
+                        exp: 'Сборът <code>' + s + ' &gt; 100</code>! Щом <code>' + weightsSorted[r] + '</code> не може да се качи дори с най-лекия (<code>' + weightsSorted[l] + '</code>), той <strong>задължително пътува сам</strong> (<code>right--</code>)!'
+                    });
+                    r--;
+                }
+            }
+            t4Idx = 0;
+            renderT4();
+        }
+
+        function renderT4() {
+            const s = t4Steps[t4Idx];
+            document.getElementById('t4-lbl').innerText = 'Стъпка ' + (t4Idx + 1) + ' от ' + t4Steps.length;
+            document.getElementById('t4-l').innerText = s.l;
+            document.getElementById('t4-r').innerText = s.r;
+            document.getElementById('t4-sum').innerText = s.sum;
+            document.getElementById('t4-boats').innerText = s.boats;
+
+            document.getElementById('t4-pills').innerHTML = weightsSorted.map((w, idx) => {
+                let cls = 'item-pill';
+                if (idx === s.l || idx === s.r) cls += ' active-pill';
+                else if (s.used[idx]) cls += ' taken-pill';
+                const ptr = (idx === s.l ? 'L' : (idx === s.r ? 'R' : '[' + idx + ']'));
+                return '<div class="' + cls + '">' + w + '<span class="sub">' + ptr + '</span></div>';
+            }).join('');
+
+            document.getElementById('t4-boats-list').innerText =
+                s.desc.length ? ('Тръгнали лодки: ' + s.desc.join('  ')) : 'Тръгнали лодки: (още няма)';
+
+            renderCodeBox('t4-code', codeBoats, s.line);
+            document.getElementById('t4-exp').innerHTML = s.exp;
+            document.getElementById('t4-prev').disabled = (t4Idx === 0);
+            document.getElementById('t4-next').disabled = (t4Idx === t4Steps.length - 1);
+        }
+        function stepT4(d) { t4Idx = Math.max(0, Math.min(t4Steps.length - 1, t4Idx + d)); renderT4(); }
+
+        // ==========================================
+        // ТАБ 5: MIN-HEAP (СЛИВАНЕ НА МЕТАЛНИ ПРЪЧКИ)
+        // ==========================================
+        const codeRods = [
+            'priority_queue<long long, vector<long long>, greater<long long>> pq;',
+            'for(int i = 0; i < n; i++) pq.push(a[i]);',
+            'long long total_cost = 0;',
+            'while(pq.size() > 1)',
+            '{',
+            '    long long x = pq.top(); pq.pop();',
+            '    long long y = pq.top(); pq.pop();',
+            '    total_cost = total_cost + x + y;',
+            '    pq.push(x + y);',
+            '}'
+        ];
+
+        let t5Steps = [];
+        let t5Idx = 0;
+
+        function buildT5() {
+            let heap = [2, 3, 4, 6];
+            let cost = 0;
+            t5Steps = [{
+                line: 2, x: '-', y: '-', xy: '-', cost: 0, heap: [...heap],
+                exp: 'Пъхаме всички дължини <code>{4, 3, 2, 6}</code> в <strong>Min-Heap</strong>. Пирамидата държи най-малките елементи най-отгоре: <code>[2, 3, 4, 6]</code>.'
+            }];
+
+            while (heap.length > 1) {
+                heap.sort((a, b) => a - b);
+                const x = heap.shift();
+                const y = heap.shift();
+                const xy = x + y;
+                cost += xy;
+                heap.push(xy);
+                heap.sort((a, b) => a - b);
+                t5Steps.push({
+                    line: 9, x, y, xy, cost, heap: [...heap],
+                    exp: 'Вадим двете най-къси пръчки <strong>x = ' + x + '</strong> и <strong>y = ' + y + '</strong>. Цената на заваряването им е <code>+' + xy + '</code> (<code>total_cost = ' + cost + '</code>). Връщаме новата пръчка <strong>' + xy + '</strong> обратно в пирамидата!'
+                });
+            }
+            t5Idx = 0;
+            renderT5();
+        }
+
+        function renderT5() {
+            const s = t5Steps[t5Idx];
+            document.getElementById('t5-lbl').innerText = 'Стъпка ' + (t5Idx + 1) + ' от ' + t5Steps.length;
+            document.getElementById('t5-x').innerText = s.x;
+            document.getElementById('t5-y').innerText = s.y;
+            document.getElementById('t5-xy').innerText = s.xy;
+            document.getElementById('t5-cost').innerText = s.cost;
+
+            document.getElementById('t5-heap').innerHTML = s.heap.map((v, idx) => {
+                const cls = idx < 2 && s.heap.length > 1 ? 'item-pill active-pill' : 'item-pill taken-pill';
+                return '<div class="' + cls + '">' + v + '<span class="sub">' + (idx === 0 ? 'top()' : 'pq') + '</span></div>';
+            }).join('');
+
+            renderCodeBox('t5-code', codeRods, s.line);
+            document.getElementById('t5-exp').innerHTML = s.exp;
+            document.getElementById('t5-prev').disabled = (t5Idx === 0);
+            document.getElementById('t5-next').disabled = (t5Idx === t5Steps.length - 1);
+        }
+        function stepT5(d) { t5Idx = Math.max(0, Math.min(t5Steps.length - 1, t5Idx + d)); renderT5(); }
+
+        // ==========================================
+        // ТАБ 6: ЛАБОРАТОРИЯ ЗА 4-ТЕ ПРИЛОЖНИ ЗАДАЧИ
+        // ==========================================
+        function openGreedyLab(num) {
+            switchTab(6);
+            for (let k = 1; k <= 4; k++) {
+                document.getElementById('glab-btn-' + k).className = (k === num) ? '' : 'btn-slate';
+            }
+
+            if (num === 1) {
+                const arr = ['[40 + 60]', '[50]', '[80]', '[90]'];
+                document.getElementById('glab-stage').innerHTML = arr.map(b =>
+                    '<div class="item-pill taken-pill" style="min-width:85px;">' + b + '<span class="sub">лодка</span></div>'
+                ).join('');
+                renderCodeBox('glab-code', codeBoats, 6);
+                document.getElementById('glab-out').innerText = 'Вход: N = 5, W = 100 | Тегла: 40 80 50 60 90\nСортирани: 40 50 60 80 90 -> Изход: 4 лодки';
+                document.getElementById('glab-exp').innerHTML = '<strong>Задача 1 (Спасителни лодки):</strong> <code>90</code> и <code>80</code> надвишават 100 с най-лекия (40) и пътуват сами. След това <code>40 + 60 = 100</code> споделят една лодка, а <code>50</code> остава в четвърта лодка!';
+            } else if (num === 2) {
+                const sorted = [2, 3, 5, 8];
+                let pref = 0, total = 0;
+                const pills = sorted.map((t, i) => {
+                    pref += t;
+                    total += pref;
+                    return '<div class="item-pill blue-pill" style="min-width:90px;">t = ' + t + '<span class="sub">чака: ' + pref + '</span></div>';
+                }).join('');
+                document.getElementById('glab-stage').innerHTML = pills;
+                renderCodeBox('glab-code', [
+                    'sort(t.begin(), t.end()); // Най-бързите клиенти минават първи!',
+                    'long long pref = 0, total_wait = 0;',
+                    'for(int i = 0; i < n; i++) {',
+                    '    pref = pref + t[i];',
+                    '    total_wait = total_wait + pref;',
+                    '}',
+                    'cout << total_wait << "\\n";'
+                ], 1);
+                document.getElementById('glab-out').innerText = 'Сортиран ред: 2, 3, 5, 8\nВремена на приключване: 2 + 5 + 10 + 18 = 35';
+                document.getElementById('glab-exp').innerHTML = '<strong>Задача 2 (Опашка на каса):</strong> Тъй като времето на първия човек се брои в чакането на всички след него <code>N</code> пъти, сортираме във възходящ ред: <code>2 + (2+3) + (2+3+5) + (2+3+5+8) = 35</code>!';
+            } else if (num === 3) {
+                document.getElementById('glab-stage').innerHTML = [
+                    '2 + 3 = 5 (+5)',
+                    '4 + 5 = 9 (+9)',
+                    '6 + 9 = 15 (+15)'
+                ].map(st => '<div class="item-pill active-pill" style="min-width:125px;">' + st + '<span class="sub">сливане</span></div>').join('');
+                renderCodeBox('glab-code', codeRods, 8);
+                document.getElementById('glab-out').innerText = 'Вход: 4 пръчки (4, 3, 2, 6)\nМинимална обща цена: 5 + 9 + 15 = 29';
+                document.getElementById('glab-exp').innerHTML = '<strong>Задача 3 (Метални пръчки):</strong> Ако сливахме наред без Min-Heap (<code>4+3=7</code>, <code>7+2=9</code>, <code>9+6=15</code>), щяхме да платим <code>7+9+15 = 31</code> вместо оптималното <strong>29</strong>!';
+            } else {
+                document.getElementById('glab-stage').innerHTML = [
+                    { seg: '[1 .. 5]', pts: 'покрива 1, 3, 5' },
+                    { seg: '[8 .. 12]', pts: 'покрива 8, 11, 12' }
+                ].map(s => '<div class="item-pill taken-pill" style="min-width:145px;">' + s.seg + '<span class="sub">' + s.pts + '</span></div>').join('');
+                renderCodeBox('glab-code', [
+                    'sort(x.begin(), x.end());',
+                    'int cnt = 0;',
+                    'long long covered_until = -2e18;',
+                    'for(int i = 0; i < n; i++) {',
+                    '    if(x[i] > covered_until) {',
+                    '        cnt++;',
+                    '        covered_until = x[i] + L; // Поставяме отсечката от x[i] до x[i] + L',
+                    '    }',
+                    '}'
+                ], 7);
+                document.getElementById('glab-out').innerText = 'За N = 6, L = 4 и точки {1, 3, 5, 8, 11, 12}:\nОтсечка 1: [1, 5] (покрива 1, 3, 5) | Отсечка 2: [8, 12] (покрива 8, 11, 12) -> Изход: 2';
+                document.getElementById('glab-exp').innerHTML = '<strong>Задача 4 (Покриване на точки с отсечки с дължина L):</strong> Никога няма смисъл отсечката да започва преди първата непокрита точка <code>x[i]</code> (това само губи дължина наляво!). Затова я слагаме точно в <code>[x[i], x[i] + L]</code> — при <code>L = 4</code> само <strong>2 отсечки</strong> покриват всички 6 точки (<code>[1, 5]</code> и <code>[8, 12]</code>)!';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadT1Mode('std');
+            resetIntervalGame();
+            setT3Mode('frac');
+            buildT4();
+            buildT5();
+            openGreedyLab(1);
+            switchTab(1);
+        });
+    </script>
+</body>
+
+</html>
