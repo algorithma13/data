@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подготовка за НОИ 1: Алгоритмични шаблони (Група D) - Algorithma 13</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #f59e0b;       /* Оранжев акцент за Група D */
+            --accent-hover: #d97706;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #0f172a;
+            --panel-bg: #162032;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --highlight: #3b82f6;    /* Син акцент за лого и вторични бутони */
+            --cyan: #06b6d4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background-color: rgba(11, 17, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--highlight); }
+        .logo svg { width: 24px; height: 24px; color: var(--highlight); }
+
+        .header-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.3rem 0.95rem;
+            border-radius: 1.25rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-controls a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-left: 1.5rem;
+            transition: color 0.2s;
+        }
+
+        .nav-controls a:hover {
+            color: var(--accent);
+        }
+
+        /* ДВУПАНЕЛЕН КОНТЕЙНЕР С ТОЧНО ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) */
+        .lesson-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        .left-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            padding: 2.2rem 2.4rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            scroll-behavior: smooth;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 10px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .resizer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(245, 158, 11, 0.35);
+            transition: background-color 0.2s;
+        }
+
+        .resizer::after {
+            content: '||';
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background-color: var(--bg-secondary);
+            padding: 6px 0;
+            z-index: 1;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .resizer:hover::before, .resizer.dragging::before {
+            background-color: #000;
+        }
+
+        .resizer:hover::after, .resizer.dragging::after {
+            color: #000;
+            background-color: var(--accent);
+        }
+
+        .right-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* ТИПОГРАФИЯ В ЛЕВИЯ ПАНЕЛ */
+        .lesson-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+            padding-bottom: 1.4rem;
+        }
+
+        .lesson-header h1 {
+            font-size: 2.02rem;
+            color: var(--accent);
+            margin-bottom: 0.85rem;
+            line-height: 1.25;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1.2rem;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-family: 'Consolas', monospace;
+            background: var(--code-bg);
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .section-block {
+            margin-bottom: 2.6rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin: 1.4rem 0 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin: 0;
+        }
+
+        h3 {
+            font-size: 1.07rem;
+            color: #fbbf24;
+            margin: 1.15rem 0 0.5rem 0;
+        }
+
+        .btn-try-right {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.32rem 0.78rem;
+            border-radius: 0.45rem;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-try-right:hover {
+            background: var(--accent);
+            color: #111827;
+        }
+
+        p { margin-bottom: 0.9rem; color: #cbd5e1; font-size: 1rem; }
+        ul, ol { margin-bottom: 1.15rem; padding-left: 1.5rem; color: #cbd5e1; }
+        li { margin-bottom: 0.42rem; }
+
+        code {
+            font-family: 'Consolas', monospace;
+            background-color: var(--code-bg);
+            padding: 0.14rem 0.38rem;
+            border-radius: 0.25rem;
+            color: #38bdf8;
+        }
+
+        .compare-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0 1.25rem 0;
+        }
+
+        .cmp-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.65rem;
+            padding: 1rem 1.1rem;
+        }
+
+        .cmp-box.bad { border-top: 3px solid var(--danger); }
+        .cmp-box.good { border-top: 3px solid var(--success); }
+
+        .note-box {
+            background-color: rgba(245, 158, 11, 0.09);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 1.2rem;
+        }
+
+        .note-box.info-blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left-color: var(--highlight);
+        }
+
+        .note-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+            font-size: 0.98rem;
+        }
+
+        .note-box.info-blue h4 { color: #60a5fa; }
+
+        .task-statement-card {
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            border-radius: 0.65rem;
+            padding: 1.15rem 1.3rem;
+            margin: 1rem 0 1.2rem 0;
+        }
+
+        .task-statement-card h4 {
+            color: #93c5fd;
+            font-size: 1.05rem;
+            margin-bottom: 0.55rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .io-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.7rem;
+        }
+
+        .io-mini-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.6rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.84rem;
+            white-space: pre;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .io-mini-lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .formula-banner {
+            background: var(--code-bg);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 0.55rem;
+            padding: 0.85rem 1rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: #fde68a;
+            text-align: center;
+            margin: 0.9rem 0;
+            overflow-x: auto;
+        }
+
+        /* ДЕСЕН ПАНЕЛ: 6 ТАБА И ИНТЕРАКТИВНИ ТРАСЬОРИ */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            padding: 0.75rem 1.1rem;
+            background-color: rgba(11, 17, 32, 0.9);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.68rem;
+            border-radius: 0.45rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #111827;
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.32);
+        }
+
+        .tabs-content {
+            flex: 1;
+            padding: 1.15rem 1.4rem;
+            overflow-y: auto;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .vis-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.95rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .vis-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ФИКСИРАН RAM БАР */
+        .ram-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(22, 32, 50, 0.96);
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .ram-cell {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.42rem;
+            border-radius: 0.4rem;
+            text-align: center;
+        }
+
+        .ram-lbl {
+            font-size: 0.63rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ram-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'Consolas', monospace;
+            margin-top: 1px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: rgba(11, 17, 32, 0.55);
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.4rem 0.78rem;
+            border: none;
+            border-radius: 0.38rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #111827;
+        }
+
+        button:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+        button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .btn-blue { background-color: var(--highlight); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background-color: #2563eb; }
+        .btn-slate { background-color: #475569; color: #fff; }
+        .btn-slate:hover:not(:disabled) { background-color: #334155; }
+
+        input[type="number"] {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.32rem 0.5rem;
+            border-radius: 0.35rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            width: 62px;
+            outline: none;
+        }
+
+        /* ТАБЛИЧНИ СЦЕНИ В СТИЛА НА ДИАГРАМИТЕ ОТ СЛАЙДОВЕТЕ */
+        .stage-box {
+            background: rgba(11, 17, 32, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 0.7rem;
+            padding: 0.9rem;
+            margin-bottom: 0.75rem;
+            overflow-x: auto;
+        }
+
+        .arr-table {
+            border-collapse: collapse;
+            margin: 0 auto;
+            font-family: 'Consolas', monospace;
+        }
+
+        .arr-table th {
+            padding: 0.25rem 0.55rem;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .arr-table td.row-name {
+            padding: 0.4rem 0.75rem;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            text-align: right;
+            border: none;
+            background: transparent;
+            white-space: nowrap;
+        }
+
+        .arr-table td.cell {
+            min-width: 50px;
+            height: 44px;
+            padding: 0.35rem 0.55rem;
+            border: 2px solid var(--border);
+            background: var(--code-bg);
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        /* Цветови акценти точно като на слайдовете */
+        .arr-table td.cell.hl-orange {
+            background: rgba(245, 158, 11, 0.26);
+            border-color: var(--accent);
+            color: #fde68a;
+        }
+
+        .arr-table td.cell.hl-cyan {
+            background: rgba(16, 185, 129, 0.26);
+            border-color: var(--success);
+            color: #6ee7b7;
+        }
+
+        .arr-table td.cell.hl-pink {
+            background: rgba(239, 68, 68, 0.24);
+            border-color: var(--danger);
+            color: #fecaca;
+        }
+
+        .arr-table td.cell.hl-blue {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: #60a5fa;
+            color: #dbeafe;
+        }
+
+        .arr-table td.cell.hl-focus {
+            transform: scale(1.07);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+            z-index: 4;
+            position: relative;
+        }
+
+        /* 2D МАТРИЧНА ВИЗУАЛИЗАЦИЯ */
+        .dual-matrices {
+            display: flex;
+            gap: 1.1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mat-title {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 0.35rem;
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+        }
+
+        .grid-2d {
+            display: inline-grid;
+            gap: 4px;
+        }
+
+        .g-cell {
+            width: 44px;
+            height: 40px;
+            border-radius: 0.35rem;
+            border: 2px solid var(--border);
+            background: var(--code-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+        }
+
+        .g-cell.pad-zero {
+            opacity: 0.45;
+            border-style: dashed;
+            font-weight: 400;
+        }
+
+        .g-cell.zone-s {
+            background: rgba(245, 158, 11, 0.28);
+            border-color: var(--accent);
+            color: #fde68a;
+        }
+
+        .g-cell.zone-minus {
+            background: rgba(239, 68, 68, 0.24);
+            border-color: var(--danger);
+            color: #fecaca;
+        }
+
+        .g-cell.zone-plus {
+            background: rgba(16, 185, 129, 0.28);
+            border-color: var(--success);
+            color: #6ee7b7;
+        }
+
+        .g-cell.zone-blue {
+            background: rgba(59, 130, 246, 0.26);
+            border-color: #60a5fa;
+            color: #dbeafe;
+        }
+
+        /* КОДОВ ПРОЗОРЕЦ ЗА ПЪЛНО ТРАСИРАНЕ РЕД ПО РЕД */
+        .code-box {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            padding: 0.45rem 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            overflow-x: auto;
+            margin-bottom: 0.7rem;
+            max-height: 265px;
+            overflow-y: auto;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 0.12rem 0.85rem;
+            border-left: 4px solid transparent;
+            transition: background-color 0.12s;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(245, 158, 11, 0.24);
+            border-left-color: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .line-num {
+            width: 30px;
+            color: #64748b;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .line-text {
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .console-out {
+            background: #060b14;
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.5rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            color: #34d399;
+            margin-bottom: 0.7rem;
+            white-space: pre-wrap;
+        }
+
+        .calc-box {
+            background: rgba(245, 158, 11, 0.1);
+            padding: 0.82rem 1.05rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-left: 4px solid var(--accent);
+            font-size: 0.89rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: var(--bg-primary);
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            margin: 0;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 940px) {
+            body { height: auto; overflow: auto; }
+            .lesson-container { flex-direction: column; }
+            .left-panel, .right-panel { width: 100% !important; max-width: 100% !important; }
+            .resizer { display: none; }
+            .compare-cards, .io-mini-grid, .ram-bar { grid-template-columns: 1fr 1fr; position: static; }
+            .header-center-badge { position: static; transform: none; }
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+    <header>
+        <a href="../../index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="header-center-badge">Група D &bull; Интензивна подготовка за НОИ 1</span>
+        <div class="nav-controls">
+            <a href="../../group-d.html">&larr; Обратно към Група D</a>
+        </div>
+    </header>
+
+    <div class="lesson-container" id="lesson-container">
+
+        <!-- =======================================================
+             ЛЯВ ПАНЕЛ: ПЪЛНА ТЕОРИЯ И ЗАДАЧИ ОТ ПРЕЗЕНТАЦИЯТА
+        ======================================================== -->
+        <div class="left-panel" id="left-panel">
+            <div class="lesson-header">
+                <h1>Подготовка за НОИ 1 — Обобщителен урок с алгоритмични шаблони</h1>
+                <div class="lesson-meta">
+                    <div>🏫 <strong>Група D:</strong> 6. клас</div>
+                    <div>⚡ <strong>Шаблони:</strong> 1D/2D Префиксни суми, Масив на разликите, Два указателя</div>
+                </div>
+            </div>
+
+            <!-- ТЕМА 1: 1D ПРЕФИКСНИ СУМИ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>1. Префиксни суми в едномерни масиви</h2>
+                    <button class="btn-try-right" onclick="switchTab(1)">⚡ Таб 1: pref_demo.cpp &rarr;</button>
+                </div>
+
+                <div class="compare-cards">
+                    <div class="cmp-box bad">
+                        <h3 style="margin-top:0; color:#fca5a5;">🐢 Наивно сумиране — O(N &middot; Q)</h3>
+                        <p style="font-size:0.9rem; margin:0;">Върти цикъл от <code>L</code> до <code>R</code> за всяко запитване. Сумира едни и същи клетки многократно и при <code>N, Q = 10<sup>5</sup></code> прави над <code>10<sup>10</sup></code> операции &rarr; <strong>TLE</strong>!</p>
+                    </div>
+                    <div class="cmp-box good">
+                        <h3 style="margin-top:0; color:#6ee7b7;">🚀 Префиксен масив — O(N + Q)</h3>
+                        <p style="font-size:0.9rem; margin:0;"><strong>Подготовка за O(N):</strong> Едно обхождане строи масива <code>pref[i] = pref[i - 1] + a[i]</code>.<br><strong>Отговор за O(1):</strong> Едно изваждане за всяка заявка!</p>
+                    </div>
+                </div>
+
+                <div class="formula-banner">
+                    Сума(L, R) = pref[R] - pref[L - 1]
+                </div>
+
+                <p>Например за масив <code>a = [4, 3, 6, 2, 5]</code> (1-базирано) префиксният масив е <code>pref = [0, 4, 7, 13, 15, 20]</code>, а сумата в <code>[L = 3, R = 5]</code> е <code>pref[5] - pref[2] = 20 - 7 = 13</code> (<code>6 + 2 + 5 = 13</code>).</p>
+            </div>
+
+            <!-- ТЕМА 2: МАСИВ ЗА РАЗЛИКИТЕ И ЗАДАЧА ПОЛИВАНЕ НА АЛЕЯ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>2. Масив за разликите (Обратната операция)</h2>
+                    <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                        <button class="btn-try-right" onclick="switchTab(2)">📊 Таб 2: Схема +5 &rarr;</button>
+                        <button class="btn-try-right" onclick="switchTab(3)">⚡ Таб 3: polivane.cpp &rarr;</button>
+                    </div>
+                </div>
+
+                <p><strong>Кога се използва?</strong> Когато първо имаме всички интервални промени (добавяне на число <code>X</code> към всички клетки в <code>[L..R]</code>), а чак накрая питаме за крайните стойности в масива!</p>
+                <ul>
+                    <li><strong>Интервална промяна за O(1):</strong> Променяме само две гранични клетки: <code>diff[L] += x;</code> и <code>diff[R + 1] -= x;</code>.</li>
+                    <li><strong>Възстановяване за O(N) накрая:</strong> Пускаме префиксна сума върху самия масив <code>diff[i] += diff[i - 1]</code>!</li>
+                </ul>
+
+                <div class="task-statement-card">
+                    <h4>🌳 Задача: Поливане на алея <span>polivane.cpp</span></h4>
+                    <p style="font-size:0.93rem;">Покрай училищна алея са засадени <code>N</code> дървета в редица, номерирани от <code>1</code> до <code>N</code> (първоначално с по <code>0</code> литра). Градинарят включва поливната система <code>Q</code> пъти, като при всяко включване всички дървета от <code>L</code> до <code>R</code> включително получават по <code>X</code> литра вода. Намерете колко общо литра вода е получило всяко дърво след края на всички поливания.</p>
+                    <p style="font-size:0.88rem; margin-bottom:0.4rem;"><strong>Ограничения:</strong> <code>1 &le; N, Q &le; 10<sup>5</sup></code>, <code>1 &le; L &le; R &le; N</code>, <code>1 &le; X &le; 10<sup>5</sup></code>.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>6 3
+2 5 3
+1 3 2
+4 6 5</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>2 5 5 8 8 5</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ТЕМА 3: 2D ПРЕФИКСНА СУМА И ЗАДАЧА ЯБЪЛКОВА ГРАДИНА -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>3. 2D Префиксна сума в подправоъгълник</h2>
+                    <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                        <button class="btn-try-right" onclick="switchTab(4)">🟧 Таб 4: Схема S / - / + &rarr;</button>
+                        <button class="btn-try-right" onclick="switchTab(5)">⚡ Таб 5: garden.cpp &rarr;</button>
+                    </div>
+                </div>
+
+                <p>За да пресметнем за <code>O(1)</code> сумата в произволен правоъгълен участък с горен ляв ъгъл <code>(r1, c1)</code> и долен десен ъгъл <code>(r2, c2)</code>, прилагаме принципа на включване и изключване:</p>
+                <div class="formula-banner">
+                    S = pref[r2][c2] - pref[r1 - 1][c2] - pref[r2][c1 - 1] + pref[r1 - 1][c1 - 1]
+                </div>
+                <p>От големия правоъгълник <code>pref[r2][c2]</code> изваждаме горната лента <code>pref[r1 - 1][c2]</code> и лявата лента <code>pref[r2][c1 - 1]</code>, а понеже горният ляв ъгъл <code>pref[r1 - 1][c1 - 1]</code> е изваден два пъти, го прибавяме обратно!</p>
+
+                <div class="task-statement-card">
+                    <h4>🍎 Задача: Ябълкова градина <span>garden.cpp</span></h4>
+                    <p style="font-size:0.93rem;">Правоъгълна градина с <code>N</code> реда и <code>M</code> колони съдържа по едно дърво във всяка клетка с реколта <code>a[r][c]</code> кг ябълки. За <code>Q</code> заявки с координати <code>(r1, c1, r2, c2)</code> изведете на отделен ред общото количество ябълки в съответния участък.</p>
+                    <p style="font-size:0.88rem; margin-bottom:0.4rem;"><strong>Ограничения:</strong> <code>1 &le; N, M &le; 1000</code>, <code>1 &le; Q &le; 10<sup>5</sup></code>, <code>0 &le; a[i][j] &le; 10<sup>4</sup></code>.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>3 4 3
+2 1 3 4
+5 2 1 2
+3 4 2 1
+2 2 3 4
+1 1 2 3
+2 3 2 3</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>12
+14
+1</div>
+                    </div>
+                </div>
+
+                <div class="note-box">
+                    <h4>📌 Две златни правила за префиксните суми на НОИ</h4>
+                    <ol style="margin-bottom:0;">
+                        <li><strong>Индексирайте винаги от 1!</strong> Така клетката <code>L - 1</code> (или нулевият ред и нулевата колона) при <code>L = 1</code> е автоматично <code>0</code> и няма нужда от никакви проверки за излизане извън масива!</li>
+                        <li><strong>Пазете сумите в <code>long long</code>!</strong> Дори елементите да са до <code>10<sup>5</sup></code>, сборът на <code>10<sup>5</sup></code> елемента достига <code>10<sup>10</sup></code> и препълва <code>int</code>.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ТЕМА 4: ДВА УКАЗАТЕЛЯ И ЗАДАЧА ДВА ПОДАРЪКА -->
+            <div class="section-block" style="border-bottom: none;">
+                <div class="section-head">
+                    <h2>4. Два указателя (Two Pointers)</h2>
+                    <button class="btn-try-right" onclick="switchTab(6)">⚡ Таб 6: podarak.cpp &rarr;</button>
+                </div>
+
+                <p><strong>Какво да разбираме под „указател“?</strong> Това е обикновен целочислен индекс (<code>L, R, i, j</code>), който сочи позиция в масив или низ. Вместо с два вложени цикъла да проверяваме всички двойки за <code>O(N<sup>2</sup>)</code> време, методът на двата указателя използва <strong>монотонността</strong> (подредеността на данните), за да движи двата индекса координирано само в една посока без връщане назад за <strong><code>O(N)</code></strong> време!</p>
+
+                <div class="note-box info-blue">
+                    <h4>⏱️ Правило за оценяване на сложността</h4>
+                    <p style="margin:0;">Дори в кода да има <code>while</code> цикъл, вложен във <code>for</code> цикъл, щом всеки указател прави стъпки само в една посока и никога не се връща назад, общият брой стъпки на двата указателя взети заедно е <strong>най-много <code>2N</code></strong>!</p>
+                </div>
+
+                <div class="task-statement-card">
+                    <h4>🎁 Пример 1 (Насрещни указатели): Два подаръка с точна цена <span>podarak.cpp</span></h4>
+                    <p style="font-size:0.93rem;">В магазин са подредени <code>N</code> подаръка с цени в <strong>нарастващ ред</strong>. Разполагате с ваучер за точно <code>S</code> лева (евро) и трябва да купите два различни подаръка с обща цена точно <code>S</code>. Изведете техните 1-базирани позиции или <code>-1</code>, ако няма такава двойка.</p>
+                    <ul style="font-size:0.91rem; margin-bottom:0.5rem;">
+                        <li>Поставяме <code>L = 1</code> (най-евтиния) и <code>R = n</code> (най-скъпия).</li>
+                        <li>Ако <code>a[L] + a[R] &lt; S</code> &rarr; сумата е малка; местим <strong><code>L++</code></strong> към по-скъп ляв подарък.</li>
+                        <li>Ако <code>a[L] + a[R] &gt; S</code> &rarr; сумата е голяма; местим <strong><code>R--</code></strong> към по-евтин десен подарък.</li>
+                    </ul>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>6 15
+2 4 6 8 9 12</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>3 5</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ЦЕНТРАЛЕН ПОДВИЖЕН РАЗДЕЛИТЕЛ (50/50) -->
+        <div class="resizer" id="resizer" title="Влачете наляво/надясно за преоразмеряване (Двоен клик за точно 50/50)"></div>
+
+        <!-- =======================================================
+             ДЕСЕН ПАНЕЛ: 6 ТАБА С ВСИЧКИ ВИЗУАЛИЗАЦИИ И ТРАСИРАНЕ
+        ======================================================== -->
+        <div class="right-panel" id="right-panel">
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">1. pref_demo.cpp</button>
+                <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">2. Схема diff (+5)</button>
+                <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">3. polivane.cpp</button>
+                <button class="tab-btn" onclick="switchTab(4)" id="tab-btn-4">4. Схема 2D Сума</button>
+                <button class="tab-btn" onclick="switchTab(5)" id="tab-btn-5">5. garden.cpp</button>
+                <button class="tab-btn" onclick="switchTab(6)" id="tab-btn-6">6. podarak.cpp</button>
+            </div>
+
+            <div class="tabs-content">
+
+                <!-- ТАБ 1: 1D ПРЕФИКСНА СУМА И ТРАСИРАНЕ НА ЦЕЛИЯ pref_demo.cpp -->
+                <div class="tab-pane active" id="tab-1">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>📏 1D Префиксен масив и трасиране на pref_demo.cpp</span>
+                            <span id="t1-step-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Функция</div><div class="ram-val" id="t1-fn">main()</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Индекс i</div><div class="ram-val" id="t1-i">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Заявка [L, R]</div><div class="ram-val" id="t1-lr" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">pref[R] - pref[L-1]</div><div class="ram-val" id="t1-res" style="color:var(--success);">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t1-prev" onclick="stepT1(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t1-next" onclick="stepT1(1)">Следващ ред &rarr;</button>
+                            <button onclick="jumpT1Query()">🎯 Към заявката [L=3, R=5]</button>
+                            <button class="btn-slate" onclick="resetT1()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box" id="t1-stage"></div>
+                        <div class="code-box" id="t1-code"></div>
+                        <div class="console-out" id="t1-out"></div>
+                        <div class="calc-box" id="t1-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 2: ВИЗУАЛИЗАЦИЯ НА ПРИНЦИПА НА МАСИВА ЗА РАЗЛИКИТЕ (+5 ВЪРХУ [2..4]) -->
+                <div class="tab-pane" id="tab-2">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>⚡ Визуализация от слайда: Добавяне на +X върху [L..R] за O(1)</span>
+                        </div>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                            Променяме <strong>само две гранични клетки</strong>: <code>diff[L] += X</code> (зелено) и <code>diff[R + 1] -= X</code> (червено). Изпробвайте примера от слайда (<code>+5</code> върху <code>[2..4]</code>) или задайте свои числа!
+                        </p>
+
+                        <div class="controls">
+                            <span style="font-size:0.82rem; color:var(--text-muted);">L (1..6):</span>
+                            <input type="number" id="t2-l" value="2" min="1" max="6" onchange="renderT2Concept()">
+                            <span style="font-size:0.82rem; color:var(--text-muted);">R (1..6):</span>
+                            <input type="number" id="t2-r" value="4" min="1" max="6" onchange="renderT2Concept()">
+                            <span style="font-size:0.82rem; color:var(--text-muted);">+X:</span>
+                            <input type="number" id="t2-x" value="5" min="1" max="99" onchange="renderT2Concept()">
+                            <button onclick="setT2SlideDefault()">Пример от слайда (+5 върху [2..4])</button>
+                        </div>
+
+                        <div class="stage-box" id="t2-stage"></div>
+                        <div class="calc-box" id="t2-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 3: ТРАСИРАНЕ НА ЦЕЛИЯ polivane.cpp -->
+                <div class="tab-pane" id="tab-3">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🌳 Задача „Поливане на алея“ — Трасиране ред по ред (polivane.cpp)</span>
+                            <span id="t3-step-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Функция</div><div class="ram-val" id="t3-fn">main()</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">L, R, x</div><div class="ram-val" id="t3-lrx" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Индекс i</div><div class="ram-val" id="t3-i">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">diff[i]</div><div class="ram-val" id="t3-di" style="color:var(--success);">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t3-prev" onclick="stepT3(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t3-next" onclick="stepT3(1)">Следващ ред &rarr;</button>
+                            <button class="btn-slate" onclick="resetT3()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box" id="t3-stage"></div>
+                        <div class="code-box" id="t3-code"></div>
+                        <div class="console-out" id="t3-out"></div>
+                        <div class="calc-box" id="t3-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 4: ВИЗУАЛИЗАЦИЯ НА 2D ВКЛЮЧВАНЕ И ИЗКЛЮЧВАНЕ (СХЕМАТА ОТ СЛАЙДА) -->
+                <div class="tab-pane" id="tab-4">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🟧 Визуализация от слайда: 2D Префиксна сума в подправоъгълник</span>
+                        </div>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                            Изберете координати <code>(r1, c1) .. (r2, c2)</code> в мрежа 4&times;4 или разгледайте четирите стъпки на формулата!
+                        </p>
+
+                        <div class="controls">
+                            <span style="font-size:0.8rem; color:var(--text-muted);">r1:</span><input type="number" id="t4-r1" value="3" min="1" max="4" style="width:48px;" onchange="renderT4Diagram(0)">
+                            <span style="font-size:0.8rem; color:var(--text-muted);">c1:</span><input type="number" id="t4-c1" value="3" min="1" max="4" style="width:48px;" onchange="renderT4Diagram(0)">
+                            <span style="font-size:0.8rem; color:var(--text-muted);">r2:</span><input type="number" id="t4-r2" value="4" min="1" max="4" style="width:48px;" onchange="renderT4Diagram(0)">
+                            <span style="font-size:0.8rem; color:var(--text-muted);">c2:</span><input type="number" id="t4-c2" value="4" min="1" max="4" style="width:48px;" onchange="renderT4Diagram(0)">
+                            <button onclick="setT4SlideDefault()">Схема от слайда (3,3)..(4,4)</button>
+                        </div>
+
+                        <div class="controls">
+                            <button id="t4-b0" onclick="renderT4Diagram(0)">Обща схема (S / − / +)</button>
+                            <button class="btn-slate" id="t4-b1" onclick="renderT4Diagram(1)">1. +pref[r2][c2]</button>
+                            <button class="btn-slate" id="t4-b2" onclick="renderT4Diagram(2)">2. −Горна лента</button>
+                            <button class="btn-slate" id="t4-b3" onclick="renderT4Diagram(3)">3. −Лява лента</button>
+                            <button class="btn-slate" id="t4-b4" onclick="renderT4Diagram(4)">4. +Върнато сечение</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div style="display:flex; gap:1.5rem; align-items:center; justify-content:center; flex-wrap:wrap;">
+                                <div id="t4-grid-wrap"></div>
+                                <div style="font-size:0.88rem; line-height:1.8;">
+                                    <div><strong style="color:#fde68a;">■ Оранжево (S):</strong> търсен правоъгълник</div>
+                                    <div><strong style="color:#fecaca;">■ Червено (−):</strong> извадени горна и лява ленти</div>
+                                    <div><strong style="color:#6ee7b7;">■ Зелено (+):</strong> върнато двойно извадено сечение</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="calc-box" id="t4-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 5: ТРАСИРАНЕ НА ЦЕЛИЯ garden.cpp -->
+                <div class="tab-pane" id="tab-5">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🍎 Задача „Ябълкова градина“ — Трасиране ред по ред (garden.cpp)</span>
+                            <span id="t5-step-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Функция</div><div class="ram-val" id="t5-fn">main()</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Клетка / Заявка</div><div class="ram-val" id="t5-pos" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Формула</div><div class="ram-val" id="t5-form">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Резултат ans</div><div class="ram-val" id="t5-ans" style="color:var(--success);">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t5-prev" onclick="stepT5(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t5-next" onclick="stepT5(1)">Следващ ред &rarr;</button>
+                            <button onclick="jumpT5Queries()">🎯 Към 3-те заявки</button>
+                            <button class="btn-slate" onclick="resetT5()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div class="dual-matrices" id="t5-matrices"></div>
+                        </div>
+                        <div class="code-box" id="t5-code"></div>
+                        <div class="console-out" id="t5-out"></div>
+                        <div class="calc-box" id="t5-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 6: ТРАСИРАНЕ НА ЦЕЛИЯ podarak.cpp -->
+                <div class="tab-pane" id="tab-6">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🎁 Два указателя: „Два подаръка с точна цена“ (podarak.cpp)</span>
+                            <span id="t6-step-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">L (ляв индекс)</div><div class="ram-val" id="t6-l">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">R (десен индекс)</div><div class="ram-val" id="t6-r" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">sum = a[L] + a[R]</div><div class="ram-val" id="t6-sum">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Цел s</div><div class="ram-val" id="t6-target" style="color:var(--success);">15</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="t6-p1" onclick="loadT6Case(15)">Пример от слайда (S = 15 &rarr; 3 5)</button>
+                            <button class="btn-slate" id="t6-p2" onclick="loadT6Case(19)">Тест без решение (S = 19 &rarr; -1)</button>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t6-prev" onclick="stepT6(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t6-next" onclick="stepT6(1)">Следващ ред &rarr;</button>
+                            <button class="btn-slate" onclick="resetT6()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box" id="t6-stage"></div>
+                        <div class="code-box" id="t6-code"></div>
+                        <div class="console-out" id="t6-out"></div>
+                        <div class="calc-box" id="t6-exp"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. ПОДВИЖЕН ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) И ПОМОЩНИ ФУНКЦИИ
+        // ==========================================
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const container = document.getElementById('lesson-container');
+        let isDragging = false;
+
+        function startResize(e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function doResize(clientX) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const half = resizer.offsetWidth / 2;
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(24, Math.min(76, pct));
+            leftPanel.style.width = 'calc(' + pct + '% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(' + (100 - pct) + '% - ' + half + 'px)';
+        }
+
+        function stopResize() {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        }
+
+        resizer.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', (e) => doResize(e.clientX));
+        document.addEventListener('mouseup', stopResize);
+        resizer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startResize(e); }, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length === 1) doResize(e.touches[0].clientX); }, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        resizer.addEventListener('dblclick', () => {
+            const half = resizer.offsetWidth / 2;
+            leftPanel.style.width = 'calc(50% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(50% - ' + half + 'px)';
+        });
+
+        function switchTab(num) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + num).classList.add('active');
+            document.getElementById('tab-btn-' + num).classList.add('active');
+        }
+
+        function renderCodeBox(boxId, linesArr, activeLine) {
+            const box = document.getElementById(boxId);
+            box.innerHTML = linesArr.map((txt, idx) => {
+                const ln = idx + 1;
+                const esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const cls = (ln === activeLine) ? 'code-line active-line' : 'code-line';
+                return '<div class="' + cls + '" id="' + boxId + '-ln-' + ln + '">' +
+                    '<span class="line-num">' + ln + '</span>' +
+                    '<span class="line-text">' + esc + '</span>' +
+                    '</div>';
+            }).join('');
+            const actEl = document.getElementById(boxId + '-ln-' + activeLine);
+            if (actEl) actEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // ТАБ 1: ЦЕЛИЯТ pref_demo.cpp РЕД ПО РЕД
+        // ==========================================
+        const codePrefDemo = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'int n, q;',
+            'int a[MAXN];',
+            'long long pref[MAXN];',
+            '',
+            'void read()',
+            '{',
+            '    cin >> n >> q;',
+            '    for(int i = 1; i <= n; i++)',
+            '    {',
+            '        cin >> a[i];',
+            '    }',
+            '}',
+            'void solve()',
+            '{',
+            '    pref[0] = 0;',
+            '    for(int i = 1; i <= n; i++)',
+            '    {',
+            '        pref[i] = pref[i - 1] + a[i];',
+            '    }',
+            '    for(int i = 0; i < q; i++)',
+            '    {',
+            '        int L, R;',
+            '        cin >> L >> R;',
+            '        cout << pref[R] - pref[L - 1] << \'\\n\';',
+            '    }',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    read();',
+            '    solve();',
+            '}'
+        ];
+
+        let t1Steps = [];
+        let t1Idx = 0;
+        let t1QueryStepIndex = 0;
+
+        function buildT1() {
+            const srcA = ['—', 4, 3, 6, 2, 5];
+            let a = ['—', '?', '?', '?', '?', '?'];
+            let pref = ['0', '?', '?', '?', '?', '?'];
+            t1Steps = [];
+
+            t1Steps.push({
+                line: 34, fn: 'main()', i: '-', lr: '-', res: '-', a: [...a], pref: [...pref],
+                qL: -1, qR: -1, focusP: -1, out: '',
+                exp: 'Стартираме от <code>main()</code> (ред 34–35): ускоряваме стандартния вход и изход.'
+            });
+            t1Steps.push({
+                line: 37, fn: 'main() -> read()', i: '-', lr: '-', res: '-', a: [...a], pref: [...pref],
+                qL: -1, qR: -1, focusP: -1, out: '',
+                exp: 'Извикваме функцията <code>read()</code> за четене на входните данни.'
+            });
+            t1Steps.push({
+                line: 11, fn: 'read()', i: '-', lr: '-', res: '-', a: [...a], pref: [...pref],
+                qL: -1, qR: -1, focusP: -1, out: '',
+                exp: 'Прочитаме <code>n = 5</code> елемента и <code>q = 2</code> заявки.'
+            });
+
+            for (let i = 1; i <= 5; i++) {
+                a[i] = srcA[i];
+                t1Steps.push({
+                    line: 14, fn: 'read()', i: i, lr: '-', res: '-', a: [...a], pref: [...pref],
+                    qL: -1, qR: -1, focusA: i, focusP: -1, out: '',
+                    exp: 'Четем 1-базирано елемент <code>a[' + i + '] = ' + a[i] + '</code>.'
+                });
+            }
+
+            t1Steps.push({
+                line: 38, fn: 'main() -> solve()', i: '-', lr: '-', res: '-', a: [...a], pref: [...pref],
+                qL: -1, qR: -1, focusP: -1, out: '',
+                exp: 'Връщаме се в <code>main()</code> и извикваме <code>solve()</code>.'
+            });
+
+            pref[0] = 0;
+            t1Steps.push({
+                line: 19, fn: 'solve()', i: 0, lr: '-', res: '-', a: [...a], pref: [...pref],
+                qL: -1, qR: -1, focusP: 0, out: '',
+                exp: 'Задаваме базовата стойност <code>pref[0] = 0</code> (предпазна нула преди индекс 1).'
+            });
+
+            for (let i = 1; i <= 5; i++) {
+                pref[i] = pref[i - 1] + a[i];
+                t1Steps.push({
+                    line: 22, fn: 'solve()', i: i, lr: '-', res: '-', a: [...a], pref: [...pref],
+                    qL: -1, qR: -1, focusP: i, out: '',
+                    exp: 'Строим префиксния масив: <code>pref[' + i + '] = pref[' + (i - 1) + '] + a[' + i + '] = ' + pref[i - 1] + ' + ' + a[i] + ' = ' + pref[i] + '</code>.'
+                });
+            }
+
+            // Заявка 1 (точно от слайда: L = 3, R = 5)
+            t1QueryStepIndex = t1Steps.length;
+            const queries = [[3, 5], [1, 4]];
+            let outArr = [];
+            queries.forEach((qr, qIdx) => {
+                const L = qr[0], R = qr[1];
+                t1Steps.push({
+                    line: 27, fn: 'solve()', i: 'q=' + qIdx, lr: '[' + L + ', ' + R + ']', res: '?',
+                    a: [...a], pref: [...pref], qL: L, qR: R, focusP: -1, out: outArr.join('\n'),
+                    exp: 'Заявка #' + (qIdx + 1) + ': прочитаме границите <code>L = ' + L + '</code> и <code>R = ' + R + '</code>.'
+                });
+                const ans = pref[R] - pref[L - 1];
+                outArr.push(String(ans));
+                t1Steps.push({
+                    line: 28, fn: 'solve()', i: 'q=' + qIdx, lr: '[' + L + ', ' + R + ']', res: pref[R] + ' - ' + pref[L - 1] + ' = ' + ans,
+                    a: [...a], pref: [...pref], qL: L, qR: R, focusP: -1, out: outArr.join('\n'),
+                    exp: '⚡ Отговор за <strong>O(1)</strong>: <code>pref[' + R + '] - pref[' + (L - 1) + '] = ' + pref[R] + ' - ' + pref[L - 1] + ' = </code><strong>' + ans + '</strong>!'
+                });
+            });
+
+            t1Idx = 0;
+            renderT1();
+        }
+
+        function renderT1() {
+            const s = t1Steps[t1Idx];
+            document.getElementById('t1-step-lbl').innerText = 'Стъпка ' + (t1Idx + 1) + ' от ' + t1Steps.length;
+            document.getElementById('t1-fn').innerText = s.fn;
+            document.getElementById('t1-i').innerText = s.i;
+            document.getElementById('t1-lr').innerText = s.lr;
+            document.getElementById('t1-res').innerText = s.res;
+
+            let hdr = '<tr><th>i</th>';
+            for (let k = 0; k <= 5; k++) {
+                let lbl = String(k);
+                if (s.qL > 0 && k === s.qL - 1) lbl += ' (L-1)';
+                if (s.qL > 0 && k === s.qL) lbl += ' (L)';
+                if (s.qR > 0 && k === s.qR) lbl += ' (R)';
+                hdr += '<th>' + lbl + '</th>';
+            }
+            hdr += '</tr>';
+
+            let rowA = '<tr><td class="row-name">a[i]</td>';
+            for (let k = 0; k <= 5; k++) {
+                let cls = 'cell';
+                if (s.focusA === k) cls += ' hl-orange hl-focus';
+                else if (s.qL > 0 && k >= s.qL && k <= s.qR) cls += ' hl-orange';
+                rowA += '<td class="' + cls + '">' + s.a[k] + '</td>';
+            }
+            rowA += '</tr>';
+
+            let rowP = '<tr><td class="row-name">pref[i]</td>';
+            for (let k = 0; k <= 5; k++) {
+                let cls = 'cell';
+                if (s.focusP === k) cls += ' hl-cyan hl-focus';
+                else if (s.qR > 0 && k === s.qR) cls += ' hl-cyan';
+                else if (s.qL > 0 && k === s.qL - 1) cls += ' hl-pink';
+                rowP += '<td class="' + cls + '">' + s.pref[k] + '</td>';
+            }
+            rowP += '</tr>';
+
+            document.getElementById('t1-stage').innerHTML = '<table class="arr-table">' + hdr + rowA + rowP + '</table>';
+            renderCodeBox('t1-code', codePrefDemo, s.line);
+            document.getElementById('t1-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t1-exp').innerHTML = s.exp;
+
+            document.getElementById('t1-prev').disabled = (t1Idx === 0);
+            document.getElementById('t1-next').disabled = (t1Idx === t1Steps.length - 1);
+        }
+        function stepT1(d) { t1Idx = Math.max(0, Math.min(t1Steps.length - 1, t1Idx + d)); renderT1(); }
+        function resetT1() { t1Idx = 0; renderT1(); }
+        function jumpT1Query() { t1Idx = t1QueryStepIndex + 1; renderT1(); }
+
+        // ==========================================
+        // ТАБ 2: ВИЗУАЛИЗАЦИЯ ОТ СЛАЙДА (+5 ВЪРХУ [2..4])
+        // ==========================================
+        function setT2SlideDefault() {
+            document.getElementById('t2-l').value = 2;
+            document.getElementById('t2-r').value = 4;
+            document.getElementById('t2-x').value = 5;
+            renderT2Concept();
+        }
+
+        function renderT2Concept() {
+            let L = Math.max(1, Math.min(6, parseInt(document.getElementById('t2-l').value, 10) || 2));
+            let R = Math.max(L, Math.min(6, parseInt(document.getElementById('t2-r').value, 10) || 4));
+            let X = Math.max(1, Math.min(99, parseInt(document.getElementById('t2-x').value, 10) || 5));
+            document.getElementById('t2-l').value = L;
+            document.getElementById('t2-r').value = R;
+            document.getElementById('t2-x').value = X;
+
+            const diff = new Array(8).fill(0);
+            diff[L] += X;
+            diff[R + 1] -= X;
+
+            const rec = new Array(7).fill(0);
+            for (let i = 1; i <= 6; i++) rec[i] = rec[i - 1] + diff[i];
+
+            let hdr = '<tr><th>индекс i</th>';
+            for (let i = 1; i <= 7; i++) {
+                let lbl = String(i);
+                if (i === L) lbl += ' (L)';
+                if (i === R) lbl += ' (R)';
+                if (i === R + 1) lbl += ' (R+1)';
+                hdr += '<th>' + lbl + '</th>';
+            }
+            hdr += '</tr>';
+
+            let rowD = '<tr><td class="row-name">diff[i]</td>';
+            for (let i = 1; i <= 7; i++) {
+                let cls = 'cell';
+                let txt = String(diff[i]);
+                if (i === L) { cls += ' hl-cyan'; txt = '+' + X; }
+                else if (i === R + 1) { cls += ' hl-pink'; txt = '-' + X; }
+                rowD += '<td class="' + cls + '">' + txt + '</td>';
+            }
+            rowD += '</tr>';
+
+            let rowA = '<tr><td class="row-name">възстановен a[i]</td>';
+            for (let i = 1; i <= 6; i++) {
+                const cls = (i >= L && i <= R) ? 'cell hl-orange' : 'cell';
+                rowA += '<td class="' + cls + '">' + rec[i] + '</td>';
+            }
+            rowA += '<td class="cell" style="opacity:0.4;">—</td></tr>';
+
+            document.getElementById('t2-stage').innerHTML = '<table class="arr-table">' + hdr + rowD + rowA + '</table>';
+            document.getElementById('t2-exp').innerHTML =
+                'Когато накрая пуснем префиксна сума отляво надясно, добавеното <strong>+' + X + '</strong> в клетка <code>L = ' + L + '</code> се пренася автоматично през всички клетки от <code>' + L + '</code> до <code>' + R + '</code>, а <strong>-' + X + '</strong> в клетка <code>R + 1 = ' + (R + 1) + '</code> го спира точно след края на интервала!';
+        }
+
+        // ==========================================
+        // ТАБ 3: ЦЕЛИЯТ polivane.cpp РЕД ПО РЕД
+        // ==========================================
+        const codePolivane = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'int n, q;',
+            'long long diff[MAXN];',
+            '',
+            'void read()',
+            '{',
+            '    cin >> n >> q;',
+            '    for(int i = 0; i < q; i++)',
+            '    {',
+            '        int L, R;',
+            '        long long x;',
+            '        cin >> L >> R >> x;',
+            '',
+            '        diff[L] += x;',
+            '        diff[R + 1] -= x;',
+            '    }',
+            '}',
+            'void solve()',
+            '{',
+            '    for(int i = 1; i <= n; i++)',
+            '    {',
+            '        diff[i] += diff[i - 1];',
+            '        cout << diff[i] << " ";',
+            '    }',
+            '    cout << \'\\n\';',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    read();',
+            '    solve();',
+            '}'
+        ];
+
+        let t3Steps = [];
+        let t3Idx = 0;
+
+        function buildT3() {
+            let diff = [0, 0, 0, 0, 0, 0, 0, 0]; // индекси 0..7 за N=6
+            t3Steps = [];
+
+            t3Steps.push({
+                line: 35, fn: 'main() -> read()', lrx: '-', i: '-', di: '-', diff: [...diff],
+                plusIdx: -1, minusIdx: -1, accIdx: -1, out: '',
+                exp: 'От <code>main()</code> извикваме <code>read()</code>. Глобалният масив <code>diff[0..7]</code> първоначално е пълен с нули.'
+            });
+            t3Steps.push({
+                line: 10, fn: 'read()', lrx: 'N=6, Q=3', i: '-', di: '-', diff: [...diff],
+                plusIdx: -1, minusIdx: -1, accIdx: -1, out: '',
+                exp: 'Прочитаме <code>n = 6</code> дървета и <code>q = 3</code> поливания.'
+            });
+
+            const ops = [[2, 5, 3], [1, 3, 2], [4, 6, 5]];
+            ops.forEach((op, idx) => {
+                const L = op[0], R = op[1], x = op[2];
+                diff[L] += x;
+                diff[R + 1] -= x;
+                t3Steps.push({
+                    line: 17, fn: 'read()', lrx: L + ' ' + R + ' ' + x, i: 'i=' + idx, di: 'diff[' + L + ']=' + diff[L],
+                    diff: [...diff], plusIdx: L, minusIdx: R + 1, accIdx: -1, out: '',
+                    exp: 'Поливане #' + (idx + 1) + ' (<code>[' + L + '..' + R + '] +' + x + ' л</code>): добавяме <code>diff[' + L + '] += ' + x + '</code> и изваждаме <code>diff[' + (R + 1) + '] -= ' + x + '</code> за <strong>O(1)</strong>!'
+                });
+            });
+
+            t3Steps.push({
+                line: 36, fn: 'main() -> solve()', lrx: '-', i: '-', di: '-', diff: [...diff],
+                plusIdx: -1, minusIdx: -1, accIdx: -1, out: '',
+                exp: 'Всички поливания са записани! Извикваме <code>solve()</code>, за да възстановим реалното количество вода с префиксна сума.'
+            });
+
+            let printed = [];
+            for (let i = 1; i <= 6; i++) {
+                const before = diff[i];
+                diff[i] += diff[i - 1];
+                printed.push(diff[i]);
+                t3Steps.push({
+                    line: 25, fn: 'solve()', lrx: '-', i: i, di: diff[i], diff: [...diff],
+                    plusIdx: -1, minusIdx: -1, accIdx: i, out: printed.join(' '),
+                    exp: 'Дърво <strong>i = ' + i + '</strong>: <code>diff[' + i + '] = ' + before + ' + diff[' + (i - 1) + '] (' + diff[i - 1] + ') = </code><strong>' + diff[i] + ' литра</strong>. Отпечатваме го!'
+                });
+            }
+
+            t3Idx = 0;
+            renderT3();
+        }
+
+        function renderT3() {
+            const s = t3Steps[t3Idx];
+            document.getElementById('t3-step-lbl').innerText = 'Стъпка ' + (t3Idx + 1) + ' от ' + t3Steps.length;
+            document.getElementById('t3-fn').innerText = s.fn;
+            document.getElementById('t3-lrx').innerText = s.lrx;
+            document.getElementById('t3-i').innerText = s.i;
+            document.getElementById('t3-di').innerText = s.di;
+
+            let hdr = '<tr><th>i</th>';
+            for (let k = 0; k <= 7; k++) hdr += '<th>' + k + (k === 7 ? ' (N+1)' : '') + '</th>';
+            hdr += '</tr><tr><td class="row-name">diff[i]</td>';
+
+            for (let k = 0; k <= 7; k++) {
+                let cls = 'cell';
+                if (k === s.plusIdx) cls += ' hl-cyan hl-focus';
+                else if (k === s.minusIdx) cls += ' hl-pink hl-focus';
+                else if (k === s.accIdx) cls += ' hl-orange hl-focus';
+                else if (s.accIdx > 0 && k >= 1 && k < s.accIdx) cls += ' hl-orange';
+                hdr += '<td class="' + cls + '">' + s.diff[k] + '</td>';
+            }
+            hdr += '</tr>';
+
+            document.getElementById('t3-stage').innerHTML = '<table class="arr-table">' + hdr + '</table>';
+            renderCodeBox('t3-code', codePolivane, s.line);
+            document.getElementById('t3-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t3-exp').innerHTML = s.exp;
+            document.getElementById('t3-prev').disabled = (t3Idx === 0);
+            document.getElementById('t3-next').disabled = (t3Idx === t3Steps.length - 1);
+        }
+        function stepT3(d) { t3Idx = Math.max(0, Math.min(t3Steps.length - 1, t3Idx + d)); renderT3(); }
+        function resetT3() { t3Idx = 0; renderT3(); }
+
+        // ==========================================
+        // ТАБ 4: 2D СХЕМА ОТ СЛАЙДА (ВКЛЮЧВАНЕ И ИЗКЛЮЧВАНЕ)
+        // ==========================================
+        function setT4SlideDefault() {
+            document.getElementById('t4-r1').value = 3;
+            document.getElementById('t4-c1').value = 3;
+            document.getElementById('t4-r2').value = 4;
+            document.getElementById('t4-c2').value = 4;
+            renderT4Diagram(0);
+        }
+
+        function renderT4Diagram(phase) {
+            for (let b = 0; b <= 4; b++) {
+                document.getElementById('t4-b' + b).className = (b === phase) ? '' : 'btn-slate';
+            }
+            let r1 = Math.max(1, Math.min(4, parseInt(document.getElementById('t4-r1').value, 10) || 3));
+            let c1 = Math.max(1, Math.min(4, parseInt(document.getElementById('t4-c1').value, 10) || 3));
+            let r2 = Math.max(r1, Math.min(4, parseInt(document.getElementById('t4-r2').value, 10) || 4));
+            let c2 = Math.max(c1, Math.min(4, parseInt(document.getElementById('t4-c2').value, 10) || 4));
+
+            let html = '<div class="grid-2d" style="grid-template-columns: repeat(4, 48px);">';
+            for (let r = 1; r <= 4; r++) {
+                for (let c = 1; c <= 4; c++) {
+                    let cls = 'g-cell';
+                    let sym = '·';
+
+                    if (phase === 0 || phase === 4) {
+                        if (r >= r1 && r <= r2 && c >= c1 && c <= c2) { cls += ' zone-s'; sym = 'S'; }
+                        else if (r < r1 && c < c1) { cls += ' zone-plus'; sym = '+'; }
+                        else if (r <= r2 && c <= c2) { cls += ' zone-minus'; sym = '−'; }
+                    } else if (phase === 1) {
+                        if (r <= r2 && c <= c2) { cls += ' zone-blue'; sym = '+'; }
+                    } else if (phase === 2) {
+                        if (r < r1 && c <= c2) { cls += ' zone-minus'; sym = '−'; }
+                        else if (r <= r2 && c <= c2) { cls += ' zone-blue'; sym = '+'; }
+                    } else if (phase === 3) {
+                        if (r < r1 && c < c1) { cls += ' zone-minus'; sym = '−2!'; }
+                        else if ((r < r1 && c <= c2) || (c < c1 && r <= r2)) { cls += ' zone-minus'; sym = '−'; }
+                        else if (r <= r2 && c <= c2) { cls += ' zone-s'; sym = 'S'; }
+                    }
+
+                    html += '<div class="' + cls + '" style="width:48px; height:46px;">' + sym + '</div>';
+                }
+            }
+            html += '</div>';
+            document.getElementById('t4-grid-wrap').innerHTML = html;
+
+            const texts = [
+                'Пълна формула за <code>(' + r1 + ',' + c1 + ')..(' + r2 + ',' + c2 + ')</code>: <code>S = pref[' + r2 + '][' + c2 + '] - pref[' + (r1 - 1) + '][' + c2 + '] - pref[' + r2 + '][' + (c1 - 1) + '] + pref[' + (r1 - 1) + '][' + (c1 - 1) + ']</code>.',
+                '<strong>1. Вземаме големия префикс <code>+pref[' + r2 + '][' + c2 + ']</code>:</strong> той покрива всичко от <code>(1, 1)</code> до <code>(' + r2 + ', ' + c2 + ')</code>.',
+                '<strong>2. Изваждаме горната лента <code>-pref[' + (r1 - 1) + '][' + c2 + ']</code>:</strong> махаме всички редове преди <code>r1 = ' + r1 + '</code>.',
+                '<strong>3. Изваждаме лявата лента <code>-pref[' + r2 + '][' + (c1 - 1) + ']</code>:</strong> внимание — горният ляв ъгъл до <code>(' + (r1 - 1) + ', ' + (c1 - 1) + ')</code> беше изваден <strong>два пъти (−2)</strong>!',
+                '<strong>4. Връщаме сечението <code>+pref[' + (r1 - 1) + '][' + (c1 - 1) + ']</code>:</strong> компенсираме двойното изваждане и остава единствено търсеният оранжев правоъгълник <strong>S</strong>!'
+            ];
+            document.getElementById('t4-exp').innerHTML = texts[phase];
+        }
+
+        // ==========================================
+        // ТАБ 5: ЦЕЛИЯТ garden.cpp РЕД ПО РЕД
+        // ==========================================
+        const codeGarden = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 1005;',
+            'int n, m, q;',
+            'int a[MAXN][MAXN];',
+            'long long pref[MAXN][MAXN];',
+            '',
+            'void read()',
+            '{',
+            '    cin >> n >> m >> q;',
+            '    for(int r = 1; r <= n; r++)',
+            '    {',
+            '        for(int c = 1; c <= m; c++)',
+            '        {',
+            '            cin >> a[r][c];',
+            '        }',
+            '    }',
+            '}',
+            'void solve()',
+            '{',
+            '    for(int r = 1; r <= n; r++)',
+            '    {',
+            '        for(int c = 1; c <= m; c++)',
+            '        {',
+            '            pref[r][c] = pref[r - 1][c] + pref[r][c - 1]',
+            '                       - pref[r - 1][c - 1] + a[r][c];',
+            '        }',
+            '    }',
+            '    for(int i = 0; i < q; i++)',
+            '    {',
+            '        int r1, c1, r2, c2;',
+            '        cin >> r1 >> c1 >> r2 >> c2;',
+            '        long long ans = pref[r2][c2]',
+            '                      - pref[r1 - 1][c2]',
+            '                      - pref[r2][c1 - 1]',
+            '                      + pref[r1 - 1][c1 - 1];',
+            '',
+            '        cout << ans << \'\\n\';',
+            '    }',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    read();',
+            '    solve();',
+            '}'
+        ];
+
+        const gardenA = [
+            [0, 0, 0, 0, 0],
+            [0, 2, 1, 3, 4],
+            [0, 5, 2, 1, 2],
+            [0, 3, 4, 2, 1]
+        ];
+        let t5Steps = [];
+        let t5Idx = 0;
+        let t5QueryStartIdx = 0;
+
+        function buildT5() {
+            let p = Array.from({ length: 4 }, () => new Array(5).fill(0));
+            t5Steps = [];
+
+            t5Steps.push({
+                line: 48, fn: 'main() -> read()', pos: '3x4, Q=3', form: '-', ans: '-',
+                pSnap: p.map(r => [...r]), mode: 'read', out: '',
+                exp: 'Прочитаме размерите <code>n = 3, m = 4, q = 3</code> и матрицата <code>a[1..3][1..4]</code> (ред 0 и колона 0 са автоматични нули).'
+            });
+
+            for (let r = 1; r <= 3; r++) {
+                for (let c = 1; c <= 4; c++) {
+                    const top = p[r - 1][c];
+                    const left = p[r][c - 1];
+                    const diag = p[r - 1][c - 1];
+                    const val = gardenA[r][c];
+                    p[r][c] = top + left - diag + val;
+                    t5Steps.push({
+                        line: 26, fn: 'solve() [строеж]', pos: '(' + r + ', ' + c + ')',
+                        form: top + '+' + left + '-' + diag + '+' + val, ans: p[r][c],
+                        pSnap: p.map(row => [...row]), mode: 'build', curR: r, curC: c, out: '',
+                        exp: 'Строим <code>pref[' + r + '][' + c + '] = pref[' + (r - 1) + '][' + c + '] (' + top + ') + pref[' + r + '][' + (c - 1) + '] (' + left + ') - pref[' + (r - 1) + '][' + (c - 1) + '] (' + diag + ') + a[' + r + '][' + c + '] (' + val + ') = </code><strong>' + p[r][c] + '</strong>.'
+                    });
+                }
+            }
+
+            t5QueryStartIdx = t5Steps.length;
+            const qs = [[2, 2, 3, 4], [1, 1, 2, 3], [2, 3, 2, 3]];
+            let outLines = [];
+            qs.forEach((qr, idx) => {
+                const [r1, c1, r2, c2] = qr;
+                const vAll = p[r2][c2];
+                const vTop = p[r1 - 1][c2];
+                const vLeft = p[r2][c1 - 1];
+                const vDiag = p[r1 - 1][c1 - 1];
+                const ans = vAll - vTop - vLeft + vDiag;
+                outLines.push(String(ans));
+
+                t5Steps.push({
+                    line: 34, fn: 'solve() [заявка #' + (idx + 1) + ']',
+                    pos: '(' + r1 + ',' + c1 + ')..(' + r2 + ',' + c2 + ')',
+                    form: vAll + '-' + vTop + '-' + vLeft + '+' + vDiag,
+                    ans: ans, pSnap: p.map(row => [...row]), mode: 'query', qRect: qr, out: outLines.join('\n'),
+                    exp: 'Заявка #' + (idx + 1) + ' за <code>(' + r1 + ',' + c1 + ')..(' + r2 + ',' + c2 + ')</code>: <code>pref[' + r2 + '][' + c2 + '] (' + vAll + ') - pref[' + (r1 - 1) + '][' + c2 + '] (' + vTop + ') - pref[' + r2 + '][' + (c1 - 1) + '] (' + vLeft + ') + pref[' + (r1 - 1) + '][' + (c1 - 1) + '] (' + vDiag + ') = </code><strong>' + ans + ' кг ябълки</strong>!'
+                });
+            });
+
+            t5Idx = 0;
+            renderT5();
+        }
+
+        function renderT5() {
+            const s = t5Steps[t5Idx];
+            document.getElementById('t5-step-lbl').innerText = 'Стъпка ' + (t5Idx + 1) + ' от ' + t5Steps.length;
+            document.getElementById('t5-fn').innerText = s.fn;
+            document.getElementById('t5-pos').innerText = s.pos;
+            document.getElementById('t5-form').innerText = s.form;
+            document.getElementById('t5-ans').innerText = s.ans;
+
+            // Render a[1..3][1..4]
+            let htmlA = '<div><div class="mat-title">Градина a[1..3][1..4]</div><div class="grid-2d" style="grid-template-columns: repeat(4, 42px);">';
+            for (let r = 1; r <= 3; r++) {
+                for (let c = 1; c <= 4; c++) {
+                    let cls = 'g-cell';
+                    if (s.mode === 'build' && r === s.curR && c === s.curC) cls += ' zone-s';
+                    else if (s.mode === 'query' && r >= s.qRect[0] && r <= s.qRect[2] && c >= s.qRect[1] && c <= s.qRect[3]) cls += ' zone-s';
+                    htmlA += '<div class="' + cls + '" style="width:42px; height:38px;">' + gardenA[r][c] + '</div>';
+                }
+            }
+            htmlA += '</div></div>';
+
+            // Render pref[0..3][0..4]
+            let htmlP = '<div><div class="mat-title">2D Префикс pref[0..3][0..4]</div><div class="grid-2d" style="grid-template-columns: repeat(5, 42px);">';
+            for (let r = 0; r <= 3; r++) {
+                for (let c = 0; c <= 4; c++) {
+                    let cls = 'g-cell';
+                    if (r === 0 || c === 0) cls += ' pad-zero';
+                    if (s.mode === 'build') {
+                        if (r === s.curR && c === s.curC) cls += ' zone-s';
+                        else if ((r === s.curR - 1 && c === s.curC) || (r === s.curR && c === s.curC - 1)) cls += ' zone-blue';
+                        else if (r === s.curR - 1 && c === s.curC - 1) cls += ' zone-minus';
+                    } else if (s.mode === 'query') {
+                        const [r1, c1, r2, c2] = s.qRect;
+                        if (r === r2 && c === c2) cls += ' zone-s';
+                        else if ((r === r1 - 1 && c === c2) || (r === r2 && c === c1 - 1)) cls += ' zone-minus';
+                        else if (r === r1 - 1 && c === c1 - 1) cls += ' zone-plus';
+                    }
+                    htmlP += '<div class="' + cls + '" style="width:42px; height:38px;">' + s.pSnap[r][c] + '</div>';
+                }
+            }
+            htmlP += '</div></div>';
+
+            document.getElementById('t5-matrices').innerHTML = htmlA + htmlP;
+            renderCodeBox('t5-code', codeGarden, s.line);
+            document.getElementById('t5-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t5-exp').innerHTML = s.exp;
+
+            document.getElementById('t5-prev').disabled = (t5Idx === 0);
+            document.getElementById('t5-next').disabled = (t5Idx === t5Steps.length - 1);
+        }
+        function stepT5(d) { t5Idx = Math.max(0, Math.min(t5Steps.length - 1, t5Idx + d)); renderT5(); }
+        function resetT5() { t5Idx = 0; renderT5(); }
+        function jumpT5Queries() { t5Idx = t5QueryStartIdx; renderT5(); }
+
+        // ==========================================
+        // ТАБ 6: ЦЕЛИЯТ podarak.cpp РЕД ПО РЕД
+        // ==========================================
+        const codePodarak = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            '',
+            'int n;',
+            'long long s;',
+            'long long a[MAXN];',
+            '',
+            'void read()',
+            '{',
+            '    cin >> n >> s;',
+            '    for (int i = 1; i <= n; i++)',
+            '    {',
+            '        cin >> a[i];',
+            '    }',
+            '}',
+            '',
+            'void solve()',
+            '{',
+            '    int L = 1;',
+            '    int R = n;',
+            '',
+            '    while (L < R)',
+            '    {',
+            '        long long sum = a[L] + a[R];',
+            '        if (sum == s)',
+            '        {',
+            '            cout << L << " " << R << \'\\n\';',
+            '            return;',
+            '        }',
+            '        else if (sum < s)',
+            '        {',
+            '            L++;',
+            '        }',
+            '        else',
+            '        {',
+            '            R--;',
+            '        }',
+            '    }',
+            '',
+            '    cout << -1 << \'\\n\';',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    read();',
+            '    solve();',
+            '',
+            '    return 0;',
+            '}'
+        ];
+
+        const giftsArr = [0, 2, 4, 6, 8, 9, 12];
+        let t6Steps = [];
+        let t6Idx = 0;
+        let t6Target = 15;
+
+        function loadT6Case(targetS) {
+            t6Target = targetS;
+            document.getElementById('t6-p1').className = (targetS === 15) ? '' : 'btn-slate';
+            document.getElementById('t6-p2').className = (targetS === 19) ? '' : 'btn-slate';
+
+            t6Steps = [];
+            t6Steps.push({
+                line: 50, l: '-', r: '-', sum: '-', out: '', found: false,
+                exp: 'От <code>main()</code> извикваме <code>read()</code>: прочитаме <code>n = 6, s = ' + targetS + '</code> и сортираните цени <code>[2, 4, 6, 8, 9, 12]</code>.'
+            });
+
+            let L = 1, R = 6;
+            t6Steps.push({
+                line: 21, l: L, r: R, sum: '-', out: '', found: false,
+                exp: 'В <code>solve()</code> поставяме левия указател в началото <code>L = 1</code> (цена 2) и десния в края <code>R = 6</code> (цена 12).'
+            });
+
+            let found = false;
+            while (L < R) {
+                const sum = giftsArr[L] + giftsArr[R];
+                t6Steps.push({
+                    line: 26, l: L, r: R, sum: giftsArr[L] + '+' + giftsArr[R] + '=' + sum, out: '', found: false,
+                    exp: 'Проверяваме <code>L (' + L + ') &lt; R (' + R + ')</code> и пресмятаме <code>sum = a[' + L + '] + a[' + R + '] = ' + giftsArr[L] + ' + ' + giftsArr[R] + ' = ' + sum + '</code>.'
+                });
+
+                if (sum === targetS) {
+                    found = true;
+                    t6Steps.push({
+                        line: 29, l: L, r: R, sum: sum + ' == ' + targetS, out: L + ' ' + R, found: true,
+                        exp: '🎉 <strong>Точно попадение!</strong> <code>sum == ' + targetS + '</code>! Отпечатваме позициите <strong>' + L + ' ' + R + '</strong> и приключваме с <code>return;</code> за линейно време <code>O(N)</code>!'
+                    });
+                    break;
+                } else if (sum < targetS) {
+                    t6Steps.push({
+                        line: 34, l: L + 1, r: R, sum: sum + ' < ' + targetS, out: '', found: false,
+                        exp: 'Сумата <code>' + sum + ' &lt; ' + targetS + '</code> е твърде малка &rarr; местим левия указател надясно: <strong>L++</strong> (<code>L = ' + (L + 1) + '</code>).'
+                    });
+                    L++;
+                } else {
+                    t6Steps.push({
+                        line: 38, l: L, r: R - 1, sum: sum + ' > ' + targetS, out: '', found: false,
+                        exp: 'Сумата <code>' + sum + ' &gt; ' + targetS + '</code> е твърде голяма &rarr; местим десния указател наляво: <strong>R--</strong> (<code>R = ' + (R - 1) + '</code>).'
+                    });
+                    R--;
+                }
+            }
+
+            if (!found) {
+                t6Steps.push({
+                    line: 42, l: L, r: R, sum: 'L == R', out: '-1', found: false,
+                    exp: 'Указателите се срещнаха (<code>L == R == ' + L + '</code>) без да открият сума ' + targetS + '. Излизаме от цикъла и отпечатваме <strong>-1</strong>!'
+                });
+            }
+
+            t6Idx = 0;
+            renderT6();
+        }
+
+        function renderT6() {
+            const s = t6Steps[t6Idx];
+            document.getElementById('t6-step-lbl').innerText = 'Стъпка ' + (t6Idx + 1) + ' от ' + t6Steps.length;
+            document.getElementById('t6-l').innerText = s.l;
+            document.getElementById('t6-r').innerText = s.r;
+            document.getElementById('t6-sum').innerText = s.sum;
+            document.getElementById('t6-target').innerText = t6Target;
+
+            let hdr = '<tr><th>индекс i</th>';
+            for (let i = 1; i <= 6; i++) {
+                let tag = String(i);
+                if (i === s.l && i === s.r) tag += ' (L=R)';
+                else if (i === s.l) tag += ' (L)';
+                else if (i === s.r) tag += ' (R)';
+                hdr += '<th>' + tag + '</th>';
+            }
+            hdr += '</tr><tr><td class="row-name">цена a[i]</td>';
+
+            for (let i = 1; i <= 6; i++) {
+                let cls = 'cell';
+                if (s.found && (i === s.l || i === s.r)) cls += ' hl-cyan hl-focus';
+                else if (i === s.l) cls += ' hl-orange hl-focus';
+                else if (i === s.r) cls += ' hl-blue hl-focus';
+                hdr += '<td class="' + cls + '">' + giftsArr[i] + '</td>';
+            }
+            hdr += '</tr>';
+
+            document.getElementById('t6-stage').innerHTML = '<table class="arr-table">' + hdr + '</table>';
+            renderCodeBox('t6-code', codePodarak, s.line);
+            document.getElementById('t6-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t6-exp').innerHTML = s.exp;
+            document.getElementById('t6-prev').disabled = (t6Idx === 0);
+            document.getElementById('t6-next').disabled = (t6Idx === t6Steps.length - 1);
+        }
+        function stepT6(d) { t6Idx = Math.max(0, Math.min(t6Steps.length - 1, t6Idx + d)); renderT6(); }
+        function resetT6() { t6Idx = 0; renderT6(); }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildT1();
+            renderT2Concept();
+            buildT3();
+            renderT4Diagram(0);
+            buildT5();
+            loadT6Case(15);
+        });
+    </script>
+</body>
+
+</html>
