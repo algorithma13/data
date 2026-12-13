@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 10 (С): Представяне на граф и търсене в дълбочина (DFS) - Algorithma 13</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #10b981;       /* Зелен акцент за Група C */
+            --accent-hover: #059669;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #0f172a;
+            --panel-bg: #162032;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --highlight: #3b82f6;    /* Син акцент за лого и вторични елементи */
+            --purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background-color: rgba(11, 17, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .logo span { color: var(--highlight); }
+        .logo svg { width: 24px; height: 24px; color: var(--highlight); }
+
+        .header-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.3rem 0.95rem;
+            border-radius: 1.25rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-viz-btn {
+            background: rgba(59, 130, 246, 0.16);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            padding: 0.38rem 0.85rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .nav-viz-btn:hover {
+            background: var(--highlight);
+            color: #ffffff;
+            border-color: var(--highlight);
+            box-shadow: 0 0 14px rgba(59, 130, 246, 0.4);
+        }
+
+        .nav-back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-back-link:hover {
+            color: var(--accent);
+        }
+
+        /* ДВУПАНЕЛЕН КОНТЕЙНЕР С ТОЧНО ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) */
+        .lesson-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        .left-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            padding: 2.3rem 2.5rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            scroll-behavior: smooth;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 10px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .resizer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(16, 185, 129, 0.35);
+            transition: background-color 0.2s;
+        }
+
+        .resizer::after {
+            content: '||';
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background-color: var(--bg-secondary);
+            padding: 6px 0;
+            z-index: 1;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .resizer:hover::before, .resizer.dragging::before {
+            background-color: #000;
+        }
+
+        .resizer:hover::after, .resizer.dragging::after {
+            color: #000;
+            background-color: var(--accent);
+        }
+
+        .right-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* ТИПОГРАФИЯ И БЛОКОВЕ В ЛЕВИЯ ПАНЕЛ */
+        .lesson-header {
+            margin-bottom: 1.75rem;
+            border-bottom: 2px solid rgba(16, 185, 129, 0.3);
+            padding-bottom: 1.35rem;
+        }
+
+        .lesson-header h1 {
+            font-size: 2.02rem;
+            color: var(--accent);
+            margin-bottom: 0.85rem;
+            line-height: 1.25;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1.2rem;
+            color: var(--text-muted);
+            font-size: 0.87rem;
+            font-family: 'Consolas', monospace;
+            background: var(--code-bg);
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .lab-callout {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.14) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 0.85rem;
+            padding: 1.05rem 1.25rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .lab-callout-info h4 {
+            color: #6ee7b7;
+            font-size: 0.98rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .lab-callout-info p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        .lab-callout-btn {
+            background: var(--accent);
+            color: #03150e;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.84rem;
+            padding: 0.55rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .lab-callout-btn:hover {
+            background: var(--accent-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .section-block {
+            margin-bottom: 2.55rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.35rem 0 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.28rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin: 0;
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            color: #34d399;
+            margin: 1.15rem 0 0.5rem 0;
+        }
+
+        .btn-try-right {
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.32rem 0.78rem;
+            border-radius: 0.45rem;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-try-right:hover {
+            background: var(--accent);
+            color: #03150e;
+        }
+
+        p { margin-bottom: 0.9rem; color: #cbd5e1; font-size: 1rem; }
+        ul, ol { margin-bottom: 1.15rem; padding-left: 1.5rem; color: #cbd5e1; }
+        li { margin-bottom: 0.45rem; }
+
+        pre {
+            background-color: var(--code-bg);
+            padding: 0.9rem 1.1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin-bottom: 1.1rem;
+            font-family: 'Consolas', monospace;
+            color: #e2e8f0;
+            font-size: 0.87rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', monospace;
+            background-color: var(--code-bg);
+            padding: 0.14rem 0.38rem;
+            border-radius: 0.25rem;
+            color: #38bdf8;
+        }
+
+        .note-box {
+            background-color: rgba(16, 185, 129, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 1.2rem;
+        }
+
+        .note-box.warn {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--warning);
+        }
+
+        .note-box.danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        .note-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+            font-size: 0.98rem;
+        }
+
+        .note-box.warn h4 { color: var(--warning); }
+        .note-box.danger h4 { color: var(--danger); }
+
+        table.func-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.25rem;
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            font-size: 0.87rem;
+        }
+
+        table.func-table th, table.func-table td {
+            padding: 0.65rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.func-table th {
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        table.func-table td { color: #cbd5e1; }
+        table.func-table tr:last-child td { border-bottom: none; }
+
+        .task-card-box {
+            background-color: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            border-radius: 0.65rem;
+            padding: 1.15rem 1.3rem;
+            margin: 1rem 0 1.2rem 0;
+        }
+
+        .task-card-box h4 {
+            color: #93c5fd;
+            font-size: 1.05rem;
+            margin-bottom: 0.55rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .task-card-box h4 span {
+            font-size: 0.74rem;
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--accent);
+            padding: 0.15rem 0.55rem;
+            border-radius: 0.3rem;
+            font-family: 'Consolas', monospace;
+        }
+
+        .io-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.65rem;
+        }
+
+        .io-mini-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.6rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.83rem;
+            white-space: pre;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .io-mini-lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        /* ДЕСЕН ПАНЕЛ: ТАБОВЕ, SVG ГРАФИ И ПОСТЪПКОВО ТРАСИРАНЕ */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            padding: 0.78rem 1.1rem;
+            background-color: rgba(11, 17, 32, 0.9);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.42rem 0.7rem;
+            border-radius: 0.45rem;
+            font-size: 0.77rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #03150e;
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.32);
+        }
+
+        .tabs-content {
+            flex: 1;
+            padding: 1.15rem 1.4rem;
+            overflow-y: auto;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .vis-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.95rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .vis-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ФИКСИРАН КОМПАКТЕН RAM ПАНЕЛ */
+        .ram-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(22, 32, 50, 0.96);
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .ram-cell {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.42rem;
+            border-radius: 0.4rem;
+            text-align: center;
+        }
+
+        .ram-lbl {
+            font-size: 0.63rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ram-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'Consolas', monospace;
+            margin-top: 1px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: rgba(11, 17, 32, 0.55);
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.42rem 0.8rem;
+            border: none;
+            border-radius: 0.38rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #03150e;
+        }
+
+        button:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+        button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .btn-blue { background-color: var(--highlight); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background-color: #2563eb; }
+        .btn-slate { background-color: #475569; color: #fff; }
+        .btn-slate:hover:not(:disabled) { background-color: #334155; }
+        .btn-warn { background-color: var(--warning); color: #111827; }
+
+        /* SVG ГРАФ КОНТЕЙНЕРИ */
+        .stage-box {
+            background: rgba(7, 13, 25, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.8rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        svg.graph-svg {
+            width: 100%;
+            max-width: 520px;
+            height: 225px;
+            user-select: none;
+        }
+
+        .adj-mini-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.4rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.78rem;
+        }
+
+        .adj-row-chip {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.4rem;
+            padding: 0.3rem 0.55rem;
+            color: #e2e8f0;
+        }
+
+        .adj-row-chip.hl {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.16);
+        }
+
+        .vis-strip {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .vis-badge {
+            min-width: 54px;
+            padding: 0.25rem 0.45rem;
+            border-radius: 0.4rem;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .vis-badge.on {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--accent);
+            color: #6ee7b7;
+            font-weight: 800;
+        }
+
+        .stack-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            padding: 0.35rem 0.6rem;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 0.4rem;
+            border: 1px dashed var(--border);
+            font-family: 'Consolas', monospace;
+            font-size: 0.77rem;
+        }
+
+        .stack-pill {
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid var(--warning);
+            color: #fde68a;
+            padding: 0.12rem 0.48rem;
+            border-radius: 0.35rem;
+            font-weight: 700;
+        }
+
+        /* КОДОВ ПРОЗОРЕЦ И КОНЗОЛА */
+        .code-box {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            padding: 0.45rem 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            overflow-x: auto;
+            margin-bottom: 0.7rem;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 0.12rem 0.85rem;
+            border-left: 4px solid transparent;
+            transition: background-color 0.12s;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(16, 185, 129, 0.24);
+            border-left-color: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .line-num {
+            width: 30px;
+            color: #64748b;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .line-text {
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .console-out {
+            background: #060b14;
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.5rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            color: #34d399;
+            margin-bottom: 0.7rem;
+            white-space: pre-wrap;
+            max-height: 115px;
+            overflow-y: auto;
+        }
+
+        .calc-box {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.82rem 1.05rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-left: 4px solid var(--accent);
+            font-size: 0.89rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: var(--bg-primary);
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            margin: 0;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 1020px) {
+            .header-center-badge { position: static; transform: none; }
+        }
+
+        @media (max-width: 920px) {
+            body { height: auto; overflow: auto; }
+            .lesson-container { flex-direction: column; }
+            .left-panel, .right-panel { width: 100% !important; max-width: 100% !important; }
+            .resizer { display: none; }
+            .ram-bar, .io-mini-grid { grid-template-columns: 1fr 1fr; position: static; }
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+    <header>
+        <a href="../../index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="header-center-badge">Раздел VI: Въведение в графите</span>
+        <div class="nav-controls">
+            <a href="../viz/graphs_dfs_viz.html" class="nav-viz-btn" title="Отвори пълната интерактивна лаборатория в 3 части">
+                🔬 Визуализация (3 части) &rarr;
+            </a>
+            <a href="../../group-c.html" class="nav-back-link">&larr; Обратно към Група C</a>
+        </div>
+    </header>
+
+    <div class="lesson-container" id="lesson-container">
+
+        <!-- =======================================================
+             ЛЯВ ПАНЕЛ: ПЪЛНА ТЕОРИЯ, ПРИМЕРИ И СЪСТЕЗАТЕЛНИ ШАБЛОНИ
+        ======================================================== -->
+        <div class="left-panel" id="left-panel">
+            <div class="lesson-header">
+                <h1>Представяне на граф и търсене в дълбочина (DFS)</h1>
+                <div class="lesson-meta">
+                    <div>🎓 <strong>Група C:</strong> 7–8. клас</div>
+                    <div>⏱️ <strong>Време:</strong> 90 мин</div>
+                    <div>⚡ <strong>Сложност на DFS:</strong> Време O(N + M) | Памет O(N + M)</div>
+                </div>
+            </div>
+
+            <!-- ПРЕПРАТКА КЪМ САМОСТОЯТЕЛНАТА ВИЗУАЛИЗАЦИЯ В ПАПКА VIZ -->
+            <div class="lab-callout">
+                <div class="lab-callout-info">
+                    <h4>🔬 Самостоятелна интерактивна лаборатория: Графи и DFS</h4>
+                    <p>Експериментирайте на цял екран със списъци на съседство, рекурсивен стек на DFS и свързани компоненти.</p>
+                </div>
+                <a href="../viz/graphs_dfs_viz.html" class="lab-callout-btn">Отвори визуализацията &rarr;</a>
+            </div>
+
+            <!-- ТОЧКА 1: ВРЪХ, РЕБРО И ОСНОВНИ ПОНЯТИЯ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>1. Понятие за връх и ребро. Мрежа от връзки</h2>
+                    <button class="btn-try-right" onclick="openConceptMode('base')">⚡ Изследвай графа вдясно &rarr;</button>
+                </div>
+
+                <p><strong>Граф <code>G(V, E)</code></strong> е математически модел за мрежа от връзки, съставен от множество от <strong>върхове</strong> (<code>N</code> на брой обекта: градове, острови, хора) и <strong>ребра</strong> (<code>M</code> на брой връзки между тях: пътища, мостове, приятелства).</p>
+
+                <ul>
+                    <li><strong>Съседи:</strong> Два върха, свързани с директно ребро.</li>
+                    <li><strong>Степен на връх (<code>deg(u)</code>):</strong> Броят на съседите на върха. Връх със степен <code>0</code> (без нито едно ребро, като връх <code>5</code> в примера вдясно) се нарича <strong>изолиран връх</strong>.</li>
+                    <li><strong>Лема за ръкостисканията:</strong> Във всеки неориентиран граф сумата от степените на всички върхове е точно <strong><code>2 &middot; M</code></strong>, защото всяко ребро свързва два края и добавя по <code>+1</code> към степените на двата си върха.</li>
+                    <li><strong>Път и Цикъл:</strong> Поредица от последователно свързани ребра се нарича <strong>път</strong>, а затворен маршрут, който започва и завършва в един и същ връх (напр. <code>1 &ndash; 2 &ndash; 3 &ndash; 1</code>), се нарича <strong>цикъл</strong>.</li>
+                </ul>
+            </div>
+
+            <!-- ТОЧКА 2: ОРИЕНТИРАН И НЕОРИЕНТИРАН ГРАФ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>2. Неориентиран и ориентиран граф</h2>
+                    <button class="btn-try-right" onclick="openConceptMode('directed')">⚡ Сравни посоките вдясно &rarr;</button>
+                </div>
+
+                <table class="func-table">
+                    <tr>
+                        <th>Характеристика</th>
+                        <th>Неориентиран граф (Undirected)</th>
+                        <th>Ориентиран граф (Directed)</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Посока на реброто</strong></td>
+                        <td>Двупосочно: <code>(u, v)</code> е същото като <code>(v, u)</code></td>
+                        <td>Еднопосочно: стрелка <code>u &rarr; v</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Пример от живота</strong></td>
+                        <td>Двупосочен път между градове, приятелство</td>
+                        <td>Еднопосочна улица, последователи в Instagram</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Максимум ребра</strong></td>
+                        <td><code>N &middot; (N - 1) / 2</code></td>
+                        <td><code>N &middot; (N - 1)</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Степен на връх</strong></td>
+                        <td>Една обща степен <code>deg(u)</code></td>
+                        <td>Входяща (<code>deg_in</code>) и изходяща (<code>deg_out</code>)</td>
+                    </tr>
+                </table>
+
+                <div class="note-box">
+                    <h4>💡 Важно правило за C++ кода</h4>
+                    <p style="margin:0;">При четене на <strong>неориентиран граф</strong> всяко входно ребро <code>(u, v)</code> задължително се записва <strong>два пъти</strong> — веднъж от <code>u</code> към <code>v</code> и веднъж от <code>v</code> към <code>u</code>!</p>
+                </div>
+            </div>
+
+            <!-- ТОЧКА 3: ДЪРВО -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>3. Дърво (Tree) — свойства и разпознаване</h2>
+                    <button class="btn-try-right" onclick="openConceptMode('tree')">⚡ Виж дървото вдясно &rarr;</button>
+                </div>
+
+                <p><strong>Определение:</strong> Неориентиран граф се нарича <strong>дърво</strong>, ако е <strong>свързан</strong> (има път между всеки два върха) и <strong>няма цикли</strong> (ацикличен е).</p>
+                <ul>
+                    <li><strong>Точна формула за ребрата:</strong> Дърво с <code>N</code> върха винаги има точно <strong><code>M = N - 1</code></strong> ребра!</li>
+                    <li><strong>Единствен път:</strong> Между всеки два върха в дървото съществува <strong>единствен прост път</strong>.</li>
+                    <li><strong>Критичност:</strong> Ако премахнем което и да е ребро, дървото се разпада на 2 части. Ако добавим кое да е ново ребро, се образува точно 1 цикъл.</li>
+                    <li><strong>Основни термини:</strong> <strong>Корен (Root)</strong> е избраният начален връх (обикновено <code>1</code>), от който „окачваме“ дървото; <strong>Листо (Leaf)</strong> е връх със степен <code>1</code> (в кореново дърво — връх без деца, напр. <code>4, 5, 6</code>); <strong>Гора (Forest)</strong> е граф без цикли, съставен от няколко отделни дървета.</li>
+                </ul>
+                <div class="note-box warn">
+                    <h4>📌 Бърза проверка в състезателна задача</h4>
+                    <p style="margin:0;">Неориентиран граф с <code>N</code> върха е дърво <strong>тогава и само тогава, когато <code>(M == N - 1)</code> И графът е свързан</strong>!</p>
+                </div>
+            </div>
+
+            <!-- ТОЧКА 4: СПИСЪК НА СЪСЕДИТЕ (adjin.cpp) -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>4. Представяне чрез списък на съседите (adjin.cpp)</h2>
+                    <button class="btn-try-right" onclick="switchTab(2)">⚡ Трасирай adjin.cpp &rarr;</button>
+                </div>
+
+                <p>На състезания графът стандартно се подава с първи ред <code>N</code> и <code>M</code>, последван от <code>M</code> реда с двойки числа <code>u v</code> за всяко ребро.</p>
+                <p><strong>Защо НЕ използваме матрица на съседство <code>bool mat[MAXN][MAXN]</code>?</strong> При типично ограничение <code>N = 100 000</code> матрицата изисква <code>10<sup>10</sup></code> клетки (~10 GB памет) и моментално получава <strong>Memory Limit Exceeded (MLE)</strong>!</p>
+
+                <p>Вместо това използваме <strong>списък на съседите</strong> — глобален масив от вектори <code>vector&lt;int&gt; adj[MAXN];</code> (с <code>MAXN = N_max + 5</code>), който заема само <strong><code>O(N + M)</code> памет</strong>:</p>
+<pre><code>const int MAXN = 100005;
+vector&lt;int&gt; adj[MAXN]; // В adj[u] пазим само реалните съседи на връх u
+
+// За всяко неориентирано ребро (u, v):
+adj[u].push_back(v);
+adj[v].push_back(u); // При ориентиран граф u -> v този ред се пропуска!</code></pre>
+
+                <div class="io-mini-grid" style="margin-bottom:0.5rem;">
+                    <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход (adjin.cpp)</div>5 4
+1 2
+1 3
+2 4
+2 5</div>
+                    <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>v 1 (deg 2): 2 3 
+v 2 (deg 3): 1 4 5 
+v 3 (deg 1): 1 
+v 4 (deg 1): 2 
+v 5 (deg 1): 2 </div>
+                </div>
+            </div>
+
+            <!-- ТОЧКА 5: ТЪРСЕНЕ В ДЪЛБОЧИНА (DFS) И VISITED[] -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>5. Търсене в дълбочина (DFS) и масив visited[]</h2>
+                    <button class="btn-try-right" onclick="switchTab(3)">⚡ Трасирай dfstemp.cpp &rarr;</button>
+                </div>
+
+                <p><strong>Интуицията за DFS (Лабиринт с тебешир):</strong></p>
+                <ol>
+                    <li>Стъпваме в нов разклон <code>u</code> и <strong>още на първия ред</strong> го маркираме с тебешир (<code>visited[u] = true</code>), за да не се въртим в кръг.</li>
+                    <li>Преглеждаме всички коридори <code>v</code>, водещи от <code>u</code> (<code>for (int v : adj[u])</code>).</li>
+                    <li>Ако коридорът води към немаркиран разклон (<code>!visited[v]</code>), тръгваме смело навътре в дълбочина чрез рекурсивно извикване <code>dfs(v)</code>.</li>
+                    <li>Когато стигнем задънена улица (всички съседи вече са посетени), рекурсията автоматично се връща стъпка назад (<em>backtracking</em>) към предишния връх.</li>
+                </ol>
+
+<pre><code>bool visited[MAXN];
+
+void dfs(int u)
+{
+    visited[u] = true;          // 1. Маркираме текущия връх като посетен
+    for (int v : adj[u])        // 2. Обхождаме всички негови съседи
+    {
+        if (!visited[v])        // 3. Ако съседът v НЕ Е посещаван досега
+        {
+            dfs(v);             // 4. Отиваме рекурсивно в дълбочина към v
+        }
+    }
+}</code></pre>
+
+                <div class="note-box danger">
+                    <h4>🚨 Защо масивът bool visited[MAXN] е жизненоважен?</h4>
+                    <p style="margin:0;">Дори при едно-единствено неориентирано ребро <code>1 &ndash; 2</code>, без <code>visited[]</code> извикването <code>dfs(1)</code> ще извика <code>dfs(2)</code>, а <code>dfs(2)</code> веднага ще види съсед <code>1</code> и ще извика отново <code>dfs(1)</code>: <code>1 &rarr; 2 &rarr; 1 &rarr; 2 &hellip;</code> &rarr; <strong>Stack Overflow (Runtime Error)</strong> за части от секундата!</p>
+                </div>
+
+                <p><strong>Ефект и сложност:</strong> Едно повикване <code>dfs(start)</code> посещава точно всички върхове, достижими от <code>start</code>, за линейно време <strong><code>O(N + M)</code></strong>!</p>
+            </div>
+
+            <!-- ТОЧКА 6: СВЪРЗАНИ КОМПОНЕНТИ И АРХИПЕЛАГ И МОСТОВЕ -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>6. Свързани компоненти. Задача „Архипелаг и мостове“</h2>
+                    <button class="btn-try-right" onclick="switchTab(4)">⚡ Трасирай bridges.cpp &rarr;</button>
+                </div>
+
+                <p>В примера от <code>dfstemp.cpp</code> след приключване на <code>dfs(1)</code> връх <code>6</code> остава с <code>visited[6] == false</code>, защото до него няма път от връх <code>1</code> — той лежи в друга <strong>свързана компонента</strong>.</p>
+                <p><strong>Свързана компонента</strong> в неориентиран граф е максимална група от върхове, между всеки два от които има път (като отделен „остров“ в архипелаг). <strong>Свързан граф</strong> е граф с точно <code>1</code> свързана компонента.</p>
+
+                <h3>Универсален алгоритъм за броене на компоненти:</h3>
+                <p>Пускаме цикъл по всички върхове <code>i</code> от <code>1</code> до <code>N</code>. Всеки път, когато срещнем <code>!visited[i]</code>, сме открили нов остров — увеличаваме <code>components++</code> и пускаме <code>dfs(i)</code>, който боядисва целия този остров наведнъж!</p>
+
+                <div class="task-card-box">
+                    <h4>🌉 Задача от тип НОИ-1: Архипелаг и мостове <span>bridges.cpp</span></h4>
+                    <p style="font-size:0.93rem;">В един архипелаг има <code>N</code> острова и <code>M</code> двупосочни моста между някои от тях. Намерете:<br>
+                    1) На колко отделни групи (свързани компоненти) са разделени островите и кои острови влизат във всяка група;<br>
+                    2) Какъв е минималният брой нови мостове, които трябва да се построят, за да се стига от всеки остров до всеки друг?</p>
+                    <p style="font-size:0.88rem; color:#6ee7b7; margin-bottom:0.5rem;"><strong>Ключова идея:</strong> Ако имаме <code>K</code> свързани компоненти, за да ги свържем всичките без излишни цикли (като едно дърво от компоненти), са необходими точно <strong><code>K - 1</code> нови моста</strong>!</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>7 5
+1 2
+2 3
+1 3
+4 5
+6 7</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>3
+1: 1 2 3 
+2: 4 5 
+3: 6 7 
+2</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ТОЧКА 7: ЧЕСТИ ГРЕШКИ -->
+            <div class="section-block" style="border-bottom: none;">
+                <div class="section-head">
+                    <h2>7. Чести грешки на състезания (Внимание!)</h2>
+                    <button class="btn-try-right" onclick="switchTab(5)">🚨 Симулирай грешките &rarr;</button>
+                </div>
+
+                <ul>
+                    <li><strong>1. Еднопосочно добавяне при неориентиран граф:</strong> Забравен втори ред <code>adj[v].push_back(u);</code> при четенето на входа — една от най-честите причини за <strong>Wrong Answer</strong>!</li>
+                    <li><strong>2. Индексация от 0 срещу 1:</strong> Когато върховете във входа са номерирани от <code>1</code> до <code>N</code>, цикълът за компоненти трябва да е <code>for (int i = 1; i &lt;= n; i++)</code> (а не от <code>0</code> до <code>n - 1</code>!), а константата <code>MAXN</code> да има резерв поне <code>N + 5</code>.</li>
+                    <li><strong>3. Задачи с няколко тестови примера (мултитест):</strong> Ако в един вход се решават <code>T</code> графа един след друг, преди всеки нов тест задължително изчиствайте <code>adj[i].clear();</code> и <code>visited[i] = false;</code> за <code>i = 1..n</code>!</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- ЦЕНТРАЛЕН ПОДВИЖЕН РАЗДЕЛИТЕЛ (50/50) -->
+        <div class="resizer" id="resizer" title="Влачете наляво/надясно за преоразмеряване (Двоен клик за точно 50/50)"></div>
+
+        <!-- =======================================================
+             ДЕСЕН ПАНЕЛ: 5 ИНТЕРАКТИВНИ ТАБА С ТРАСИРАНЕ НА КОДА
+        ======================================================== -->
+        <div class="right-panel" id="right-panel">
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">1. Понятия и Дърво</button>
+                <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">2. adjin.cpp</button>
+                <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">3. dfstemp.cpp</button>
+                <button class="tab-btn" onclick="switchTab(4)" id="tab-btn-4">4. bridges.cpp</button>
+                <button class="tab-btn" onclick="switchTab(5)" id="tab-btn-5">5. Чести капани</button>
+            </div>
+
+            <div class="tabs-content">
+
+                <!-- ТАБ 1: ИНТЕРАКТИВЕН ИЗСЛЕДОВАТЕЛ НА ПОНЯТИЯТА И ДЪРВЕТАТА -->
+                <div class="tab-pane active" id="tab-1">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🕸️ Интерактивен модел: Върхове, степени, посоки и дърво</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Върхове N</div><div class="ram-val" id="c1-n">5</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Ребра M</div><div class="ram-val" id="c1-m" style="color:#93c5fd;">5</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Избран връх</div><div class="ram-val" id="c1-sel" style="color:var(--warning);">Кликни връх</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Степен / Тип</div><div class="ram-val" id="c1-deg">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="c1-btn-base" onclick="openConceptMode('base')">Граф от слайд 3 (N=5, M=5)</button>
+                            <button class="btn-slate" id="c1-btn-directed" onclick="openConceptMode('directed')">Ориентиран 1&rarr;2&rarr;3&rarr;1</button>
+                            <button class="btn-slate" id="c1-btn-tree" onclick="openConceptMode('tree')">Дърво (N=6, M=5)</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="c1-svg" class="graph-svg" viewBox="0 0 520 225"></svg>
+                            <div style="font-size:0.78rem; color:var(--text-muted);">Кликнете върху произволен връх в чертежа, за да видите неговите съседи и степен!</div>
+                        </div>
+
+                        <div class="calc-box" id="c1-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 2: ПЪЛНО ТРАСИРАНЕ НА adjin.cpp -->
+                <div class="tab-pane" id="tab-2">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>📋 Трасиране ред по ред: Списък на съседите (adjin.cpp)</span>
+                            <span id="t2-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">N, M</div><div class="ram-val" id="t2-nm">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Текущо ребро</div><div class="ram-val" id="t2-uv" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Връх u (печат)</div><div class="ram-val" id="t2-u" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">adj[u].size()</div><div class="ram-val" id="t2-deg">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t2-prev" onclick="stepT2(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t2-next" onclick="stepT2(1)">Следващ ред &rarr;</button>
+                            <button onclick="resetT2()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="t2-svg" class="graph-svg" viewBox="0 0 520 205"></svg>
+                            <div class="adj-mini-grid" id="t2-adj"></div>
+                        </div>
+
+                        <div class="code-box" id="t2-code"></div>
+                        <div class="console-out" id="t2-out"></div>
+                        <div class="calc-box" id="t2-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 3: ПЪЛНО ТРАСИРАНЕ НА dfstemp.cpp -->
+                <div class="tab-pane" id="tab-3">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🧭 Трасиране ред по ред: Рекурсивен DFS (dfstemp.cpp)</span>
+                            <span id="t3-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Текущ връх u</div><div class="ram-val" id="t3-u" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Проверяван съсед v</div><div class="ram-val" id="t3-v" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">!visited[v]?</div><div class="ram-val" id="t3-chk">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Дълбочина стек</div><div class="ram-val" id="t3-depth">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t3-prev" onclick="stepT3(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t3-next" onclick="stepT3(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="resetT3()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="t3-svg" class="graph-svg" viewBox="0 0 520 205"></svg>
+                            <div class="vis-strip" id="t3-vis"></div>
+                            <div class="stack-bar" id="t3-stack"></div>
+                        </div>
+
+                        <div class="code-box" id="t3-code"></div>
+                        <div class="console-out" id="t3-out"></div>
+                        <div class="calc-box" id="t3-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 4: ПЪЛНО ТРАСИРАНЕ НА bridges.cpp -->
+                <div class="tab-pane" id="tab-4">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🌉 Трасиране ред по ред: Архипелаг и мостове (bridges.cpp)</span>
+                            <span id="t4-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Цикъл i (1..7)</div><div class="ram-val" id="t4-i">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">components</div><div class="ram-val" id="t4-comp">0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">current_comp</div><div class="ram-val" id="t4-cur" style="color:#93c5fd;">{}</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Нови мостове</div><div class="ram-val" id="t4-ans" style="color:var(--warning);">-</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t4-prev" onclick="stepT4(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t4-next" onclick="stepT4(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="resetT4()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="t4-svg" class="graph-svg" viewBox="0 0 520 215"></svg>
+                            <div class="vis-strip" id="t4-vis"></div>
+                        </div>
+
+                        <div class="code-box" id="t4-code"></div>
+                        <div class="console-out" id="t4-out"></div>
+                        <div class="calc-box" id="t4-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 5: ЧЕСТИ КАПАНИ (СИМУЛАТОР НА ГРЕШКИ) -->
+                <div class="tab-pane" id="tab-5">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🚨 Симулатор на 3-те най-чести състезателни грешки при DFS</span>
+                        </div>
+
+                        <div class="controls">
+                            <button id="bug-b1" onclick="showBugCase(1)">1. Без visited[] (Stack Overflow)</button>
+                            <button class="btn-slate" id="bug-b2" onclick="showBugCase(2)">2. Липсващ adj[v].push_back(u)</button>
+                            <button class="btn-slate" id="bug-b3" onclick="showBugCase(3)">3. Цикъл 0..n-1 вместо 1..n</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="bug-svg" class="graph-svg" viewBox="0 0 520 195"></svg>
+                        </div>
+
+                        <div class="code-box" id="bug-code"></div>
+                        <div class="calc-box" id="bug-exp"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. ПОДВИЖЕН ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) И ПОМОЩНИ ФУНКЦИИ
+        // ==========================================
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const container = document.getElementById('lesson-container');
+        let isDragging = false;
+
+        function startResize(e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function doResize(clientX) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const half = resizer.offsetWidth / 2;
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(24, Math.min(76, pct));
+            leftPanel.style.width = 'calc(' + pct + '% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(' + (100 - pct) + '% - ' + half + 'px)';
+        }
+
+        function stopResize() {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        }
+
+        resizer.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', (e) => doResize(e.clientX));
+        document.addEventListener('mouseup', stopResize);
+        resizer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startResize(e); }, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length === 1) doResize(e.touches[0].clientX); }, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        resizer.addEventListener('dblclick', () => {
+            const half = resizer.offsetWidth / 2;
+            leftPanel.style.width = 'calc(50% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(50% - ' + half + 'px)';
+        });
+
+        function switchTab(num) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + num).classList.add('active');
+            document.getElementById('tab-btn-' + num).classList.add('active');
+        }
+
+        function renderCodeBox(boxId, linesArr, activeLine) {
+            const box = document.getElementById(boxId);
+            box.innerHTML = linesArr.map((txt, idx) => {
+                const ln = idx + 1;
+                const esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const cls = (ln === activeLine) ? 'code-line active-line' : 'code-line';
+                return '<div class="' + cls + '" id="' + boxId + '-ln-' + ln + '">' +
+                    '<span class="line-num">' + ln + '</span>' +
+                    '<span class="line-text">' + esc + '</span>' +
+                    '</div>';
+            }).join('');
+            const actEl = document.getElementById(boxId + '-ln-' + activeLine);
+            if (actEl) actEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // ТАБ 1: ПОНЯТИЯ, ОРИЕНТИРАН ГРАФ И ДЪРВО
+        // ==========================================
+        let c1Mode = 'base';
+        let c1Selected = null;
+
+        const c1Configs = {
+            base: {
+                n: 5, m: 5, directed: false,
+                pos: { 1: [95, 110], 2: [275, 42], 3: [235, 185], 4: [370, 130], 5: [445, 185] },
+                edges: [[1, 2], [1, 3], [2, 3], [2, 4], [3, 4]],
+                intro: '<strong>Графът от слайд 3 (N = 5, M = 5):</strong> Върхове <code>1 &ndash; 2 &ndash; 3 &ndash; 1</code> образуват цикъл, връх <code>5</code> е <strong>изолиран (deg = 0)</strong>, а сумата от всички степени е <code>2 + 3 + 3 + 2 + 0 = 10 = 2 &middot; M</code>.'
+            },
+            directed: {
+                n: 3, m: 3, directed: true,
+                pos: { 1: [120, 110], 2: [385, 55], 3: [315, 185] },
+                edges: [[1, 2], [2, 3], [3, 1]],
+                intro: '<strong>Ориентиран граф (1 &rarr; 2 &rarr; 3 &rarr; 1):</strong> Ребрата са еднопосочни стрелки! От връх <code>1</code> можем да отидем директно само към <code>2</code> (не и обратно към <code>3</code>). Всеки връх тук има <code>deg_in = 1</code> и <code>deg_out = 1</code>.'
+            },
+            tree: {
+                n: 6, m: 5, directed: false,
+                pos: { 1: [260, 36], 2: [165, 112], 3: [355, 112], 4: [95, 188], 5: [220, 188], 6: [425, 188] },
+                edges: [[1, 2], [1, 3], [2, 4], [2, 5], [3, 6]],
+                intro: '<strong>Дърво (N = 6, M = N - 1 = 5):</strong> Свързан неориентиран граф без цикли! Връх <code>1</code> е <strong>корен</strong>, а върховете <code>4, 5 и 6</code> са <strong>листа</strong> (имат степен 1 и нямат деца надолу).'
+            }
+        };
+
+        function openConceptMode(mode) {
+            switchTab(1);
+            c1Mode = mode;
+            c1Selected = null;
+            ['base', 'directed', 'tree'].forEach(k => {
+                document.getElementById('c1-btn-' + k).className = (k === mode) ? '' : 'btn-slate';
+            });
+            renderConceptTab();
+        }
+
+        function selectConceptNode(u) {
+            c1Selected = u;
+            renderConceptTab();
+        }
+
+        function renderConceptTab() {
+            const cfg = c1Configs[c1Mode];
+            document.getElementById('c1-n').innerText = cfg.n;
+            document.getElementById('c1-m').innerText = cfg.m;
+
+            const neighbors = [];
+            let inDeg = 0, outDeg = 0;
+            if (c1Selected !== null) {
+                cfg.edges.forEach(([u, v]) => {
+                    if (cfg.directed) {
+                        if (u === c1Selected) { outDeg++; neighbors.push(v); }
+                        if (v === c1Selected) { inDeg++; }
+                    } else {
+                        if (u === c1Selected) neighbors.push(v);
+                        if (v === c1Selected) neighbors.push(u);
+                    }
+                });
+            }
+
+            let svgHtml = '<defs><marker id="c1-arr" viewBox="0 0 10 10" refX="25" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#60a5fa"/></marker></defs>';
+
+            cfg.edges.forEach(([u, v]) => {
+                const [x1, y1] = cfg.pos[u], [x2, y2] = cfg.pos[v];
+                const active = c1Selected !== null && ((cfg.directed && u === c1Selected) || (!cfg.directed && (u === c1Selected || v === c1Selected)));
+                const col = active ? '#10b981' : '#3b82f6';
+                const mk = cfg.directed ? 'marker-end="url(#c1-arr)"' : '';
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + (active ? 4.5 : 3) + '" ' + mk + '/>';
+            });
+
+            for (let i = 1; i <= cfg.n; i++) {
+                const [x, y] = cfg.pos[i];
+                let fill = '#1e293b', stroke = '#3b82f6';
+                if (c1Mode === 'tree' && i === 1) { fill = '#064e3b'; stroke = '#10b981'; }
+                if (c1Mode === 'tree' && (i >= 4)) { stroke = '#a855f7'; }
+                if (neighbors.includes(i)) { fill = '#064e3b'; stroke = '#34d399'; }
+                if (c1Selected === i) { fill = '#92400e'; stroke = '#f59e0b'; }
+
+                svgHtml += '<g style="cursor:pointer;" onclick="selectConceptNode(' + i + ')">' +
+                    '<circle cx="' + x + '" cy="' + y + '" r="21" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.2"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="15">' + i + '</text>' +
+                    '</g>';
+            }
+            document.getElementById('c1-svg').innerHTML = svgHtml;
+
+            if (c1Selected === null) {
+                document.getElementById('c1-sel').innerText = 'Кликни връх';
+                document.getElementById('c1-deg').innerText = '-';
+                document.getElementById('c1-exp').innerHTML = cfg.intro;
+            } else if (cfg.directed) {
+                document.getElementById('c1-sel').innerText = 'v = ' + c1Selected;
+                document.getElementById('c1-deg').innerText = 'in:' + inDeg + ' / out:' + outDeg;
+                document.getElementById('c1-exp').innerHTML =
+                    'Връх <strong>' + c1Selected + '</strong> в ориентирания граф има входяща степен <code>deg_in = ' + inDeg + '</code> и изходяща степен <code>deg_out = ' + outDeg + '</code> (изходящи съседи: <code>{' + neighbors.join(', ') + '}</code>).';
+            } else {
+                const role = (c1Mode === 'tree')
+                    ? (c1Selected === 1 ? ' (Корен)' : (neighbors.length === 1 ? ' (Листо)' : ' (Вътрешен връх)'))
+                    : (neighbors.length === 0 ? ' (Изолиран!)' : '');
+                document.getElementById('c1-sel').innerText = 'v = ' + c1Selected;
+                document.getElementById('c1-deg').innerText = 'deg = ' + neighbors.length;
+                document.getElementById('c1-exp').innerHTML =
+                    'Избран е връх <strong>' + c1Selected + role + '</strong>: степен <code>deg(' + c1Selected + ') = ' + neighbors.length + '</code>, директни съседи: <code>{' + (neighbors.length ? neighbors.join(', ') : 'няма') + '}</code>.';
+            }
+        }
+
+        // ==========================================
+        // ТАБ 2: ПЪЛНО ТРАСИРАНЕ НА adjin.cpp
+        // ==========================================
+        const codeAdjin = [
+            '#include <iostream>',
+            '#include <vector>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'vector<int> adj[MAXN];',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    int n, m;',
+            '    cin >> n >> m;',
+            '',
+            '    for (int i = 0; i < m; i++)',
+            '    {',
+            '        int u, v;',
+            '        cin >> u >> v;',
+            '',
+            '        adj[u].push_back(v);',
+            '        adj[v].push_back(u);',
+            '    }',
+            '    for (int u = 1; u <= n; u++)',
+            '    {',
+            '        cout << "v " << u << " (deg " << adj[u].size() << "): ";',
+            '        for (int v : adj[u])',
+            '        {',
+            '            cout << v << " ";',
+            '        }',
+            '        cout << "\\n";',
+            '    }',
+            '}'
+        ];
+
+        const posAdjin = { 1: [255, 36], 2: [165, 110], 3: [355, 110], 4: [105, 180], 5: [230, 180] };
+        const edgesAdjinInput = [[1, 2], [1, 3], [2, 4], [2, 5]];
+        let t2Steps = [];
+        let t2Idx = 0;
+
+        function buildT2() {
+            const adj = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+            const drawnEdges = [];
+            t2Steps = [];
+
+            const cloneAdj = () => ({ 1: [...adj[1]], 2: [...adj[2]], 3: [...adj[3]], 4: [...adj[4]], 5: [...adj[5]] });
+
+            t2Steps.push({
+                line: 14, nm: '5, 4', uv: '-', u: '-', deg: '-',
+                edges: [], adj: cloneAdj(), hlAdj: [], activeEdge: null, out: '',
+                exp: 'Прочитаме броя на върховете <code>n = 5</code> и броя на ребрата <code>m = 4</code>. Глобалните вектори <code>adj[1..5]</code> са празни.'
+            });
+
+            edgesAdjinInput.forEach(([u, v], idx) => {
+                adj[u].push(v);
+                t2Steps.push({
+                    line: 21, nm: '5, 4', uv: u + ' - ' + v, u: '-', deg: '-',
+                    edges: [...drawnEdges, [u, v]], adj: cloneAdj(), hlAdj: [u], activeEdge: [u, v], out: '',
+                    exp: 'Ребро #' + (idx + 1) + ' (<code>' + u + ', ' + v + '</code>): добавяме <code>v = ' + v + '</code> в списъка <code>adj[' + u + ']</code>.'
+                });
+                adj[v].push(u);
+                drawnEdges.push([u, v]);
+                t2Steps.push({
+                    line: 22, nm: '5, 4', uv: u + ' - ' + v, u: '-', deg: '-',
+                    edges: [...drawnEdges], adj: cloneAdj(), hlAdj: [v], activeEdge: [u, v], out: '',
+                    exp: 'Понеже графът е <strong>неориентиран</strong>, задължително добавяме и обратната посока: <code>adj[' + v + '].push_back(' + u + ')</code>!'
+                });
+            });
+
+            const outLines = [];
+            for (let u = 1; u <= 5; u++) {
+                outLines.push('v ' + u + ' (deg ' + adj[u].length + '): ' + adj[u].join(' '));
+                t2Steps.push({
+                    line: 26, nm: '5, 4', uv: '-', u: u, deg: adj[u].length,
+                    edges: [...drawnEdges], adj: cloneAdj(), hlAdj: [u], activeEdge: null, out: outLines.join('\n'),
+                    exp: 'Отпечатваме списъка на съседите на връх <strong>u = ' + u + '</strong>: степента му е <code>adj[' + u + '].size() = ' + adj[u].length + '</code>.'
+                });
+            }
+
+            t2Idx = 0;
+            renderT2();
+        }
+
+        function renderT2() {
+            const s = t2Steps[t2Idx];
+            document.getElementById('t2-lbl').innerText = 'Стъпка ' + (t2Idx + 1) + ' от ' + t2Steps.length;
+            document.getElementById('t2-nm').innerText = s.nm;
+            document.getElementById('t2-uv').innerText = s.uv;
+            document.getElementById('t2-u').innerText = s.u;
+            document.getElementById('t2-deg').innerText = s.deg;
+
+            let svgHtml = '';
+            s.edges.forEach(([u, v]) => {
+                const [x1, y1] = posAdjin[u], [x2, y2] = posAdjin[v];
+                const act = s.activeEdge && s.activeEdge[0] === u && s.activeEdge[1] === v;
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (act ? '#f59e0b' : '#3b82f6') + '" stroke-width="' + (act ? 4.5 : 3) + '"/>';
+            });
+            for (let i = 1; i <= 5; i++) {
+                const [x, y] = posAdjin[i];
+                const hl = s.hlAdj.includes(i);
+                svgHtml += '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + (hl ? '#064e3b' : '#1e293b') + '" stroke="' + (hl ? '#10b981' : '#64748b') + '" stroke-width="3"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">' + i + '</text>';
+            }
+            document.getElementById('t2-svg').innerHTML = svgHtml;
+
+            let adjHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                adjHtml += '<div class="adj-row-chip ' + (s.hlAdj.includes(i) ? 'hl' : '') + '">' +
+                    '<strong style="color:#10b981;">adj[' + i + ']</strong>: {' + s.adj[i].join(', ') + '}' +
+                    '</div>';
+            }
+            document.getElementById('t2-adj').innerHTML = adjHtml;
+
+            renderCodeBox('t2-code', codeAdjin, s.line);
+            document.getElementById('t2-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t2-exp').innerHTML = s.exp;
+            document.getElementById('t2-prev').disabled = (t2Idx === 0);
+            document.getElementById('t2-next').disabled = (t2Idx === t2Steps.length - 1);
+        }
+        function stepT2(d) { t2Idx = Math.max(0, Math.min(t2Steps.length - 1, t2Idx + d)); renderT2(); }
+        function resetT2() { t2Idx = 0; renderT2(); }
+
+        // ==========================================
+        // ТАБ 3: ПЪЛНО ТРАСИРАНЕ НА dfstemp.cpp
+        // ==========================================
+        const codeDfstemp = [
+            '#include <iostream>',
+            '#include <vector>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'vector<int> adj[MAXN];',
+            'bool visited[MAXN];',
+            '',
+            'void dfs(int u)',
+            '{',
+            '    visited[u] = true;',
+            '    cout << "-> " << u << "\\n";',
+            '',
+            '    for (int v : adj[u])',
+            '    {',
+            '        if (!visited[v])',
+            '        {',
+            '            dfs(v);',
+            '        }',
+            '    }',
+            '',
+            '    cout << "<- " << u << " checked\\n";',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    int n = 6;',
+            '    vector<pair<int, int>> edges = {{1, 2}, {1, 3}, {2, 3}, {2, 4}, {4, 5}};',
+            '    for (auto e : edges)',
+            '    {',
+            '        adj[e.first].push_back(e.second);',
+            '        adj[e.second].push_back(e.first);',
+            '    }',
+            '',
+            '    cout << "Start dfs(1):\\n";',
+            '    dfs(1);',
+            '',
+            '    cout << "\\nState visited[] after dfs(1):\\n";',
+            '    for (int i = 1; i <= n; i++)',
+            '    {',
+            '        cout << "visited[" << i << "] = " << visited[i] << "\\n";',
+            '    }',
+            '}'
+        ];
+
+        const posDfs = { 1: [75, 110], 2: [200, 48], 3: [200, 172], 4: [335, 48], 5: [335, 172], 6: [455, 172] };
+        const edgesDfs = [[1, 2], [1, 3], [2, 3], [2, 4], [4, 5]];
+        let t3Steps = [];
+        let t3Idx = 0;
+
+        function buildT3() {
+            const adj = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+            edgesDfs.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+            const vis = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+            const stack = [];
+            const outLines = [];
+            t3Steps = [];
+
+            t3Steps.push({
+                line: 31, u: '-', v: '-', chk: '-', vis: { ...vis }, stack: [], edge: null, out: '',
+                exp: 'В <code>main()</code> построяваме списъците на съседство за <code>n = 6</code> върха и 5 ребра (връх <code>6</code> няма ребра).'
+            });
+
+            outLines.push('Start dfs(1):');
+            t3Steps.push({
+                line: 39, u: 1, v: '-', chk: '-', vis: { ...vis }, stack: [], edge: null, out: outLines.join('\n'),
+                exp: 'Стартираме рекурсивното обхождане от връх 1 чрез <code>dfs(1)</code>!'
+            });
+
+            function traceDfs(u) {
+                vis[u] = true;
+                stack.push(u);
+                outLines.push('-> ' + u);
+                t3Steps.push({
+                    line: 11, u: u, v: '-', chk: '-', vis: { ...vis }, stack: [...stack], edge: null, out: outLines.join('\n'),
+                    exp: 'Влизаме в <strong>dfs(' + u + ')</strong>: веднага маркираме <code>visited[' + u + '] = true</code> и отпечатваме <code>-&gt; ' + u + '</code>.'
+                });
+
+                for (const v of adj[u]) {
+                    if (!vis[v]) {
+                        t3Steps.push({
+                            line: 18, u: u, v: v, chk: 'ДА (0)', vis: { ...vis }, stack: [...stack], edge: [u, v], out: outLines.join('\n'),
+                            exp: 'От връх <code>' + u + '</code> проверяваме съсед <strong>v = ' + v + '</strong>: все още НЕ Е посетен (<code>!visited[' + v + ']</code>) &rarr; слизаме навътре с <code>dfs(' + v + ')</code>!'
+                        });
+                        traceDfs(v);
+                    } else {
+                        t3Steps.push({
+                            line: 16, u: u, v: v, chk: 'НЕ (вече 1)', vis: { ...vis }, stack: [...stack], edge: [u, v], skipEdge: true, out: outLines.join('\n'),
+                            exp: 'От връх <code>' + u + '</code> проверяваме съсед <strong>v = ' + v + '</strong>: <code>visited[' + v + '] == true</code> — пропускаме го и избягваме зацикляне!'
+                        });
+                    }
+                }
+
+                outLines.push('<- ' + u + ' checked');
+                stack.pop();
+                t3Steps.push({
+                    line: 22, u: u, v: '-', chk: 'Край за ' + u, vis: { ...vis }, stack: [...stack], edge: null, out: outLines.join('\n'),
+                    exp: 'Всички съседи на връх <strong>' + u + '</strong> са проверени! Излизаме от <code>dfs(' + u + ')</code> (backtracking назад в стека).'
+                });
+            }
+
+            traceDfs(1);
+
+            outLines.push('State visited[] after dfs(1):');
+            for (let i = 1; i <= 6; i++) outLines.push('visited[' + i + '] = ' + (vis[i] ? 1 : 0));
+
+            t3Steps.push({
+                line: 44, u: 'Край', v: '-', chk: 'visited[6]=0!', vis: { ...vis }, stack: [], edge: null, out: outLines.join('\n'),
+                exp: '✅ <code>dfs(1)</code> посети всички достижими върхове <code>{1, 2, 3, 4, 5}</code>, а <strong>visited[6] = 0</strong> показва, че връх 6 е в друга свързана компонента!'
+            });
+
+            t3Idx = 0;
+            renderT3();
+        }
+
+        function renderT3() {
+            const s = t3Steps[t3Idx];
+            document.getElementById('t3-lbl').innerText = 'Стъпка ' + (t3Idx + 1) + ' от ' + t3Steps.length;
+            document.getElementById('t3-u').innerText = s.u;
+            document.getElementById('t3-v').innerText = s.v;
+            document.getElementById('t3-chk').innerText = s.chk;
+            document.getElementById('t3-depth').innerText = s.stack.length;
+
+            let svgHtml = '';
+            edgesDfs.forEach(([u, v]) => {
+                const [x1, y1] = posDfs[u], [x2, y2] = posDfs[v];
+                const act = s.edge && ((s.edge[0] === u && s.edge[1] === v) || (s.edge[0] === v && s.edge[1] === u));
+                const col = act ? (s.skipEdge ? '#ef4444' : '#f59e0b') : '#334155';
+                const dash = (act && s.skipEdge) ? 'stroke-dasharray="6,4"' : '';
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + (act ? 4.5 : 3) + '" ' + dash + '/>';
+            });
+
+            for (let i = 1; i <= 6; i++) {
+                const [x, y] = posDfs[i];
+                let fill = '#1e293b', stroke = '#64748b';
+                if (s.vis[i]) { fill = '#064e3b'; stroke = '#10b981'; }
+                if (s.u === i) { fill = '#92400e'; stroke = '#f59e0b'; }
+                svgHtml += '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.2"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">' + i + '</text>';
+            }
+            document.getElementById('t3-svg').innerHTML = svgHtml;
+
+            let visHtml = '';
+            for (let i = 1; i <= 6; i++) {
+                visHtml += '<div class="vis-badge ' + (s.vis[i] ? 'on' : '') + '">vis[' + i + ']=' + (s.vis[i] ? 1 : 0) + '</div>';
+            }
+            document.getElementById('t3-vis').innerHTML = visHtml;
+
+            document.getElementById('t3-stack').innerHTML =
+                '<span style="color:var(--text-muted);">Стек:</span> ' +
+                (s.stack.length ? s.stack.map(x => '<span class="stack-pill">dfs(' + x + ')</span>').join(' &rarr; ') : '<span style="color:#64748b;">(празен)</span>');
+
+            renderCodeBox('t3-code', codeDfstemp, s.line);
+            const outBox = document.getElementById('t3-out');
+            outBox.innerText = s.out || '(още няма изход)';
+            outBox.scrollTop = outBox.scrollHeight;
+            document.getElementById('t3-exp').innerHTML = s.exp;
+
+            document.getElementById('t3-prev').disabled = (t3Idx === 0);
+            document.getElementById('t3-next').disabled = (t3Idx === t3Steps.length - 1);
+        }
+        function stepT3(d) { t3Idx = Math.max(0, Math.min(t3Steps.length - 1, t3Idx + d)); renderT3(); }
+        function resetT3() { t3Idx = 0; renderT3(); }
+
+        // ==========================================
+        // ТАБ 4: ПЪЛНО ТРАСИРАНЕ НА bridges.cpp
+        // ==========================================
+        const codeBridges = [
+            '#include <iostream>',
+            '#include <vector>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'vector<int> adj[MAXN];',
+            'bool visited[MAXN];',
+            'vector<int> current_comp;',
+            '',
+            'void dfs(int u)',
+            '{',
+            '    visited[u] = true;',
+            '    current_comp.push_back(u);',
+            '',
+            '    for (int v : adj[u])',
+            '    {',
+            '        if (!visited[v])',
+            '        {',
+            '            dfs(v);',
+            '        }',
+            '    }',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    int n, m;',
+            '    cin >> n >> m;',
+            '',
+            '    for (int i = 0; i < m; i++)',
+            '    {',
+            '        int u, v;',
+            '        cin >> u >> v;',
+            '        adj[u].push_back(v);',
+            '        adj[v].push_back(u);',
+            '    }',
+            '',
+            '    int components = 0;',
+            '    vector<vector<int>> all_components;',
+            '',
+            '    for (int i = 1; i <= n; i++)',
+            '    {',
+            '        if (!visited[i])',
+            '        {',
+            '            components++;',
+            '            current_comp.clear();',
+            '            dfs(i);',
+            '            all_components.push_back(current_comp);',
+            '        }',
+            '    }',
+            '',
+            '    cout << components << "\\n";',
+            '    for (int c = 0; c < components; c++)',
+            '    {',
+            '        cout << c + 1 << ": ";',
+            '        for (int node : all_components[c])',
+            '        {',
+            '            cout << node << " ";',
+            '        }',
+            '        cout << "\\n";',
+            '    }',
+            '',
+            '    cout << components - 1 << "\\n";',
+            '}'
+        ];
+
+        const posBridges = {
+            1: [70, 145], 2: [205, 45], 3: [445, 95],
+            4: [375, 175], 5: [250, 130],
+            6: [170, 185], 7: [75, 45]
+        };
+        const edgesBridges = [[1, 2], [2, 3], [1, 3], [4, 5], [6, 7]];
+        const compPalette = ['#475569', '#10b981', '#3b82f6', '#a855f7'];
+        let t4Steps = [];
+        let t4Idx = 0;
+
+        function buildT4() {
+            const adj = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+            edgesBridges.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+            const vis = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false };
+            const cid = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+            let comps = 0;
+            let cur = [];
+            const all = [];
+            t4Steps = [];
+
+            t4Steps.push({
+                line: 30, i: '-', comps: 0, cur: [], ans: '-', vis: { ...vis }, cid: { ...cid }, actNode: null, showNew: false, out: '',
+                exp: 'Прочитаме <code>n = 7</code> острова и <code>m = 5</code> моста: <code>(1-2), (2-3), (1-3), (4-5), (6-7)</code>.'
+            });
+
+            function runCompDfs(u, loopI) {
+                vis[u] = true;
+                cid[u] = comps;
+                cur.push(u);
+                t4Steps.push({
+                    line: 13, i: loopI, comps, cur: [...cur], ans: '-', vis: { ...vis }, cid: { ...cid }, actNode: u, showNew: false, out: '',
+                    exp: 'В <code>dfs(' + u + ')</code>: маркираме остров <strong>' + u + '</strong> като част от Компонента #' + comps + ' (<code>current_comp = {' + cur.join(', ') + '}</code>).'
+                });
+                for (const v of adj[u]) {
+                    if (!vis[v]) runCompDfs(v, loopI);
+                }
+            }
+
+            for (let i = 1; i <= 7; i++) {
+                if (!vis[i]) {
+                    comps++;
+                    cur = [];
+                    t4Steps.push({
+                        line: 47, i: i, comps, cur: [], ans: '-', vis: { ...vis }, cid: { ...cid }, actNode: i, showNew: false, out: '',
+                        exp: 'Проверка при <strong>i = ' + i + '</strong>: <code>!visited[' + i + ']</code> е ИСТИНА! Открихме <strong>нов островен архипелаг #' + comps + '</strong> &rarr; извикваме <code>dfs(' + i + ')</code>.'
+                    });
+                    runCompDfs(i, i);
+                    all.push([...cur]);
+                    t4Steps.push({
+                        line: 50, i: i, comps, cur: [...cur], ans: '-', vis: { ...vis }, cid: { ...cid }, actNode: null, showNew: false, out: '',
+                        exp: 'Запазваме цялата Компонента #' + comps + ' (<code>{' + cur.join(', ') + '}</code>) в <code>all_components</code>.'
+                    });
+                } else {
+                    t4Steps.push({
+                        line: 45, i: i, comps, cur: [...cur], ans: '-', vis: { ...vis }, cid: { ...cid }, actNode: i, showNew: false, out: '',
+                        exp: 'Проверка при <strong>i = ' + i + '</strong>: <code>visited[' + i + '] == true</code> (вече е преброен в Компонента #' + cid[i] + '), пропускаме го!'
+                    });
+                }
+            }
+
+            let outText = comps + '\n';
+            all.forEach((grp, idx) => { outText += (idx + 1) + ': ' + grp.join(' ') + '\n'; });
+            outText += (comps - 1);
+
+            t4Steps.push({
+                line: 65, i: 'Край', comps, cur: [], ans: comps - 1, vis: { ...vis }, cid: { ...cid }, actNode: null, showNew: true, out: outText,
+                exp: '🏆 Открихме <strong>' + comps + ' свързани компоненти</strong>! За да ги свържем всичките, трябват минимално <code>components - 1 = </code><strong>' + (comps - 1) + ' нови моста</strong> (показани с жълт пунктир)!'
+            });
+
+            t4Idx = 0;
+            renderT4();
+        }
+
+        function renderT4() {
+            const s = t4Steps[t4Idx];
+            document.getElementById('t4-lbl').innerText = 'Стъпка ' + (t4Idx + 1) + ' от ' + t4Steps.length;
+            document.getElementById('t4-i').innerText = s.i;
+            document.getElementById('t4-comp').innerText = s.comps;
+            document.getElementById('t4-cur').innerText = '{' + s.cur.join(',') + '}';
+            document.getElementById('t4-ans').innerText = s.ans;
+
+            let svgHtml = '';
+            edgesBridges.forEach(([u, v]) => {
+                const [x1, y1] = posBridges[u], [x2, y2] = posBridges[v];
+                const col = compPalette[s.cid[u]] || '#334155';
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="3.4"/>';
+            });
+
+            if (s.showNew) {
+                // Илюстративни K-1 = 2 нови моста: (1 - 6) и (5 - 2)
+                const newBridges = [[1, 6], [2, 5]];
+                newBridges.forEach(([u, v]) => {
+                    const [x1, y1] = posBridges[u], [x2, y2] = posBridges[v];
+                    svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="7,5"/>';
+                });
+            }
+
+            for (let i = 1; i <= 7; i++) {
+                const [x, y] = posBridges[i];
+                const col = compPalette[s.cid[i]];
+                const stroke = (s.actNode === i) ? '#f59e0b' : col;
+                svgHtml += '<circle cx="' + x + '" cy="' + y + '" r="19" fill="#0f172a" stroke="' + stroke + '" stroke-width="' + (s.actNode === i ? 4.5 : 3.2) + '"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">' + i + '</text>';
+            }
+            document.getElementById('t4-svg').innerHTML = svgHtml;
+
+            let visHtml = '';
+            for (let i = 1; i <= 7; i++) {
+                visHtml += '<div class="vis-badge ' + (s.vis[i] ? 'on' : '') + '">[' + i + ']:' + (s.cid[i] ? 'К' + s.cid[i] : '0') + '</div>';
+            }
+            document.getElementById('t4-vis').innerHTML = visHtml;
+
+            renderCodeBox('t4-code', codeBridges, s.line);
+            document.getElementById('t4-out').innerText = 'Изход на екрана:\n' + (s.out || '(още няма)');
+            document.getElementById('t4-exp').innerHTML = s.exp;
+
+            document.getElementById('t4-prev').disabled = (t4Idx === 0);
+            document.getElementById('t4-next').disabled = (t4Idx === t4Steps.length - 1);
+        }
+        function stepT4(d) { t4Idx = Math.max(0, Math.min(t4Steps.length - 1, t4Idx + d)); renderT4(); }
+        function resetT4() { t4Idx = 0; renderT4(); }
+
+        // ==========================================
+        // ТАБ 5: ЧЕСТИ СЪСТЕЗАТЕЛНИ КАПАНИ
+        // ==========================================
+        function showBugCase(num) {
+            [1, 2, 3].forEach(k => {
+                document.getElementById('bug-b' + k).className = (k === num) ? '' : 'btn-slate';
+            });
+
+            const svg = document.getElementById('bug-svg');
+            if (num === 1) {
+                svg.innerHTML =
+                    '<defs><marker id="barr" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444"/></marker></defs>' +
+                    '<path d="M 165 85 Q 260 25 355 85" fill="none" stroke="#ef4444" stroke-width="3.5" marker-end="url(#barr)"/>' +
+                    '<path d="M 355 115 Q 260 175 165 115" fill="none" stroke="#ef4444" stroke-width="3.5" marker-end="url(#barr)"/>' +
+                    '<circle cx="165" cy="100" r="23" fill="#450a0a" stroke="#ef4444" stroke-width="3.5"/>' +
+                    '<text x="165" y="106" text-anchor="middle" fill="#fff" font-weight="800">1</text>' +
+                    '<circle cx="355" cy="100" r="23" fill="#450a0a" stroke="#ef4444" stroke-width="3.5"/>' +
+                    '<text x="355" y="106" text-anchor="middle" fill="#fff" font-weight="800">2</text>' +
+                    '<text x="260" y="105" text-anchor="middle" fill="#fca5a5" font-family="Consolas" font-size="13" font-weight="700">dfs(1) &harr; dfs(2) &infin;</text>';
+
+                renderCodeBox('bug-code', [
+                    'void dfs_broken(int u) {',
+                    '    // ГРЕШКА: Липсва visited[u] = true; !',
+                    '    for (int v : adj[u]) {',
+                    '        dfs_broken(v); // Безкрайна рекурсия 1 -> 2 -> 1 -> 2...',
+                    '    }',
+                    '}'
+                ], 4);
+                document.getElementById('bug-exp').innerHTML =
+                    '🚨 <strong>Резултат: Runtime Error (Stack Overflow)!</strong> Още на първото неориентирано ребро <code>1 &ndash; 2</code> стекът на рекурсията се препълва за милисекунди. Винаги слагайте <code>visited[u] = true;</code> на първия ред в <code>dfs(u)</code>!';
+            } else if (num === 2) {
+                svg.innerHTML =
+                    '<defs><marker id="barr2" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/></marker></defs>' +
+                    '<line x1="355" y1="100" x2="165" y2="100" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#barr2)"/>' +
+                    '<circle cx="165" cy="100" r="23" fill="#064e3b" stroke="#10b981" stroke-width="3.5"/>' +
+                    '<text x="165" y="106" text-anchor="middle" fill="#fff" font-weight="800">1</text>' +
+                    '<circle cx="355" cy="100" r="23" fill="#1e293b" stroke="#ef4444" stroke-width="3.5"/>' +
+                    '<text x="355" y="106" text-anchor="middle" fill="#fff" font-weight="800">2</text>' +
+                    '<text x="260" y="75" text-anchor="middle" fill="#fde68a" font-family="Consolas" font-size="13">Вход: u=2, v=1 (само 2 &rarr; 1)</text>';
+
+                renderCodeBox('bug-code', [
+                    'cin >> u >> v; // Вход: 2 1',
+                    'adj[u].push_back(v);',
+                    '// ГРЕШКА: Забравен е редът adj[v].push_back(u); !',
+                    '// При цикъл i = 1..2: dfs(1) вижда празен adj[1] и казва 2 компоненти вместо 1!'
+                ], 3);
+                document.getElementById('bug-exp').innerHTML =
+                    '🚨 <strong>Резултат: Wrong Answer (WA)!</strong> Ако във входа реброто е подадено като <code>2 1</code> и забравите <code>adj[v].push_back(u);</code>, от връх <code>1</code> няма записан коридор към <code>2</code> и програмата брои двата свързани острова като отделни компоненти!';
+            } else {
+                svg.innerHTML =
+                    '<circle cx="95" cy="100" r="22" fill="#450a0a" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,4"/>' +
+                    '<text x="95" y="105" text-anchor="middle" fill="#fca5a5" font-weight="800">0?</text>' +
+                    '<line x1="190" y1="100" x2="295" y2="100" stroke="#10b981" stroke-width="3.5"/>' +
+                    '<circle cx="190" cy="100" r="22" fill="#064e3b" stroke="#10b981" stroke-width="3.5"/><text x="190" y="105" text-anchor="middle" fill="#fff" font-weight="800">1</text>' +
+                    '<circle cx="295" cy="100" r="22" fill="#064e3b" stroke="#10b981" stroke-width="3.5"/><text x="295" y="105" text-anchor="middle" fill="#fff" font-weight="800">2</text>' +
+                    '<circle cx="415" cy="100" r="22" fill="#1e293b" stroke="#f59e0b" stroke-width="3.5"/><text x="415" y="105" text-anchor="middle" fill="#fde68a" font-weight="800">N (пропуснат!)</text>';
+
+                renderCodeBox('bug-code', [
+                    '// ГРЕШКА при върхове, номерирани от 1 до N:',
+                    'for (int i = 0; i < n; i++) { // Брои несъществуващ връх 0 и изпуска връх N!',
+                    '    if (!visited[i]) { components++; dfs(i); }',
+                    '}',
+                    '// ПРАВИЛНО: for (int i = 1; i <= n; i++)'
+                ], 2);
+                document.getElementById('bug-exp').innerHTML =
+                    '🚨 <strong>Резултат: Wrong Answer (WA)!</strong> В 95% от олимпийските задачи върховете са номерирани от <code>1</code> до <code>N</code>. Цикъл от <code>0</code> до <code>n - 1</code> брои несъществуващия изолиран връх <code>0</code> като отделна компонента и никога не проверява последния връх <code>N</code>!';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            openConceptMode('base');
+            buildT2();
+            buildT3();
+            buildT4();
+            showBugCase(1);
+        });
+    </script>
+</body>
+
+</html>
