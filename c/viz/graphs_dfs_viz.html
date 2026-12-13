@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Визуализация: Графи и DFS - Algorithma 13 (Група C)</title>
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #3b82f6;
+            --group-c: #10b981;
+            --group-c-hover: #059669;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+            --purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ГОРНА НАВИГАЦИЯ С БУТОН НАЗАД КЪМ УРОКА */
+        .top-nav {
+            background-color: rgba(11, 17, 32, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--accent); }
+        .logo svg { width: 24px; height: 24px; color: var(--accent); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-back-lesson {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--group-c);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            padding: 0.48rem 1rem;
+            border-radius: 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-lesson:hover {
+            background: var(--group-c);
+            color: #04130d;
+            border-color: var(--group-c);
+            box-shadow: 0 3px 14px rgba(16, 185, 129, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .link-group-c {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .link-group-c:hover {
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffffff 0%, var(--group-c) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.7rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--group-c);
+            border-color: var(--group-c);
+        }
+
+        .panel {
+            display: none;
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+        }
+
+        .panel.active {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .panel.active { grid-template-columns: 1fr; }
+        }
+
+        .canvas-box {
+            background: #070d19;
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .canvas-box svg {
+            width: 100%;
+            max-width: 620px;
+            height: 390px;
+            user-select: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+            justify-content: center;
+        }
+
+        button, select {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 0.5rem 0.9rem;
+            border-radius: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        button:hover { background: var(--accent); color: #fff; }
+
+        button.green {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--group-c);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        button.green:hover { background: var(--group-c); color: #0b1120; }
+
+        .info-box {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card {
+            background: rgba(11, 17, 32, 0.75);
+            border: 1px solid var(--border);
+            border-radius: 0.9rem;
+            padding: 1rem 1.15rem;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            color: var(--group-c);
+            margin-bottom: 0.6rem;
+        }
+
+        .code-list {
+            font-family: 'Consolas', monospace;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+        }
+
+        .visited-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.4rem;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .vis-cell {
+            padding: 0.45rem 0.2rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            font-size: 0.82rem;
+        }
+
+        .vis-cell.true {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--group-c);
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .stack-row {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            min-height: 34px;
+            align-items: center;
+        }
+
+        .stack-item {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid var(--warn);
+            color: #fcd34d;
+            padding: 0.25rem 0.65rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .status-log {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            min-height: 44px;
+            line-height: 1.45;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            opacity: 0.75;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+<header class="top-nav">
+    <a href="../../index.html" class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+        </svg>
+        <span>Algorithma 13</span>
+    </a>
+
+    <div class="nav-actions">
+        <a href="../lessons/lesson-13-graphs-dfs.html" class="btn-back-lesson">
+            &larr; Назад към урока
+        </a>
+        <a href="../../group-c.html" class="link-group-c">Към Група C</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="header">
+        <h1>Интерактивна лаборатория: Графи и DFS</h1>
+        <p>Група C &bull; Списък на съседите (adj[]), Рекурсивен DFS, visited[] и Свързани компоненти</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(1)">1. Видове графи и adj[]</button>
+        <button class="tab-btn" onclick="switchTab(2)">2. Симулатор на DFS & visited[]</button>
+        <button class="tab-btn" onclick="switchTab(3)">3. Свързани компоненти</button>
+    </div>
+
+    <!-- ТАБ 1: СПИСЪК НА СЪСЕДИТЕ -->
+    <div id="tab-1" class="panel active">
+        <div class="canvas-box">
+            <svg id="svg1" viewBox="0 0 600 380"></svg>
+            <div class="controls">
+                <button class="green" onclick="loadPreset1('undirected')">Неориентиран граф</button>
+                <button onclick="loadPreset1('directed')">Ориентиран граф</button>
+                <button onclick="loadPreset1('tree')">Дърво (M = N - 1)</button>
+            </div>
+            <div class="controls">
+                <select id="uSelect"><option value="1">u = 1</option><option value="2">u = 2</option><option value="3">u = 3</option><option value="4">u = 4</option><option value="5">u = 5</option><option value="6">u = 6</option></select>
+                <select id="vSelect"><option value="2">v = 2</option><option value="3">v = 3</option><option value="4">v = 4</option><option value="5" selected>v = 5</option><option value="6">v = 6</option><option value="1">v = 1</option></select>
+                <button class="green" onclick="addEdgeTab1()">+ Добави ребро (u, v)</button>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="card">
+                <h3 id="modeTitle1">Режим: Неориентиран граф</h3>
+                <p id="modeDesc1" class="status-log">Всяко ребро (u, v) се записва и в adj[u], и в adj[v].</p>
+            </div>
+            <div class="card">
+                <h3>Съдържание на vector&lt;int&gt; adj[MAXN]:</h3>
+                <div id="adjOutput1" class="code-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТАБ 2: DFS СИМУЛАТОР -->
+    <div id="tab-2" class="panel">
+        <div class="canvas-box">
+            <svg id="svg2" viewBox="0 0 600 380"></svg>
+            <div class="controls">
+                <select id="dfsStartNode">
+                    <option value="1">Старт: dfs(1)</option>
+                    <option value="2">Старт: dfs(2)</option>
+                    <option value="6">Старт: dfs(6)</option>
+                </select>
+                <button class="green" onclick="stepDFS()">Следваща стъпка &rarr;</button>
+                <button onclick="autoDFS()" id="autoBtn">Автоматично</button>
+                <button onclick="resetDFS()">Нулиране</button>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="card">
+                <h3>Текущо действие в рекурсията:</h3>
+                <div id="dfsLog" class="status-log">Натиснете „Следваща стъпка“, за да стартирате DFS.</div>
+            </div>
+            <div class="card">
+                <h3>Масив bool visited[1..7]:</h3>
+                <div id="visitedGrid" class="visited-grid"></div>
+            </div>
+            <div class="card">
+                <h3>Стек на рекурсията (активни извиквания):</h3>
+                <div id="stackView" class="stack-row"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТАБ 3: СВЪРЗАНИ КОМПОНЕНТИ -->
+    <div id="tab-3" class="panel">
+        <div class="canvas-box">
+            <svg id="svg3" viewBox="0 0 600 380"></svg>
+            <div class="controls">
+                <button class="green" onclick="nextCompStep()">Провери следващ връх i (1..7) &rarr;</button>
+                <button onclick="resetComp()">Нулиране</button>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="card">
+                <h3>Брояч: components = <span id="compCount" style="color:#fff;">0</span></h3>
+                <div id="compLog" class="status-log">Обхождаме i = 1..7. Всеки непосетен връх стартира нов DFS и открива нова компонента!</div>
+            </div>
+            <div class="card">
+                <h3>Открити компоненти (острови):</h3>
+                <div id="compList" class="code-list">Все още няма открити компоненти.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+</footer>
+
+<script>
+    function switchTab(idx) {
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx - 1));
+        document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx - 1));
+    }
+
+    // Координати за Таб 1 (6 върха)
+    const pos1 = {
+        1: [300, 60], 2: [170, 165], 3: [430, 165],
+        4: [110, 295], 5: [245, 295], 6: [430, 295]
+    };
+    let mode1 = 'undirected';
+    let edges1 = [[1,2],[1,3],[2,3],[2,4],[3,6]];
+
+    function loadPreset1(type) {
+        mode1 = type;
+        if (type === 'undirected') {
+            edges1 = [[1,2],[1,3],[2,3],[2,4],[3,6]];
+            document.getElementById('modeTitle1').textContent = 'Режим: Неориентиран граф (N = 6, M = ' + edges1.length + ')';
+            document.getElementById('modeDesc1').textContent = 'Двупосочни ребра: adj[u].push_back(v) И adj[v].push_back(u). Вижда се цикъл 1-2-3.';
+        } else if (type === 'directed') {
+            edges1 = [[1,2],[2,3],[3,1],[2,4],[3,6]];
+            document.getElementById('modeTitle1').textContent = 'Режим: Ориентиран граф (N = 6, M = ' + edges1.length + ')';
+            document.getElementById('modeDesc1').textContent = 'Еднопосочни стрелки u -> v: записваме САМО adj[u].push_back(v).';
+        } else {
+            edges1 = [[1,2],[1,3],[2,4],[2,5],[3,6]];
+            document.getElementById('modeTitle1').textContent = 'Режим: Дърво (N = 6, M = 5 = N - 1)';
+            document.getElementById('modeDesc1').textContent = 'Свързан неориентиран граф БЕЗ цикли. Връх 1 е корен, а 4, 5 и 6 са листа.';
+        }
+        renderTab1();
+    }
+
+    function addEdgeTab1() {
+        const u = parseInt(document.getElementById('uSelect').value);
+        const v = parseInt(document.getElementById('vSelect').value);
+        if (u === v) return;
+        const exists = edges1.some(([a,b]) => (a === u && b === v) || (mode1 !== 'directed' && a === v && b === u));
+        if (!exists) {
+            edges1.push([u, v]);
+            renderTab1();
+        }
+    }
+
+    function renderTab1() {
+        const svg = document.getElementById('svg1');
+        const adj = {1:[], 2:[], 3:[], 4:[], 5:[], 6:[]};
+        edges1.forEach(([u, v]) => {
+            adj[u].push(v);
+            if (mode1 !== 'directed') adj[v].push(u);
+        });
+
+        let html = `<defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#60a5fa"/>
+            </marker>
+        </defs>`;
+
+        edges1.forEach(([u, v]) => {
+            const [x1, y1] = pos1[u], [x2, y2] = pos1[v];
+            const marker = mode1 === 'directed' ? 'marker-end="url(#arrow)"' : '';
+            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3b82f6" stroke-width="3" ${marker}/>`;
+        });
+
+        for (let i = 1; i <= 6; i++) {
+            const [x, y] = pos1[i];
+            const fill = (mode1 === 'tree' && i === 1) ? '#065f46' : '#1e293b';
+            html += `<circle cx="${x}" cy="${y}" r="22" fill="${fill}" stroke="#10b981" stroke-width="3"/>
+                     <text x="${x}" y="${y+6}" text-anchor="middle" fill="#f8fafc" font-weight="700" font-size="16">${i}</text>`;
+        }
+        svg.innerHTML = html;
+
+        let out = '';
+        for (let i = 1; i <= 6; i++) {
+            out += `<div><span style="color:#10b981;">adj[${i}]</span> = { ${adj[i].join(', ')} } <span style="color:#64748b;">// deg=${adj[i].length}</span></div>`;
+        }
+        document.getElementById('adjOutput1').innerHTML = out;
+    }
+
+    // ТАБ 2: DFS СИМУЛАТОР (7 върха, 2 компоненти)
+    const pos2 = {
+        1: [160, 70], 2: [90, 185], 3: [235, 185],
+        4: [90, 305], 5: [235, 305],
+        6: [455, 125], 7: [455, 265]
+    };
+    const edges2 = [[1,2],[1,3],[2,3],[2,4],[4,5],[6,7]];
+    let dfsSteps = [], stepIdx = 0, autoTimer = null;
+
+    function buildDFSSteps(start) {
+        const adj = {1:[],2:[],3:[],4:[],5:[],6:[],7:[]};
+        edges2.forEach(([u,v]) => { adj[u].push(v); adj[v].push(u); });
+        const vis = {1:false,2:false,3:false,4:false,5:false,6:false,7:false};
+        const stack = [];
+        const steps = [];
+
+        function snap(msg, curr, edge) {
+            steps.push({ msg, curr, edge, vis: {...vis}, stack: [...stack] });
+        }
+
+        function rec(u) {
+            vis[u] = true;
+            stack.push(u);
+            snap(`Влизаме в dfs(${u}): маркираме visited[${u}] = true.`, u, null);
+            for (const v of adj[u]) {
+                if (!vis[v]) {
+                    snap(`От връх ${u} проверяваме съсед ${v}: непосетен (!visited[${v}]) -> извикваме dfs(${v}).`, u, [u,v]);
+                    rec(v);
+                    snap(`Връщаме се обратно (backtrack) във връх ${u}.`, u, null);
+                } else {
+                    snap(`От връх ${u} проверяваме съсед ${v}: вече е посетен (visited[${v}] == 1), пропускаме го!`, u, [u,v]);
+                }
+            }
+            stack.pop();
+            snap(`Излизаме от dfs(${u}) — всички негови съседи са обходени.`, stack[stack.length-1] || null, null);
+        }
+
+        rec(start);
+        return steps;
+    }
+
+    function resetDFS() {
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+        const start = parseInt(document.getElementById('dfsStartNode').value);
+        dfsSteps = buildDFSSteps(start);
+        stepIdx = 0;
+        renderDFSState({
+            msg: 'Готово за старт! Натиснете „Следваща стъпка“.',
+            curr: null, edge: null,
+            vis: {1:false,2:false,3:false,4:false,5:false,6:false,7:false},
+            stack: []
+        });
+    }
+
+    function stepDFS() {
+        if (dfsSteps.length === 0) {
+            const start = parseInt(document.getElementById('dfsStartNode').value);
+            dfsSteps = buildDFSSteps(start);
+        }
+        if (stepIdx < dfsSteps.length) {
+            renderDFSState(dfsSteps[stepIdx]);
+            stepIdx++;
+        } else if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+    }
+
+    function autoDFS() {
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; return; }
+        autoTimer = setInterval(stepDFS, 950);
+    }
+
+    function renderDFSState(st) {
+        document.getElementById('dfsLog').textContent = st.msg;
+        let vg = '';
+        for (let i = 1; i <= 7; i++) {
+            vg += `<div class="vis-cell ${st.vis[i] ? 'true' : ''}">[${i}]<br>${st.vis[i] ? '1' : '0'}</div>`;
+        }
+        document.getElementById('visitedGrid').innerHTML = vg;
+
+        document.getElementById('stackView').innerHTML = st.stack.length
+            ? st.stack.map(x => `<span class="stack-item">dfs(${x})</span>`).join(' &rarr; ')
+            : '<span style="color:#64748b;">(празен стек)</span>';
+
+        let html = '';
+        edges2.forEach(([u,v]) => {
+            const [x1,y1] = pos2[u], [x2,y2] = pos2[v];
+            const active = st.edge && ((st.edge[0]===u && st.edge[1]===v) || (st.edge[0]===v && st.edge[1]===u));
+            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${active ? '#f59e0b' : '#334155'}" stroke-width="${active ? 5 : 3}"/>`;
+        });
+        for (let i = 1; i <= 7; i++) {
+            const [x,y] = pos2[i];
+            let fill = '#1e293b', stroke = '#64748b';
+            if (st.vis[i]) { fill = '#064e3b'; stroke = '#10b981'; }
+            if (st.curr === i) { fill = '#92400e'; stroke = '#f59e0b'; }
+            html += `<circle cx="${x}" cy="${y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>
+                     <text x="${x}" y="${y+6}" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">${i}</text>`;
+        }
+        document.getElementById('svg2').innerHTML = html;
+    }
+
+    // ТАБ 3: СВЪРЗАНИ КОМПОНЕНТИ (3 компоненти)
+    const pos3 = {
+        1: [115, 95], 2: [65, 235], 3: [180, 235],
+        4: [315, 110], 5: [315, 260],
+        6: [495, 185], 7: [495, 310]
+    };
+    const edges3 = [[1,2],[2,3],[1,3],[4,5]];
+    edges3.push([6,7]);
+    const compColors = ['#64748b', '#10b981', '#3b82f6', '#a855f7'];
+    let compNodeIdx = 1, compVis = {}, compId = {}, compTotal = 0, compGroups = [];
+
+    function resetComp() {
+        compNodeIdx = 1;
+        compTotal = 0;
+        compGroups = [];
+        compVis = {1:false,2:false,3:false,4:false,5:false,6:false,7:false};
+        compId = {1:0,2:0,3:0,4:0,5:0,6:0,7:0};
+        document.getElementById('compCount').textContent = '0';
+        document.getElementById('compLog').textContent = 'Готово! Натиснете бутона, за да проверите i = 1.';
+        document.getElementById('compList').textContent = 'Все още няма открити компоненти.';
+        renderCompSVG(null);
+    }
+
+    function nextCompStep() {
+        if (compNodeIdx > 7) {
+            document.getElementById('compLog').textContent = `Цикълът приключи! Общо компоненти: ${compTotal}. Нужни нови мостове за свързване: ${compTotal - 1}.`;
+            renderCompSVG(null);
+            return;
+        }
+        const i = compNodeIdx;
+        const adj = {1:[],2:[],3:[],4:[],5:[],6:[],7:[]};
+        edges3.forEach(([u,v]) => { adj[u].push(v); adj[v].push(u); });
+
+        if (!compVis[i]) {
+            compTotal++;
+            const group = [];
+            (function dfsC(u) {
+                compVis[u] = true;
+                compId[u] = compTotal;
+                group.push(u);
+                for (const v of adj[u]) if (!compVis[v]) dfsC(v);
+            })(i);
+            compGroups.push(group);
+            document.getElementById('compLog').textContent = `i = ${i}: !visited[${i}] е ИСТИНА -> Нова компонента #${compTotal}! Извикваме dfs(${i}) и оцветяваме { ${group.join(', ')} }.`;
+        } else {
+            document.getElementById('compLog').textContent = `i = ${i}: visited[${i}] вече е true (част от Компонента #${compId[i]}), пропускаме го.`;
+        }
+
+        document.getElementById('compCount').textContent = compTotal;
+        document.getElementById('compList').innerHTML = compGroups.map((g, idx) =>
+            `<div style="color:${compColors[idx+1]}; font-weight:700;">Компонента ${idx+1}: { ${g.join(', ')} }</div>`
+        ).join('');
+        renderCompSVG(i);
+        compNodeIdx++;
+    }
+
+    function renderCompSVG(activeI) {
+        let html = '';
+        edges3.forEach(([u,v]) => {
+            const [x1,y1] = pos3[u], [x2,y2] = pos3[v];
+            const col = compColors[compId[u]] || '#334155';
+            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="3.5"/>`;
+        });
+        for (let i = 1; i <= 7; i++) {
+            const [x,y] = pos3[i];
+            const col = compColors[compId[i]];
+            const ring = (activeI === i) ? '#f59e0b' : col;
+            html += `<circle cx="${x}" cy="${y}" r="23" fill="#0f172a" stroke="${ring}" stroke-width="${activeI === i ? 5 : 3.5}"/>
+                     <text x="${x}" y="${y+6}" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">${i}</text>`;
+        }
+        document.getElementById('svg3').innerHTML = html;
+    }
+
+    // Инициализация
+    loadPreset1('undirected');
+    resetDFS();
+    resetComp();
+    document.getElementById('dfsStartNode').addEventListener('change', resetDFS);
+</script>
+</body>
+</html>
