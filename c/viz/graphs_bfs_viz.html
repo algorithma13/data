@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Визуализация: BFS и Най-къс път - Algorithma 13 (Група C)</title>
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #3b82f6;
+            --group-c: #10b981;
+            --group-c-hover: #059669;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+            --purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ГОРНА НАВИГАЦИЯ С БУТОН НАЗАД КЪМ УРОКА */
+        .top-nav {
+            background-color: rgba(11, 17, 32, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--accent); }
+        .logo svg { width: 24px; height: 24px; color: var(--accent); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-back-lesson {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--group-c);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            padding: 0.48rem 1rem;
+            border-radius: 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-lesson:hover {
+            background: var(--group-c);
+            color: #04130d;
+            border-color: var(--group-c);
+            box-shadow: 0 3px 14px rgba(16, 185, 129, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .link-group-c {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .link-group-c:hover {
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffffff 0%, var(--group-c) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.7rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--group-c);
+            border-color: var(--group-c);
+        }
+
+        .panel {
+            display: none;
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+        }
+
+        .panel.active {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 920px) {
+            .panel.active { grid-template-columns: 1fr; }
+        }
+
+        .canvas-box {
+            background: #070d19;
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-box svg {
+            width: 100%;
+            max-width: 620px;
+            height: 380px;
+            user-select: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.85rem;
+            justify-content: center;
+        }
+
+        button, select {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 0.5rem 0.9rem;
+            border-radius: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        button:hover { background: var(--accent); color: #fff; }
+
+        button.green {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--group-c);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        button.green:hover { background: var(--group-c); color: #0b1120; }
+
+        button.warn {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        button.warn:hover { background: var(--warn); color: #0b1120; }
+
+        .info-box {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card {
+            background: rgba(11, 17, 32, 0.75);
+            border: 1px solid var(--border);
+            border-radius: 0.9rem;
+            padding: 1rem 1.15rem;
+        }
+
+        .card h3 {
+            font-size: 0.98rem;
+            color: var(--group-c);
+            margin-bottom: 0.6rem;
+        }
+
+        .status-log {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            min-height: 44px;
+            line-height: 1.45;
+        }
+
+        .queue-row {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            min-height: 38px;
+            align-items: center;
+        }
+
+        .q-item {
+            background: rgba(59, 130, 246, 0.22);
+            border: 1px solid var(--accent);
+            color: #93c5fd;
+            padding: 0.3rem 0.7rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .q-item.front {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: var(--group-c);
+            color: #6ee7b7;
+        }
+
+        .arr-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.35rem;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .arr-cell {
+            padding: 0.4rem 0.15rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            font-size: 0.8rem;
+        }
+
+        .arr-cell.active {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--group-c);
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .legend {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        /* 2D Grid styles */
+        .maze-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 46px);
+            grid-template-rows: repeat(6, 46px);
+            gap: 5px;
+            margin: 0.5rem 0;
+        }
+
+        @media (max-width: 500px) {
+            .maze-grid {
+                grid-template-columns: repeat(8, 36px);
+                grid-template-rows: repeat(6, 36px);
+                gap: 4px;
+            }
+        }
+
+        .m-cell {
+            background: #131c31;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .m-cell:hover { border-color: #60a5fa; }
+        .m-cell.wall { background: #334155; color: #64748b; border-color: #475569; }
+        .m-cell.start { background: rgba(16, 185, 129, 0.3); border: 2px solid #10b981; color: #6ee7b7; }
+        .m-cell.end { background: rgba(245, 158, 11, 0.3); border: 2px solid #f59e0b; color: #fcd34d; }
+        .m-cell.wave { background: rgba(59, 130, 246, 0.22); border-color: #3b82f6; color: #bfdbfe; }
+        .m-cell.curr { background: rgba(168, 85, 247, 0.38); border: 2px solid #c084fc; color: #fff; }
+        .m-cell.path { background: rgba(16, 185, 129, 0.45); border: 2px solid #34d399; color: #fff; box-shadow: 0 0 12px rgba(16,185,129,0.45); }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            opacity: 0.75;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+<header class="top-nav">
+    <a href="../../index.html" class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+        </svg>
+        <span>Algorithma 13</span>
+    </a>
+
+    <div class="nav-actions">
+        <a href="../lessons/lesson-14-graphs-bfs.html" class="btn-back-lesson">
+            &larr; Назад към урока
+        </a>
+        <a href="../../group-c.html" class="link-group-c">Към Група C</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="header">
+        <h1>Интерактивна лаборатория: Търсене в ширина (BFS)</h1>
+        <p>Група C &bull; Обхождане на вълни с queue, Най-къс път (dist &amp; parent) и 2D Лабиринт (dx, dy)</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(1)">1. Вълни и Опашка (queue)</button>
+        <button class="tab-btn" onclick="switchTab(2)">2. Най-къс път (BFS срещу DFS)</button>
+        <button class="tab-btn" onclick="switchTab(3)">3. 2D Лабиринт (dx[], dy[])</button>
+    </div>
+
+    <!-- ТАБ 1: ОБХОЖДАНЕ ПО НИВА С QUEUE -->
+    <div id="tab-1" class="panel active">
+        <div class="canvas-box">
+            <svg id="svg1" viewBox="0 0 600 370"></svg>
+            <div class="legend">
+                <span><i class="dot" style="background:#10b981;"></i>Ниво 0 (Старт)</span>
+                <span><i class="dot" style="background:#3b82f6;"></i>Ниво 1</span>
+                <span><i class="dot" style="background:#a855f7;"></i>Ниво 2</span>
+                <span><i class="dot" style="background:#f59e0b;"></i>Ниво 3</span>
+            </div>
+            <div class="controls">
+                <button class="green" onclick="stepBFS1()">Следваща стъпка &rarr;</button>
+                <button onclick="autoBFS1()">Автоматично</button>
+                <button onclick="resetBFS1()">Нулиране</button>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="card">
+                <h3>Текущо действие в BFS(1):</h3>
+                <div id="log1" class="status-log">Натиснете „Следваща стъпка“, за да пуснете вълната от връх 1.</div>
+            </div>
+            <div class="card">
+                <h3>Опашка std::queue&lt;int&gt; q (отпред &rarr; отзад):</h3>
+                <div id="queue1" class="queue-row"></div>
+            </div>
+            <div class="card">
+                <h3>Ниво / Разстояние dist[1..7]:</h3>
+                <div id="distGrid1" class="arr-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТАБ 2: НАЙ-КЪС ПЪТ И ВЪЗСТАНОВЯВАНЕ -->
+    <div id="tab-2" class="panel">
+        <div class="canvas-box">
+            <svg id="svg2" viewBox="0 0 600 370"></svg>
+            <div class="controls">
+                <select id="targetSelect" onchange="showShortestPath()">
+                    <option value="7">Цел: Връх 7</option>
+                    <option value="6">Цел: Връх 6</option>
+                    <option value="5">Цел: Връх 5</option>
+                    <option value="4">Цел: Връх 4</option>
+                </select>
+                <button class="green" onclick="showShortestPath()">Покажи най-късия път (BFS)</button>
+                <button class="warn" onclick="showWrongDFSPath()">Виж какво би върнал DFS!</button>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="card">
+                <h3 id="pathTitle2">Сравнение на маршрута от старт S = 1:</h3>
+                <div id="log2" class="status-log">Изберете краен връх и сравнете гарантирано най-късия път на BFS с първия намерен път на DFS.</div>
+            </div>
+            <div class="card">
+                <h3>Масив dist[1..7] (най-късо разстояние от 1):</h3>
+                <div id="distGrid2" class="arr-grid"></div>
+            </div>
+            <div class="card">
+                <h3>Масив parent[1..7] (откъде сме дошли):</h3>
+                <div id="parentGrid2" class="arr-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТАБ 3: 2D ЛАБИРИНТ -->
+    <div id="tab-3" class="panel">
+        <div class="canvas-box">
+            <div id="mazeGrid" class="maze-grid"></div>
+            <div class="legend">
+                <span>Кликнете върху клетка, за да поставите или махнете стена (<strong>#</strong>).</span>
+            </div>
+            <div class="controls">
+                <button class="green" onclick="stepMaze()">Стъпка вълна &rarr;</button>
+                <button onclick="autoMaze()">Пусни цялата вълна</button>
+                <button onclick="resetMazeWave()">Изчисти вълната</button>
+                <button onclick="resetMazeDefault()">Фабричен лабиринт</button>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="card">
+                <h3>2D BFS с масиви dx[] и dy[]:</h3>
+                <div id="mazeLog" class="status-log">Началото е S (0,0), изходът е E (5,7). Кликнете за стени или стартирайте вълната!</div>
+            </div>
+            <div class="card">
+                <h3>Посоки на проверка за текущата клетка (r, c):</h3>
+                <div class="status-log" style="font-family: monospace; font-size: 0.85rem;">
+                    dx[4] = {-1, +1,  0,  0} // Нагоре, Надолу<br>
+                    dy[4] = { 0,  0, -1, +1} // Наляво, Надясно
+                </div>
+            </div>
+            <div class="card">
+                <h3>Чакащи клетки в опашката (най-отпред):</h3>
+                <div id="mazeQueue" class="queue-row"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+</footer>
+
+<script>
+    function switchTab(idx) {
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx - 1));
+        document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx - 1));
+    }
+
+    // Общ граф за Таб 1 и Таб 2 (7 върха)
+    const posG = {
+        1: [90, 185],
+        2: [230, 85],  3: [230, 285],
+        4: [380, 85],  5: [380, 185], 6: [380, 285],
+        7: [520, 185]
+    };
+    const edgesG = [
+        [1,2], [1,3], [2,3],
+        [2,4], [2,5], [3,6],
+        [4,5], [4,7], [5,6], [6,7]
+    ];
+    const levelColors = ['#10b981', '#3b82f6', '#a855f7', '#f59e0b'];
+
+    function getAdjG() {
+        const adj = {1:[],2:[],3:[],4:[],5:[],6:[],7:[]};
+        edgesG.forEach(([u,v]) => { adj[u].push(v); adj[v].push(u); });
+        return adj;
+    }
+
+    // ================= ТАБ 1: BFS ВЪЛНИ =================
+    let steps1 = [], idx1 = 0, timer1 = null;
+
+    function buildSteps1() {
+        const adj = getAdjG();
+        const dist = {1:-1,2:-1,3:-1,4:-1,5:-1,6:-1,7:-1};
+        const q = [];
+        const res = [];
+
+        dist[1] = 0;
+        q.push(1);
+        res.push({
+            msg: 'Старт: Поставяме връх 1 в опашката и задаваме dist[1] = 0 (Ниво 0).',
+            curr: null, edge: null, q: [...q], dist: {...dist}
+        });
+
+        while (q.length > 0) {
+            const u = q.shift();
+            res.push({
+                msg: `Вадим от началото на опашката u = ${u} (Ниво ${dist[u]}) и преглеждаме съседите му.`,
+                curr: u, edge: null, q: [...q], dist: {...dist}
+            });
+
+            for (const v of adj[u]) {
+                if (dist[v] === -1) {
+                    dist[v] = dist[u] + 1;
+                    q.push(v);
+                    res.push({
+                        msg: `Съсед ${v} е непосетен! Записваме ВЕДНАГА dist[${v}] = ${dist[v]} и го добавяме в края на опашката.`,
+                        curr: u, edge: [u, v], q: [...q], dist: {...dist}
+                    });
+                }
+            }
+        }
+        res.push({
+            msg: 'Опашката е празна! Всички върхове са обходени точно по нива (0 -> 1 -> 2 -> 3).',
+            curr: null, edge: null, q: [], dist: {...dist}
+        });
+        return res;
+    }
+
+    function resetBFS1() {
+        if (timer1) { clearInterval(timer1); timer1 = null; }
+        steps1 = buildSteps1();
+        idx1 = 0;
+        renderState1({
+            msg: 'Готово за старт! Натиснете „Следваща стъпка“.',
+            curr: null, edge: null, q: [],
+            dist: {1:-1,2:-1,3:-1,4:-1,5:-1,6:-1,7:-1}
+        });
+    }
+
+    function stepBFS1() {
+        if (idx1 < steps1.length) {
+            renderState1(steps1[idx1]);
+            idx1++;
+        } else if (timer1) {
+            clearInterval(timer1);
+            timer1 = null;
+        }
+    }
+
+    function autoBFS1() {
+        if (timer1) { clearInterval(timer1); timer1 = null; return; }
+        timer1 = setInterval(stepBFS1, 950);
+    }
+
+    function renderState1(st) {
+        document.getElementById('log1').textContent = st.msg;
+        document.getElementById('queue1').innerHTML = st.q.length
+            ? st.q.map((x, i) => `<span class="q-item ${i===0 ? 'front' : ''}">${i===0 ? 'front: ' : ''}${x}</span>`).join(' ')
+            : '<span style="color:#64748b;">(празна опашка)</span>';
+
+        let dg = '';
+        for (let i = 1; i <= 7; i++) {
+            const d = st.dist[i];
+            dg += `<div class="arr-cell ${d !== -1 ? 'active' : ''}">[${i}]<br>${d}</div>`;
+        }
+        document.getElementById('distGrid1').innerHTML = dg;
+
+        let html = '';
+        edgesG.forEach(([u,v]) => {
+            const [x1,y1] = posG[u], [x2,y2] = posG[v];
+            const active = st.edge && ((st.edge[0]===u && st.edge[1]===v) || (st.edge[0]===v && st.edge[1]===u));
+            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${active ? '#10b981' : '#334155'}" stroke-width="${active ? 5 : 3}"/>`;
+        });
+
+        for (let i = 1; i <= 7; i++) {
+            const [x,y] = posG[i];
+            const d = st.dist[i];
+            let stroke = d !== -1 ? levelColors[d % levelColors.length] : '#64748b';
+            let fill = d !== -1 ? '#0f172a' : '#1e293b';
+            if (st.curr === i) { fill = '#064e3b'; }
+            const sw = st.curr === i ? 5 : 3.5;
+            const label = d !== -1 ? `${i} (L${d})` : `${i}`;
+            html += `<circle cx="${x}" cy="${y}" r="25" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+                     <text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">${label}</text>`;
+        }
+        document.getElementById('svg1').innerHTML = html;
+    }
+
+    // ================= ТАБ 2: НАЙ-КЪС ПЪТ (BFS vs DFS) =================
+    function computeBFSFrom1() {
+        const adj = getAdjG();
+        const dist = {1:0,2:-1,3:-1,4:-1,5:-1,6:-1,7:-1};
+        const parent = {1:-1,2:-1,3:-1,4:-1,5:-1,6:-1,7:-1};
+        const q = [1];
+        while (q.length > 0) {
+            const u = q.shift();
+            for (const v of adj[u]) {
+                if (dist[v] === -1) {
+                    dist[v] = dist[u] + 1;
+                    parent[v] = u;
+                    q.push(v);
+                }
+            }
+        }
+        return { dist, parent };
+    }
+
+    function showShortestPath() {
+        const target = parseInt(document.getElementById('targetSelect').value);
+        const { dist, parent } = computeBFSFrom1();
+        const path = [];
+        let cur = target;
+        while (cur !== -1) {
+            path.push(cur);
+            cur = parent[cur];
+        }
+        path.reverse();
+
+        document.getElementById('log2').innerHTML =
+            `<strong style="color:#10b981;">BFS маршрут до ${target}:</strong> ${path.join(' &rarr; ')} (Дължина: <strong>${dist[target]}</strong> ребра — гарантирано минимална!).`;
+        renderTab2Graph(path, dist, parent, '#10b981');
+    }
+
+    function showWrongDFSPath() {
+        const target = parseInt(document.getElementById('targetSelect').value);
+        const adj = getAdjG();
+        const vis = {};
+        const path = [];
+        let found = false;
+
+        function dfsFind(u) {
+            vis[u] = true;
+            path.push(u);
+            if (u === target) { found = true; return; }
+            for (const v of adj[u]) {
+                if (!vis[v] && !found) {
+                    dfsFind(v);
+                }
+            }
+            if (!found) path.pop();
+        }
+        dfsFind(1);
+
+        const { dist, parent } = computeBFSFrom1();
+        const dfsLen = path.length - 1;
+        document.getElementById('log2').innerHTML =
+            `<strong style="color:#f59e0b;">DFS маршрут до ${target}:</strong> ${path.join(' &rarr; ')} (Дължина: <strong>${dfsLen}</strong> ребра, докато най-късият с BFS е <strong>${dist[target]}</strong>!).`;
+        renderTab2Graph(path, dist, parent, '#f59e0b');
+    }
+
+    function renderTab2Graph(path, dist, parent, highlightColor) {
+        let dg = '', pg = '';
+        for (let i = 1; i <= 7; i++) {
+            const inP = path.includes(i);
+            dg += `<div class="arr-cell ${inP ? 'active' : ''}">[${i}]<br>${dist[i]}</div>`;
+            pg += `<div class="arr-cell ${inP ? 'active' : ''}">[${i}]<br>${parent[i]}</div>`;
+        }
+        document.getElementById('distGrid2').innerHTML = dg;
+        document.getElementById('parentGrid2').innerHTML = pg;
+
+        const pathEdges = new Set();
+        for (let i = 0; i < path.length - 1; i++) {
+            const a = path[i], b = path[i+1];
+            pathEdges.add(`${Math.min(a,b)}-${Math.max(a,b)}`);
+        }
+
+        let html = '';
+        edgesG.forEach(([u,v]) => {
+            const [x1,y1] = posG[u], [x2,y2] = posG[v];
+            const key = `${Math.min(u,v)}-${Math.max(u,v)}`;
+            const onPath = pathEdges.has(key);
+            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${onPath ? highlightColor : '#334155'}" stroke-width="${onPath ? 6 : 3}"/>`;
+        });
+
+        for (let i = 1; i <= 7; i++) {
+            const [x,y] = posG[i];
+            const onPath = path.includes(i);
+            html += `<circle cx="${x}" cy="${y}" r="24" fill="${onPath ? '#0f172a' : '#1e293b'}" stroke="${onPath ? highlightColor : '#64748b'}" stroke-width="${onPath ? 4.5 : 3}"/>
+                     <text x="${x}" y="${y+6}" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">${i}</text>`;
+        }
+        document.getElementById('svg2').innerHTML = html;
+    }
+
+    // ================= ТАБ 3: 2D ЛАБИРИНТ =================
+    const ROWS = 6, COLS = 8;
+    let walls = new Set();
+    let mazeSteps = [], mazeIdx = 0, mazeTimer = null;
+
+    function loadDefaultWalls() {
+        walls = new Set(['0,3', '1,1', '1,3', '1,5', '2,1', '2,5', '3,1', '3,2', '3,3', '3,5', '4,3', '4,6']);
+    }
+
+    function resetMazeDefault() {
+        loadDefaultWalls();
+        resetMazeWave();
+    }
+
+    function toggleWall(r, c) {
+        if ((r === 0 && c === 0) || (r === ROWS - 1 && c === COLS - 1)) return;
+        const key = `${r},${c}`;
+        if (walls.has(key)) walls.delete(key);
+        else walls.add(key);
+        resetMazeWave();
+    }
+
+    function buildMazeSteps() {
+        const dist = Array.from({length: ROWS}, () => Array(COLS).fill(-1));
+        const par = Array.from({length: ROWS}, () => Array(COLS).fill(null));
+        const dx = [-1, 1, 0, 0], dy = [0, 0, -1, 1];
+        const q = [[0, 0]];
+        dist[0][0] = 0;
+        const snaps = [];
+
+        function cloneDist() { return dist.map(row => [...row]); }
+
+        snaps.push({
+            msg: 'Старт от S (0, 0): dist[0][0] = 0.',
+            dist: cloneDist(), q: q.map(p => [...p]), curr: [0,0], path: []
+        });
+
+        let reached = false;
+        while (q.length > 0) {
+            const [r, c] = q.shift();
+            if (r === ROWS - 1 && c === COLS - 1) {
+                reached = true;
+                break;
+            }
+            for (let d = 0; d < 4; d++) {
+                const nr = r + dx[d], nc = c + dy[d];
+                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !walls.has(`${nr},${nc}`) && dist[nr][nc] === -1) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    par[nr][nc] = [r, c];
+                    q.push([nr, nc]);
+                }
+            }
+            snaps.push({
+                msg: `Обработихме клетка (${r}, ${c}) с dist = ${dist[r][c]} и разширихме вълната към свободните ѝ съседи.`,
+                dist: cloneDist(), q: q.map(p => [...p]), curr: [r, c], path: []
+            });
+        }
+
+        if (reached) {
+            const path = [];
+            let cur = [ROWS - 1, COLS - 1];
+            while (cur) {
+                path.push(`${cur[0]},${cur[1]}`);
+                cur = par[cur[0]][cur[1]];
+            }
+            snaps.push({
+                msg: `Изходът E е достигнат! Най-късият път в лабиринта е с дължина ${dist[ROWS-1][COLS-1]} стъпки.`,
+                dist: cloneDist(), q: [], curr: null, path
+            });
+        } else {
+            snaps.push({
+                msg: 'Опашката се изпразни, но E не беше достигнат -> Отговор: -1 (няма път!).',
+                dist: cloneDist(), q: [], curr: null, path: []
+            });
+        }
+        return snaps;
+    }
+
+    function resetMazeWave() {
+        if (mazeTimer) { clearInterval(mazeTimer); mazeTimer = null; }
+        mazeSteps = [];
+        mazeIdx = 0;
+        const emptyDist = Array.from({length: ROWS}, () => Array(COLS).fill(-1));
+        renderMazeState({
+            msg: 'Лабиринтът е готов. Кликнете върху клетки за стени или натиснете „Стъпка вълна“.',
+            dist: emptyDist, q: [], curr: null, path: []
+        });
+    }
+
+    function stepMaze() {
+        if (mazeSteps.length === 0) mazeSteps = buildMazeSteps();
+        if (mazeIdx < mazeSteps.length) {
+            renderMazeState(mazeSteps[mazeIdx]);
+            mazeIdx++;
+        } else if (mazeTimer) {
+            clearInterval(mazeTimer);
+            mazeTimer = null;
+        }
+    }
+
+    function autoMaze() {
+        if (mazeTimer) { clearInterval(mazeTimer); mazeTimer = null; return; }
+        if (mazeSteps.length === 0 || mazeIdx >= mazeSteps.length) {
+            mazeSteps = buildMazeSteps();
+            mazeIdx = 0;
+        }
+        mazeTimer = setInterval(stepMaze, 180);
+    }
+
+    function renderMazeState(st) {
+        document.getElementById('mazeLog').textContent = st.msg;
+        const qPreview = st.q.slice(0, 6).map(([r,c], i) =>
+            `<span class="q-item ${i===0 ? 'front' : ''}">(${r},${c})</span>`
+        ).join(' ');
+        const more = st.q.length > 6 ? `<span style="color:#94a3b8; font-size:0.82rem;">+${st.q.length - 6} още</span>` : '';
+        document.getElementById('mazeQueue').innerHTML = st.q.length
+            ? qPreview + ' ' + more
+            : '<span style="color:#64748b;">(празна опашка)</span>';
+
+        const gridEl = document.getElementById('mazeGrid');
+        let html = '';
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const key = `${r},${c}`;
+                let cls = 'm-cell';
+                let txt = '';
+
+                if (walls.has(key)) {
+                    cls += ' wall';
+                    txt = '#';
+                } else if (r === 0 && c === 0) {
+                    cls += st.path.includes(key) ? ' path' : ' start';
+                    txt = 'S';
+                } else if (r === ROWS - 1 && c === COLS - 1) {
+                    cls += st.path.includes(key) ? ' path' : ' end';
+                    txt = st.dist[r][c] !== -1 ? `E:${st.dist[r][c]}` : 'E';
+                } else {
+                    if (st.path.includes(key)) cls += ' path';
+                    else if (st.curr && st.curr[0] === r && st.curr[1] === c) cls += ' curr';
+                    else if (st.dist[r][c] !== -1) cls += ' wave';
+
+                    if (st.dist[r][c] !== -1) txt = st.dist[r][c];
+                }
+                html += `<div class="${cls}" onclick="toggleWall(${r},${c})">${txt}</div>`;
+            }
+        }
+        gridEl.innerHTML = html;
+    }
+
+    // Инициализация на трите таба
+    resetBFS1();
+    showShortestPath();
+    resetMazeDefault();
+</script>
+</body>
+</html>
