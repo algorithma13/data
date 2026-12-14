@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 11 (С): Търсене в ширина (BFS) и най-къс път - Algorithma 13</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #10b981;       /* Зелен акцент за Група C */
+            --accent-hover: #059669;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #0f172a;
+            --panel-bg: #162032;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --highlight: #3b82f6;    /* Син акцент за лого и вторични елементи */
+            --purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background-color: rgba(11, 17, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .logo span { color: var(--highlight); }
+        .logo svg { width: 24px; height: 24px; color: var(--highlight); }
+
+        .header-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.3rem 0.95rem;
+            border-radius: 1.25rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-viz-btn {
+            background: rgba(59, 130, 246, 0.16);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            padding: 0.38rem 0.85rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .nav-viz-btn:hover {
+            background: var(--highlight);
+            color: #ffffff;
+            border-color: var(--highlight);
+            box-shadow: 0 0 14px rgba(59, 130, 246, 0.4);
+        }
+
+        .nav-back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-back-link:hover {
+            color: var(--accent);
+        }
+
+        /* ДВУПАНЕЛЕН КОНТЕЙНЕР С ТОЧНО ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) */
+        .lesson-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        .left-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            padding: 2.3rem 2.5rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            scroll-behavior: smooth;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 10px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .resizer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(16, 185, 129, 0.35);
+            transition: background-color 0.2s;
+        }
+
+        .resizer::after {
+            content: '||';
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background-color: var(--bg-secondary);
+            padding: 6px 0;
+            z-index: 1;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .resizer:hover::before, .resizer.dragging::before {
+            background-color: #000;
+        }
+
+        .resizer:hover::after, .resizer.dragging::after {
+            color: #000;
+            background-color: var(--accent);
+        }
+
+        .right-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* ТИПОГРАФИЯ И БЛОКОВЕ В ЛЕВИЯ ПАНЕЛ */
+        .lesson-header {
+            margin-bottom: 1.75rem;
+            border-bottom: 2px solid rgba(16, 185, 129, 0.3);
+            padding-bottom: 1.35rem;
+        }
+
+        .lesson-header h1 {
+            font-size: 2.02rem;
+            color: var(--accent);
+            margin-bottom: 0.85rem;
+            line-height: 1.25;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1.2rem;
+            color: var(--text-muted);
+            font-size: 0.87rem;
+            font-family: 'Consolas', monospace;
+            background: var(--code-bg);
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .lab-callout {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.14) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 0.85rem;
+            padding: 1.05rem 1.25rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .lab-callout-info h4 {
+            color: #6ee7b7;
+            font-size: 0.98rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .lab-callout-info p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        .lab-callout-btn {
+            background: var(--accent);
+            color: #03150e;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.84rem;
+            padding: 0.55rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .lab-callout-btn:hover {
+            background: var(--accent-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .section-block {
+            margin-bottom: 2.55rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.35rem 0 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.28rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin: 0;
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            color: #34d399;
+            margin: 1.15rem 0 0.5rem 0;
+        }
+
+        .btn-try-right {
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.32rem 0.78rem;
+            border-radius: 0.45rem;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-try-right:hover {
+            background: var(--accent);
+            color: #03150e;
+        }
+
+        p { margin-bottom: 0.9rem; color: #cbd5e1; font-size: 1rem; }
+        ul, ol { margin-bottom: 1.15rem; padding-left: 1.5rem; color: #cbd5e1; }
+        li { margin-bottom: 0.45rem; }
+
+        pre {
+            background-color: var(--code-bg);
+            padding: 0.9rem 1.1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin-bottom: 1.1rem;
+            font-family: 'Consolas', monospace;
+            color: #e2e8f0;
+            font-size: 0.87rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', monospace;
+            background-color: var(--code-bg);
+            padding: 0.14rem 0.38rem;
+            border-radius: 0.25rem;
+            color: #38bdf8;
+        }
+
+        .note-box {
+            background-color: rgba(16, 185, 129, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 1.2rem;
+        }
+
+        .note-box.warn {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--warning);
+        }
+
+        .note-box.danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        .note-box.info {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left-color: var(--highlight);
+        }
+
+        .note-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.35rem;
+            font-size: 0.98rem;
+        }
+
+        .note-box.warn h4 { color: var(--warning); }
+        .note-box.danger h4 { color: var(--danger); }
+        .note-box.info h4 { color: #60a5fa; }
+
+        .task-card-box {
+            background-color: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            border-radius: 0.65rem;
+            padding: 1.15rem 1.3rem;
+            margin: 1rem 0 1.2rem 0;
+        }
+
+        .task-card-box h4 {
+            color: #93c5fd;
+            font-size: 1.05rem;
+            margin-bottom: 0.55rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .task-card-box h4 span {
+            font-size: 0.74rem;
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--accent);
+            padding: 0.15rem 0.55rem;
+            border-radius: 0.3rem;
+            font-family: 'Consolas', monospace;
+        }
+
+        .io-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.65rem;
+        }
+
+        .io-mini-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.6rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.83rem;
+            white-space: pre;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .io-mini-lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        /* ДИАГРАМА ЗА ПОСОКИ В ДВУМЕРЕН МАСИВ (r, c) */
+        .compass-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 122px);
+            grid-template-rows: repeat(3, 66px);
+            gap: 8px;
+            justify-content: center;
+            margin: 1.1rem auto;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            max-width: 420px;
+        }
+
+        .comp-box {
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(30, 41, 59, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .comp-box.dir-active {
+            background: rgba(59, 130, 246, 0.16);
+            border-color: rgba(96, 165, 250, 0.5);
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+
+        .comp-box.dir-center {
+            background: rgba(245, 158, 11, 0.22);
+            border: 2px solid var(--warning);
+            color: #fef08a;
+            font-weight: 800;
+        }
+
+        .comp-sub {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #93c5fd;
+        }
+
+        /* ТАБЛИЦА НА ВЪЛНАТА В ТЕОРИЯТА */
+        .wave-table {
+            border-collapse: collapse;
+            margin: 0.85rem auto 1.1rem auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+
+        .wave-table td {
+            width: 54px;
+            height: 38px;
+            text-align: center;
+            border: 1px solid var(--border);
+            background: var(--code-bg);
+            font-weight: 700;
+            color: #bfdbfe;
+        }
+
+        .wave-table td.w-wall {
+            background: #334155;
+            color: #94a3b8;
+        }
+
+        .wave-table td.w-start {
+            background: rgba(16, 185, 129, 0.25);
+            color: #6ee7b7;
+            border: 2px solid var(--accent);
+        }
+
+        .wave-table td.w-end {
+            background: rgba(245, 158, 11, 0.25);
+            color: #fde68a;
+            border: 2px solid var(--warning);
+        }
+
+        /* ДЕСЕН ПАНЕЛ: ТАБОВЕ, SVG ГРАФИ, 2D МРЕЖА И ТРАСИРАНЕ */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            padding: 0.78rem 1.1rem;
+            background-color: rgba(11, 17, 32, 0.9);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.42rem 0.68rem;
+            border-radius: 0.45rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #03150e;
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.32);
+        }
+
+        .tabs-content {
+            flex: 1;
+            padding: 1.15rem 1.4rem;
+            overflow-y: auto;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .vis-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.95rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .vis-title {
+            font-size: 1.01rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ФИКСИРАН КОМПАКТЕН RAM ПАНЕЛ */
+        .ram-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(22, 32, 50, 0.96);
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .ram-cell {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.42rem;
+            border-radius: 0.4rem;
+            text-align: center;
+        }
+
+        .ram-lbl {
+            font-size: 0.63rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ram-val {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'Consolas', monospace;
+            margin-top: 1px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: rgba(11, 17, 32, 0.55);
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.42rem 0.8rem;
+            border: none;
+            border-radius: 0.38rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #03150e;
+        }
+
+        button:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+        button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .btn-blue { background-color: var(--highlight); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background-color: #2563eb; }
+        .btn-slate { background-color: #475569; color: #fff; }
+        .btn-slate:hover:not(:disabled) { background-color: #334155; }
+        .btn-warn { background-color: var(--warning); color: #111827; }
+
+        /* СЦЕНИ ЗА ГРАФИ, ОПАШКА И 2D МАТРИЦА */
+        .stage-box {
+            background: rgba(7, 13, 25, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.8rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        svg.graph-svg {
+            width: 100%;
+            max-width: 520px;
+            height: 215px;
+            user-select: none;
+        }
+
+        .queue-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.38rem;
+            flex-wrap: wrap;
+            padding: 0.38rem 0.65rem;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 0.42rem;
+            border: 1px dashed var(--border);
+            font-family: 'Consolas', monospace;
+            font-size: 0.77rem;
+            min-height: 34px;
+        }
+
+        .q-pill {
+            background: rgba(59, 130, 246, 0.22);
+            border: 1px solid #60a5fa;
+            color: #dbeafe;
+            padding: 0.12rem 0.5rem;
+            border-radius: 0.35rem;
+            font-weight: 700;
+        }
+
+        .q-pill.q-front {
+            background: rgba(16, 185, 129, 0.26);
+            border-color: var(--accent);
+            color: #6ee7b7;
+        }
+
+        .vis-strip {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .vis-badge {
+            min-width: 58px;
+            padding: 0.24rem 0.45rem;
+            border-radius: 0.4rem;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .vis-badge.on {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--accent);
+            color: #6ee7b7;
+            font-weight: 800;
+        }
+
+        .vis-badge.path-hl {
+            background: rgba(245, 158, 11, 0.24);
+            border-color: var(--warning);
+            color: #fde68a;
+            font-weight: 800;
+        }
+
+        /* 2D ЛАБИРИНТ В ТАБ 3 */
+        .escape-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 46px);
+            grid-template-rows: repeat(5, 44px);
+            gap: 5px;
+            margin: 0.25rem auto;
+        }
+
+        .e-cell {
+            border-radius: 0.42rem;
+            border: 1.5px solid var(--border);
+            background: #111a2e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: all 0.18s ease;
+            position: relative;
+        }
+
+        .e-cell .rc-sub {
+            font-size: 0.56rem;
+            font-weight: 400;
+            opacity: 0.65;
+        }
+
+        .e-cell.wall {
+            background: #334155;
+            border-color: #475569;
+            color: #94a3b8;
+        }
+
+        .e-cell.wave-visited {
+            background: rgba(59, 130, 246, 0.22);
+            border-color: #3b82f6;
+            color: #dbeafe;
+        }
+
+        .e-cell.start-node {
+            background: rgba(16, 185, 129, 0.28);
+            border: 2px solid var(--accent);
+            color: #6ee7b7;
+        }
+
+        .e-cell.end-node {
+            background: rgba(245, 158, 11, 0.24);
+            border: 2px solid var(--warning);
+            color: #fde68a;
+        }
+
+        .e-cell.cur-pop {
+            background: rgba(168, 85, 247, 0.35);
+            border: 2px solid #c084fc;
+            color: #ffffff;
+            transform: scale(1.06);
+            z-index: 3;
+        }
+
+        .e-cell.probe-nb {
+            border: 2px dashed #fcd34d;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+        }
+
+        .e-cell.win-path {
+            background: rgba(16, 185, 129, 0.45);
+            border: 2px solid #34d399;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        /* КОДОВ ПРОЗОРЕЦ И КОНЗОЛА */
+        .code-box {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            padding: 0.45rem 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            overflow-x: auto;
+            margin-bottom: 0.7rem;
+            max-height: 235px;
+            overflow-y: auto;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 0.12rem 0.85rem;
+            border-left: 4px solid transparent;
+            transition: background-color 0.12s;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(16, 185, 129, 0.24);
+            border-left-color: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .line-num {
+            width: 30px;
+            color: #64748b;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .line-text {
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .console-out {
+            background: #060b14;
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.5rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.79rem;
+            color: #34d399;
+            margin-bottom: 0.7rem;
+            white-space: pre-wrap;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+
+        .calc-box {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.82rem 1.05rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-left: 4px solid var(--accent);
+            font-size: 0.89rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: var(--bg-primary);
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            margin: 0;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 1040px) {
+            .header-center-badge { position: static; transform: none; }
+        }
+
+        @media (max-width: 920px) {
+            body { height: auto; overflow: auto; }
+            .lesson-container { flex-direction: column; }
+            .left-panel, .right-panel { width: 100% !important; max-width: 100% !important; }
+            .resizer { display: none; }
+            .ram-bar, .io-mini-grid { grid-template-columns: 1fr 1fr; position: static; }
+            .compass-grid { grid-template-columns: repeat(3, 98px); }
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+    <header>
+        <a href="../../index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="header-center-badge">Раздел VI: Въведение в графите</span>
+        <div class="nav-controls">
+            <a href="../viz/graphs_bfs_viz.html" class="nav-viz-btn" title="Отвори интерактивната лаборатория за BFS в 3 части">
+                🔬 Визуализация (3 части) &rarr;
+            </a>
+            <a href="../../group-c.html" class="nav-back-link">&larr; Обратно към Група C</a>
+        </div>
+    </header>
+
+    <div class="lesson-container" id="lesson-container">
+
+        <!-- =======================================================
+             ЛЯВ ПАНЕЛ: ПЪЛНА ТЕОРИЯ, СХЕМИ И СЪСТЕЗАТЕЛНИ ШАБЛОНИ
+        ======================================================== -->
+        <div class="left-panel" id="left-panel">
+            <div class="lesson-header">
+                <h1>Търсене в ширина (BFS) и най-къс път</h1>
+                <div class="lesson-meta">
+                    <div>🎓 <strong>Група C:</strong> 7–8. клас</div>
+                    <div>⏱️ <strong>Време:</strong> 90 мин</div>
+                    <div>⚡ <strong>Сложност на BFS:</strong> Време O(N + M) | Памет O(N + M)</div>
+                </div>
+            </div>
+
+            <!-- ПРЕПРАТКА КЪМ САМОСТОЯТЕЛНАТА ВИЗУАЛИЗАЦИЯ В ПАПКА VIZ -->
+            <div class="lab-callout">
+                <div class="lab-callout-info">
+                    <h4>🔬 Интерактивна лаборатория: Търсене в ширина (BFS)</h4>
+                    <p>Изпробвайте на цял екран вълните с опашка, сравнението между BFS и DFS и строежа на стени в 2D лабиринт.</p>
+                </div>
+                <a href="../viz/graphs_bfs_viz.html" class="lab-callout-btn">Отвори визуализацията &rarr;</a>
+            </div>
+
+            <!-- ТОЧКА 1: СЪЩНОСТ НА BFS И ОБХОЖДАНЕ ПО НИВА С QUEUE -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>1. Същност на BFS. Обхождане по нива с опашка</h2>
+                    <button class="btn-try-right" onclick="switchTab(1)">⚡ Трасирай bfs_demo.cpp &rarr;</button>
+                </div>
+
+                <p>Докато търсенето в дълбочина (DFS) тръгва смело по един коридор до самия му край, <strong>търсенето в ширина (BFS — Breadth-First Search)</strong> изследва графа равномерно <strong>на вълни (по нива)</strong> — точно както кръговете във водата, когато пуснем камъче в езеро:</p>
+
+                <ul>
+                    <li><strong>Ниво 0:</strong> Началният връх <code>start</code>.</li>
+                    <li><strong>Ниво 1:</strong> Всички директни съседи на <code>start</code> (на разстояние 1 ребро).</li>
+                    <li><strong>Ниво 2:</strong> Всички непосетени съседи на върховете от Ниво 1 (на разстояние 2 ребра).</li>
+                    <li><strong>Ниво k:</strong> Всички върхове, до които се стига с минимум <code>k</code> ребра.</li>
+                </ul>
+
+                <h3>Защо ни е необходима опашка (std::queue)?</h3>
+                <p>Опашката от библиотеката <code>&lt;queue&gt;</code> работи на принципа <strong>FIFO</strong> (<em>First-In, First-Out</em> — „първи влязъл, първи излязъл“). Когато обработваме върховете от Ниво 1, добавяме техните нови съседи (Ниво 2) в края на опашката. Така гарантираме, че няма да започнем нито един връх от Ниво 2, преди да сме приключили с всички върхове от Ниво 1!</p>
+
+                <div class="note-box danger">
+                    <h4>🚨 Златното правило на BFS</h4>
+                    <p style="margin:0;">Връх <code>v</code> се маркира като посетен (<code>visited[v] = true</code>) <strong>още в момента на вкарването му в опашката (<code>q.push(v)</code>)</strong>, а НЕ чак когато го вадим от нея с <code>q.pop()</code>! Ако го маркираме при изваждане, един и същ връх може да бъде добавен десетки пъти от различни съседи от предното ниво, което води до <strong>Time Limit Exceeded (TLE)</strong>.</p>
+                </div>
+
+<pre><code>void bfs(int start)
+{
+    queue&lt;int&gt; q;
+    visited[start] = true;
+    q.push(start);
+
+    while (!q.empty())
+    {
+        int u = q.front();
+        q.pop();
+        cout &lt;&lt; u &lt;&lt; " ";
+
+        for (int v : adj[u])
+        {
+            if (!visited[v])
+            {
+                visited[v] = true; // Маркираме ВЕДНАГА при добавяне!
+                q.push(v);
+            }
+        }
+    }
+}</code></pre>
+
+                <div class="io-mini-grid">
+                    <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход (bfs_demo.cpp)</div>6 7
+1 2
+1 3
+2 3
+2 4
+2 5
+3 6
+5 6</div>
+                    <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>1 2 3 4 5 6</div>
+                </div>
+            </div>
+
+            <!-- ТОЧКА 2: НАЙ-КЪС ПЪТ И ВЪЗСТАНОВЯВАНЕ НА МАРШРУТА -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>2. Най-къс път в непретеглен граф (dist[] и parent[])</h2>
+                    <button class="btn-try-right" onclick="switchTab(2)">⚡ Трасирай path.cpp &rarr;</button>
+                </div>
+
+                <h3>Защо DFS НЕ намира най-къс път?</h3>
+                <p>Представете си триъгълник с върхове <code>1, 2, 3</code> и ребра <code>(1 &ndash; 2)</code>, <code>(2 &ndash; 3)</code> и <code>(1 &ndash; 3)</code>, в който търсим най-късия път от <code>1</code> до <code>3</code>:</p>
+                <ul>
+                    <li><strong>DFS</strong> тръгва от <code>1</code>, влиза в първия съсед <code>2</code> и от него веднага слиза в <code>3</code> &rarr; връща маршрут <code>1 &rarr; 2 &rarr; 3</code> с дължина <strong>2 (грешно!)</strong>.</li>
+                    <li><strong>BFS</strong> проверява първо всички върхове от Ниво 1 (<code>2</code> и <code>3</code>) и открива директното ребро <code>1 &rarr; 3</code> с дължина <strong>1 (вярно!)</strong>.</li>
+                </ul>
+
+                <div class="note-box">
+                    <h4>💡 Един масив за две цели: dist[] заменя visited[]</h4>
+                    <p style="margin:0;">В началото запълваме <code>dist[i] = -1</code> за всички върхове (<code>-1</code> означава „непосетен / недостижим“) и поставяме <code>dist[start] = 0</code>. Когато от връх <code>u</code> срещнем съсед <code>v</code> с <code>dist[v] == -1</code>, записваме формулата на вълната: <strong><code>dist[v] = dist[u] + 1</code></strong>. Така <strong>BFS намира най-къс път винаги, когато всички ребра имат еднакво тегло (1)</strong>!</p>
+                </div>
+
+                <h3>Възстановяване на самия маршрут с parent[]</h3>
+                <p>Когато задачата изисква да отпечатаме и самите върхове по най-късия път, поддържаме масив <code>int parent[MAXN];</code>, в който <code>parent[v] = u</code> запомня от кой връх сме стигнали за пръв път до <code>v</code> (за старта <code>parent[start] = -1</code>). След края на BFS тръгваме от целта <code>t</code> назад чрез <code>cur = parent[cur]</code> до <code>-1</code> и обръщаме реда с <code>reverse()</code>.</p>
+
+                <div class="task-card-box">
+                    <h4>🛣️ Пример: Най-къс маршрут между два града <span>path.cpp</span></h4>
+                    <p style="font-size:0.93rem;">Дадена е пътна мрежа с <code>N</code> града и <code>M</code> двупосочни пътя. Намерете минималния брой пътища за достигане от град <code>S</code> до град <code>T</code> и отпечатайте самия маршрут (или <code>-1</code>, ако няма път).</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>6 7
+1 2
+1 3
+2 4
+2 5
+3 5
+4 6
+5 6
+1 6</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>min dist: 3
+path: 1 2 4 6</div>
+                    </div>
+                </div>
+
+                <div class="note-box info">
+                    <h4>🔥 Състезателен трик: Множествен старт (Multi-Source BFS)</h4>
+                    <p style="margin-bottom:0.5rem;">Ако в задача имаме <code>K</code> начални източника (например <code>K</code> пожарни станции и търсим разстоянието от всеки град до <em>най-близката</em> станция), <strong>не пускаме <code>K</code> отделни BFS-а</strong> (това би дало <code>O(K &middot; (N + M))</code> и TLE)!</p>
+                    <p style="margin:0;">Пускаме <strong>един общ BFS</strong>, като още преди цикъла слагаме всички <code>K</code> източника в опашката с <code>dist[src] = 0</code>. Вълните от всички тях се разпространяват едновременно за <strong><code>O(N + M)</code></strong>! <button class="btn-try-right" style="margin-left:6px;" onclick="switchTab(4)">Виж Таб 4 &rarr;</button></p>
+                </div>
+            </div>
+
+            <!-- ТОЧКА 3: ОБХОЖДАНЕ НА ДВУМЕРНА МАТРИЦА (ЛАБИРИНТ) -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>3. Обхождане на двумерна матрица (Лабиринт)</h2>
+                    <button class="btn-try-right" onclick="switchTab(3)">⚡ Трасирай escape.cpp &rarr;</button>
+                </div>
+
+                <p><strong>Лабиринтът като скрит (неявен) граф:</strong> Всяка свободна клетка с координати <code>(r, c)</code> е връх (общо най-много <code>R &middot; C</code> върха), а преходите към съседните клетки по обща страна са ребрата. Тук <strong>не строим <code>vector&lt;int&gt; adj[]</code></strong>! Опашката пази двойки координати <code>queue&lt;pair&lt;int, int&gt;&gt; q;</code>, а съседите генерираме на момента чрез константни масиви за посоките:</p>
+
+                <!-- ВИЗУАЛНА СХЕМА НА 4-ТЕ ПОСОКИ СПРЯМО (r, c) -->
+                <div class="compass-grid">
+                    <div class="comp-box">r - 1, c - 1</div>
+                    <div class="comp-box dir-active">
+                        <span>(r - 1, c)</span>
+                        <span class="comp-sub">&uarr; Нагоре</span>
+                    </div>
+                    <div class="comp-box">r - 1, c + 1</div>
+
+                    <div class="comp-box dir-active">
+                        <span>(r, c - 1)</span>
+                        <span class="comp-sub">&larr; Наляво</span>
+                    </div>
+                    <div class="comp-box dir-center">
+                        <span>(r, c)</span>
+                        <span class="comp-sub" style="color:#fde68a;">Център</span>
+                    </div>
+                    <div class="comp-box dir-active">
+                        <span>(r, c + 1)</span>
+                        <span class="comp-sub">Надясно &rarr;</span>
+                    </div>
+
+                    <div class="comp-box">r + 1, c - 1</div>
+                    <div class="comp-box dir-active">
+                        <span>(r + 1, c)</span>
+                        <span class="comp-sub">&darr; Надолу</span>
+                    </div>
+                    <div class="comp-box">r + 1, c + 1</div>
+                </div>
+
+<pre><code>// Посоки:         Нагоре, Надолу, Наляво, Надясно
+const int dx[4] = {  -1,      1,      0,      0  };
+const int dy[4] = {   0,      0,     -1,      1  };
+
+for (int dir = 0; dir &lt; 4; dir++)
+{
+    int nr = r + dx[dir];
+    int nc = c + dy[dir];
+    // Проверяваме дали (nr, nc) е вътре в матрицата, проходима и с dist == -1!
+}</code></pre>
+                <p style="font-size:0.93rem;">Ако в задача е разрешено и диагонално движение в <strong>8 посоки</strong>, просто разширяваме масивите до <code>dx[8]</code> и <code>dy[8]</code>, добавяйки четирите диагонални комбинации <code>(-1, -1), (-1, 1), (1, -1), (1, 1)</code>.</p>
+
+                <div class="task-card-box">
+                    <h4>🧭 Класическа задача за НОИ-1: Бягство от лабиринта <span>escape.cpp</span></h4>
+                    <p style="font-size:0.93rem;">Дадена е карта на лабиринт с <code>R</code> реда и <code>C</code> колони: <code>'S'</code> — старт, <code>'E'</code> — изход, <code>'.'</code> — свободен коридор, <code>'#'</code> — стена. За 1 секунда се премествате в съседна по страна свободна клетка. Намерете минималното време за достигане на <code>'E'</code> или изведете <code>-1</code>, ако е недостижим.</p>
+                    <div class="io-mini-grid">
+                        <div class="io-mini-box"><div class="io-mini-lbl">Примерен вход</div>5 6
+S..#..
+.#.#..
+.#....
+.###.#
+...#E.</div>
+                        <div class="io-mini-box"><div class="io-mini-lbl">Изход за примера</div>8</div>
+                    </div>
+                </div>
+
+                <h3>Как се разпространява вълната dist[][] върху примерния вход:</h3>
+                <table class="wave-table">
+                    <tr>
+                        <td class="w-start">S=0</td><td>1</td><td>2</td><td class="w-wall">#</td><td>8</td><td>9</td>
+                    </tr>
+                    <tr>
+                        <td>1</td><td class="w-wall">#</td><td>3</td><td class="w-wall">#</td><td>7</td><td>8</td>
+                    </tr>
+                    <tr>
+                        <td>2</td><td class="w-wall">#</td><td>4</td><td>5</td><td>6</td><td>7</td>
+                    </tr>
+                    <tr>
+                        <td>3</td><td class="w-wall">#</td><td class="w-wall">#</td><td class="w-wall">#</td><td>7</td><td class="w-wall">#</td>
+                    </tr>
+                    <tr>
+                        <td>4</td><td>5</td><td>6</td><td class="w-wall">#</td><td class="w-end">E=8</td><td>9</td>
+                    </tr>
+                </table>
+                <p style="font-size:0.92rem;">Вълната се разклонява едновременно надолу по първата колона и през централния тунел, достигайки изхода <code>E</code> на координати <code>(4, 4)</code> за точно <strong>8 секунди</strong>.</p>
+            </div>
+
+            <!-- ТОЧКА 4: ЧЕСТИ ГРЕШКИ -->
+            <div class="section-block" style="border-bottom: none;">
+                <div class="section-head">
+                    <h2>4. Чести грешки при BFS на състезание (Внимание!)</h2>
+                    <button class="btn-try-right" onclick="switchTab(5)">🚨 Симулирай грешките &rarr;</button>
+                </div>
+
+                <ul>
+                    <li><strong>1. Маркиране след <code>q.pop()</code> вместо преди <code>q.push()</code>:</strong> В матрица <code>1000 &times; 1000</code> това вкарва милиони повтарящи се копия на едни и същи клетки в опашката и гарантирано чупи лимита за време (TLE) и памет (MLE)!</li>
+                    <li><strong>2. Смесване на Декартови координати <code>(x, y)</code> с матрични <code>(ред r, колона c)</code>:</strong> В двумерните масиви първият индекс <code>r</code> се движи <strong>вертикално</strong> (по редовете — нагоре <code>-1</code> / надолу <code>+1</code>), а вторият <code>c</code> — <strong>хоризонтално</strong> (по колоните — наляво <code>-1</code> / надясно <code>+1</code>).</li>
+                    <li><strong>3. Търсене на най-къс път с DFS вместо с BFS:</strong> DFS намира <em>някакъв</em> път, но почти никога най-късия, освен ако графът не е дърво (където пътят между всеки два върха е единствен).</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- ЦЕНТРАЛЕН ПОДВИЖЕН РАЗДЕЛИТЕЛ (50/50) -->
+        <div class="resizer" id="resizer" title="Влачете наляво/надясно за преоразмеряване (Двоен клик за точно 50/50)"></div>
+
+        <!-- =======================================================
+             ДЕСЕН ПАНЕЛ: 5 ИНТЕРАКТИВНИ ТАБА С ТРАСИРАНЕ РЕД ПО РЕД
+        ======================================================== -->
+        <div class="right-panel" id="right-panel">
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">1. bfs_demo.cpp</button>
+                <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">2. path.cpp</button>
+                <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">3. escape.cpp (2D)</button>
+                <button class="tab-btn" onclick="switchTab(4)" id="tab-btn-4">4. Множествен старт</button>
+                <button class="tab-btn" onclick="switchTab(5)" id="tab-btn-5">5. Чести капани</button>
+            </div>
+
+            <div class="tabs-content">
+
+                <!-- ТАБ 1: ПЪЛНО ТРАСИРАНЕ НА bfs_demo.cpp -->
+                <div class="tab-pane active" id="tab-1">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🌊 Трасиране по нива с опашка (bfs_demo.cpp)</span>
+                            <span id="t1-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Изваден u</div><div class="ram-val" id="t1-u" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Съсед v</div><div class="ram-val" id="t1-v" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Текущо ниво</div><div class="ram-val" id="t1-lvl">Ниво 0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">q.size()</div><div class="ram-val" id="t1-qsz">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t1-prev" onclick="stepT1(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t1-next" onclick="stepT1(1)">Следваща стъпка &rarr;</button>
+                            <button onclick="resetT1()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="t1-svg" class="graph-svg" viewBox="0 0 520 210"></svg>
+                            <div class="queue-bar" id="t1-q"></div>
+                            <div class="vis-strip" id="t1-vis"></div>
+                        </div>
+
+                        <div class="code-box" id="t1-code"></div>
+                        <div class="console-out" id="t1-out"></div>
+                        <div class="calc-box" id="t1-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 2: ПЪЛНО ТРАСИРАНЕ НА path.cpp -->
+                <div class="tab-pane" id="tab-2">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🛣️ Най-къс път и възстановяване на маршрута (path.cpp)</span>
+                            <span id="t2-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Връх u / cur</div><div class="ram-val" id="t2-u" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Съсед v</div><div class="ram-val" id="t2-v" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">dist[6]</div><div class="ram-val" id="t2-d6">-1</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Фаза</div><div class="ram-val" id="t2-phase">Вълна</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t2-prev" onclick="stepT2(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t2-next" onclick="stepT2(1)">Следваща стъпка &rarr;</button>
+                            <button class="btn-warn" onclick="jumpT2Reconstruct()">🎯 Към възстановяването</button>
+                            <button onclick="resetT2()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="t2-svg" class="graph-svg" viewBox="0 0 520 205"></svg>
+                            <div class="queue-bar" id="t2-q"></div>
+                            <div class="vis-strip" id="t2-dist"></div>
+                            <div class="vis-strip" id="t2-par"></div>
+                        </div>
+
+                        <div class="code-box" id="t2-code"></div>
+                        <div class="console-out" id="t2-out"></div>
+                        <div class="calc-box" id="t2-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 3: ПЪЛНО ТРАСИРАНЕ НА escape.cpp -->
+                <div class="tab-pane" id="tab-3">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🧭 2D Лабиринт с масиви dx[] и dy[] (escape.cpp)</span>
+                            <span id="t3-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Клетка (r, c)</div><div class="ram-val" id="t3-rc" style="color:var(--warning);">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Посока dir</div><div class="ram-val" id="t3-dir" style="color:#93c5fd;">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Съсед (nr, nc)</div><div class="ram-val" id="t3-nrc">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">dist[r][c]</div><div class="ram-val" id="t3-d">0</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t3-prev" onclick="stepT3(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t3-next" onclick="stepT3(1)">Следваща стъпка &rarr;</button>
+                            <button id="t3-auto" onclick="toggleAutoT3()">▶ Автоматично</button>
+                            <button class="btn-warn" onclick="jumpEndT3()">🏁 Финал (8 сек)</button>
+                            <button class="btn-slate" onclick="resetT3()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <div id="t3-grid" class="escape-grid"></div>
+                            <div class="queue-bar" id="t3-q"></div>
+                        </div>
+
+                        <div class="code-box" id="t3-code"></div>
+                        <div class="console-out" id="t3-out"></div>
+                        <div class="calc-box" id="t3-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 4: МНОЖЕСТВЕН СТАРТ (MULTI-SOURCE BFS) -->
+                <div class="tab-pane" id="tab-4">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🚒 Трик: Множествен старт (Multi-Source BFS от K източника)</span>
+                            <span id="t4-lbl" style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Стъпка 1</span>
+                        </div>
+
+                        <div class="ram-bar">
+                            <div class="ram-cell"><div class="ram-lbl">Източници</div><div class="ram-val" style="color:var(--warning);">1 и 7</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Обработван u</div><div class="ram-val" id="t4-u">-</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Най-далечен</div><div class="ram-val" id="t4-max" style="color:#93c5fd;">dist = 0</div></div>
+                            <div class="ram-cell"><div class="ram-lbl">Сложност</div><div class="ram-val">O(N + M)</div></div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" id="t4-prev" onclick="stepT4(-1)">&larr; Назад</button>
+                            <button class="btn-blue" id="t4-next" onclick="stepT4(1)">Следваща вълна &rarr;</button>
+                            <button onclick="resetT4()">Отначало</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="t4-svg" class="graph-svg" viewBox="0 0 520 190"></svg>
+                            <div class="queue-bar" id="t4-q"></div>
+                            <div class="vis-strip" id="t4-dist"></div>
+                        </div>
+
+                        <div class="code-box" id="t4-code"></div>
+                        <div class="calc-box" id="t4-exp"></div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 5: ЧЕСТИ КАПАНИ ПРИ BFS -->
+                <div class="tab-pane" id="tab-5">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🚨 Симулатор на 3-те най-чести състезателни грешки при BFS</span>
+                        </div>
+
+                        <div class="controls">
+                            <button id="bug-b1" onclick="showBfsBug(1)">1. visited след q.pop() (TLE)</button>
+                            <button class="btn-slate" id="bug-b2" onclick="showBfsBug(2)">2. DFS за най-къс път (WA)</button>
+                            <button class="btn-slate" id="bug-b3" onclick="showBfsBug(3)">3. (x, y) срещу (ред r, колона c)</button>
+                        </div>
+
+                        <div class="stage-box">
+                            <svg id="bug-svg" class="graph-svg" viewBox="0 0 520 195"></svg>
+                        </div>
+
+                        <div class="code-box" id="bug-code"></div>
+                        <div class="calc-box" id="bug-exp"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. ПОДВИЖЕН ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) И ПОМОЩНИ ФУНКЦИИ
+        // ==========================================
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const container = document.getElementById('lesson-container');
+        let isDragging = false;
+
+        function startResize(e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function doResize(clientX) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const half = resizer.offsetWidth / 2;
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(24, Math.min(76, pct));
+            leftPanel.style.width = 'calc(' + pct + '% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(' + (100 - pct) + '% - ' + half + 'px)';
+        }
+
+        function stopResize() {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        }
+
+        resizer.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', (e) => doResize(e.clientX));
+        document.addEventListener('mouseup', stopResize);
+        resizer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startResize(e); }, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length === 1) doResize(e.touches[0].clientX); }, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        resizer.addEventListener('dblclick', () => {
+            const half = resizer.offsetWidth / 2;
+            leftPanel.style.width = 'calc(50% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(50% - ' + half + 'px)';
+        });
+
+        function switchTab(num) {
+            stopAutoT3();
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + num).classList.add('active');
+            document.getElementById('tab-btn-' + num).classList.add('active');
+        }
+
+        function renderCodeBox(boxId, linesArr, activeLine) {
+            const box = document.getElementById(boxId);
+            box.innerHTML = linesArr.map((txt, idx) => {
+                const ln = idx + 1;
+                const esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const cls = (ln === activeLine) ? 'code-line active-line' : 'code-line';
+                return '<div class="' + cls + '" id="' + boxId + '-ln-' + ln + '">' +
+                    '<span class="line-num">' + ln + '</span>' +
+                    '<span class="line-text">' + esc + '</span>' +
+                    '</div>';
+            }).join('');
+            const actEl = document.getElementById(boxId + '-ln-' + activeLine);
+            if (actEl) actEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        function formatQueueBar(qArr, itemFormatter) {
+            if (!qArr || qArr.length === 0) {
+                return '<span style="color:var(--text-muted);">queue:</span> <span style="color:#64748b;">(празна опашка)</span>';
+            }
+            const items = qArr.slice(0, 7).map((x, idx) => {
+                const txt = itemFormatter ? itemFormatter(x) : x;
+                return '<span class="q-pill ' + (idx === 0 ? 'q-front' : '') + '">' + (idx === 0 ? 'front:' : '') + txt + '</span>';
+            }).join(' &larr; ');
+            const extra = qArr.length > 7 ? ' <span style="color:#94a3b8;">(+' + (qArr.length - 7) + ')</span>' : '';
+            return '<span style="color:var(--text-muted);">queue:</span> ' + items + extra;
+        }
+
+        // ==========================================
+        // ТАБ 1: ПЪЛНО ТРАСИРАНЕ НА bfs_demo.cpp
+        // ==========================================
+        const codeBfsDemo = [
+            '#include <iostream>',
+            '#include <vector>',
+            '#include <queue>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'vector<int> adj[MAXN];',
+            'bool visited[MAXN];',
+            '',
+            'void bfs(int start)',
+            '{',
+            '    queue<int> q;',
+            '    visited[start] = true;',
+            '    q.push(start);',
+            '',
+            '    while (!q.empty())',
+            '    {',
+            '        int u = q.front();',
+            '        q.pop();',
+            '        cout << u << " ";',
+            '',
+            '        for (int v : adj[u])',
+            '        {',
+            '            if (!visited[v])',
+            '            {',
+            '                visited[v] = true;',
+            '                q.push(v);',
+            '            }',
+            '        }',
+            '    }',
+            '    cout << "\\n";',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    int n, m; cin >> n >> m;',
+            '    for (int i = 0; i < m; i++) {',
+            '        int u, v; cin >> u >> v;',
+            '        adj[u].push_back(v); adj[v].push_back(u);',
+            '    }',
+            '    bfs(1);',
+            '}'
+        ];
+
+        const posDemo = {
+            1: [260, 32],
+            2: [165, 108], 3: [365, 108],
+            4: [75, 184],  5: [225, 184], 6: [440, 184]
+        };
+        const edgesDemo = [[1, 2], [1, 3], [2, 3], [2, 4], [2, 5], [3, 6], [5, 6]];
+        const lvlPalette = ['#10b981', '#3b82f6', '#a855f7'];
+        let t1Steps = [];
+        let t1Idx = 0;
+
+        function buildT1() {
+            const adj = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+            edgesDemo.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+            const vis = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+            const lvl = { 1: -1, 2: -1, 3: -1, 4: -1, 5: -1, 6: -1 };
+            const q = [];
+            const printed = [];
+            t1Steps = [];
+
+            t1Steps.push({
+                line: 41, u: '-', v: '-', lvlTxt: '-', q: [], vis: { ...vis }, lvl: { ...lvl }, edge: null, out: '',
+                exp: 'Прочитаме графа с <code>n = 6</code> върха и <code>m = 7</code> ребра от примера и извикваме <code>bfs(1)</code>.'
+            });
+
+            vis[1] = true;
+            lvl[1] = 0;
+            q.push(1);
+            t1Steps.push({
+                line: 14, u: '-', v: 1, lvlTxt: 'Ниво 0', q: [...q], vis: { ...vis }, lvl: { ...lvl }, edge: null, out: '',
+                exp: 'Маркираме началния връх <code>visited[1] = true</code> и го поставяме в опашката: <code>q.push(1)</code> (<strong>Ниво 0</strong>).'
+            });
+
+            while (q.length > 0) {
+                const u = q.shift();
+                printed.push(u);
+                t1Steps.push({
+                    line: 19, u: u, v: '-', lvlTxt: 'Ниво ' + lvl[u], q: [...q], vis: { ...vis }, lvl: { ...lvl }, edge: null, out: printed.join(' '),
+                    exp: 'Изваждаме от началото на опашката <strong>u = ' + u + '</strong> (Ниво ' + lvl[u] + '), отпечатваме го и започваме проверка на съседите му.'
+                });
+
+                for (const v of adj[u]) {
+                    if (!vis[v]) {
+                        vis[v] = true;
+                        lvl[v] = lvl[u] + 1;
+                        q.push(v);
+                        t1Steps.push({
+                            line: 27, u: u, v: v, lvlTxt: 'Ниво ' + lvl[v], q: [...q], vis: { ...vis }, lvl: { ...lvl }, edge: [u, v], skip: false, out: printed.join(' '),
+                            exp: 'Съсед <strong>v = ' + v + '</strong> е непосетен! Веднага го маркираме <code>visited[' + v + '] = true</code> и го добавяме в края на опашката (<strong>Ниво ' + lvl[v] + '</strong>).'
+                        });
+                    } else {
+                        t1Steps.push({
+                            line: 24, u: u, v: v, lvlTxt: 'Ниво ' + lvl[u], q: [...q], vis: { ...vis }, lvl: { ...lvl }, edge: [u, v], skip: true, out: printed.join(' '),
+                            exp: 'Съсед <strong>v = ' + v + '</strong> вече има <code>visited[' + v + '] == true</code> — пропускаме го, за да не влезе повторно в опашката!'
+                        });
+                    }
+                }
+            }
+
+            t1Steps.push({
+                line: 31, u: 'Край', v: '-', lvlTxt: 'Готово', q: [], vis: { ...vis }, lvl: { ...lvl }, edge: null, out: printed.join(' '),
+                exp: '✅ Опашката се изпразни! Върховете бяха обходени строго по слоеве: Ниво 0 (<code>1</code>) &rarr; Ниво 1 (<code>2, 3</code>) &rarr; Ниво 2 (<code>4, 5, 6</code>).'
+            });
+
+            t1Idx = 0;
+            renderT1();
+        }
+
+        function renderT1() {
+            const s = t1Steps[t1Idx];
+            document.getElementById('t1-lbl').innerText = 'Стъпка ' + (t1Idx + 1) + ' от ' + t1Steps.length;
+            document.getElementById('t1-u').innerText = s.u;
+            document.getElementById('t1-v').innerText = s.v;
+            document.getElementById('t1-lvl').innerText = s.lvlTxt;
+            document.getElementById('t1-qsz').innerText = s.q.length;
+
+            let svgHtml = '';
+            // Водачи за нивата
+            svgHtml += '<line x1="20" y1="32" x2="500" y2="32" stroke="#1e293b" stroke-dasharray="4,4"/>' +
+                '<text x="14" y="28" fill="#64748b" font-size="11" font-family="Consolas">Ниво 0</text>' +
+                '<line x1="20" y1="108" x2="500" y2="108" stroke="#1e293b" stroke-dasharray="4,4"/>' +
+                '<text x="14" y="104" fill="#64748b" font-size="11" font-family="Consolas">Ниво 1</text>' +
+                '<line x1="20" y1="184" x2="500" y2="184" stroke="#1e293b" stroke-dasharray="4,4"/>' +
+                '<text x="14" y="180" fill="#64748b" font-size="11" font-family="Consolas">Ниво 2</text>';
+
+            edgesDemo.forEach(([u, v]) => {
+                const [x1, y1] = posDemo[u], [x2, y2] = posDemo[v];
+                const act = s.edge && ((s.edge[0] === u && s.edge[1] === v) || (s.edge[0] === v && s.edge[1] === u));
+                const col = act ? (s.skip ? '#ef4444' : '#10b981') : '#334155';
+                const dash = (act && s.skip) ? 'stroke-dasharray="6,4"' : '';
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + (act ? 4.5 : 3) + '" ' + dash + '/>';
+            });
+
+            for (let i = 1; i <= 6; i++) {
+                const [x, y] = posDemo[i];
+                const lv = s.lvl[i];
+                let stroke = lv >= 0 ? lvlPalette[lv] : '#64748b';
+                let fill = lv >= 0 ? '#0f172a' : '#1e293b';
+                if (s.u === i) { fill = '#92400e'; stroke = '#f59e0b'; }
+                svgHtml += '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.4"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">' + i + '</text>';
+            }
+            document.getElementById('t1-svg').innerHTML = svgHtml;
+
+            document.getElementById('t1-q').innerHTML = formatQueueBar(s.q);
+            let visHtml = '';
+            for (let i = 1; i <= 6; i++) {
+                visHtml += '<div class="vis-badge ' + (s.vis[i] ? 'on' : '') + '">vis[' + i + ']=' + (s.vis[i] ? 1 : 0) + '</div>';
+            }
+            document.getElementById('t1-vis').innerHTML = visHtml;
+
+            renderCodeBox('t1-code', codeBfsDemo, s.line);
+            document.getElementById('t1-out').innerText = 'Изход на екрана: ' + (s.out || '(още няма)');
+            document.getElementById('t1-exp').innerHTML = s.exp;
+
+            document.getElementById('t1-prev').disabled = (t1Idx === 0);
+            document.getElementById('t1-next').disabled = (t1Idx === t1Steps.length - 1);
+        }
+        function stepT1(d) { t1Idx = Math.max(0, Math.min(t1Steps.length - 1, t1Idx + d)); renderT1(); }
+        function resetT1() { t1Idx = 0; renderT1(); }
+
+        // ==========================================
+        // ТАБ 2: ПЪЛНО ТРАСИРАНЕ НА path.cpp
+        // ==========================================
+        const codePath = [
+            '#include <iostream>',
+            '#include <vector>',
+            '#include <queue>',
+            '#include <algorithm>',
+            'using namespace std;',
+            '',
+            'const int MAXN = 100005;',
+            'vector<int> adj[MAXN];',
+            'int dist[MAXN], parent[MAXN];',
+            '',
+            'void bfs_shortest_path(int start, int n)',
+            '{',
+            '    for (int i = 1; i <= n; i++) {',
+            '        dist[i] = -1; parent[i] = -1;',
+            '    }',
+            '    queue<int> q;',
+            '    dist[start] = 0;',
+            '    q.push(start);',
+            '',
+            '    while (!q.empty())',
+            '    {',
+            '        int u = q.front(); q.pop();',
+            '        for (int v : adj[u])',
+            '        {',
+            '            if (dist[v] == -1)',
+            '            {',
+            '                dist[v] = dist[u] + 1;',
+            '                parent[v] = u;',
+            '                q.push(v);',
+            '            }',
+            '        }',
+            '    }',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    // Четем N=6, M=7, ребрата и S=1, T=6...',
+            '    bfs_shortest_path(s, n);',
+            '    cout << "min dist: " << dist[t] << "\\n";',
+            '',
+            '    vector<int> path;',
+            '    int cur = t;',
+            '    while (cur != -1)',
+            '    {',
+            '        path.push_back(cur);',
+            '        cur = parent[cur];',
+            '    }',
+            '    reverse(path.begin(), path.end());',
+            '    cout << "path: ";',
+            '    for (int node : path) cout << node << " ";',
+            '}'
+        ];
+
+        const posPath = {
+            1: [70, 102],
+            2: [195, 44],  3: [195, 162],
+            4: [330, 44],  5: [330, 162],
+            6: [450, 102]
+        };
+        const edgesPath = [[1, 2], [1, 3], [2, 4], [2, 5], [3, 5], [4, 6], [5, 6]];
+        let t2Steps = [];
+        let t2Idx = 0;
+        let t2RecStartIdx = 0;
+
+        function buildT2() {
+            const adj = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+            edgesPath.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+            const dist = { 1: -1, 2: -1, 3: -1, 4: -1, 5: -1, 6: -1 };
+            const par = { 1: -1, 2: -1, 3: -1, 4: -1, 5: -1, 6: -1 };
+            const q = [];
+            t2Steps = [];
+
+            dist[1] = 0;
+            q.push(1);
+            t2Steps.push({
+                line: 17, u: 1, v: '-', phase: 'Старт', q: [...q], dist: { ...dist }, par: { ...par },
+                edge: null, pathNodes: [], out: '',
+                exp: 'Инициализираме <code>dist = -1</code> и <code>parent = -1</code>. За старта <code>S = 1</code> задаваме <code>dist[1] = 0</code> и <code>q.push(1)</code>.'
+            });
+
+            while (q.length > 0) {
+                const u = q.shift();
+                t2Steps.push({
+                    line: 22, u: u, v: '-', phase: 'Вълна', q: [...q], dist: { ...dist }, par: { ...par },
+                    edge: null, pathNodes: [], out: '',
+                    exp: 'Вадим <strong>u = ' + u + '</strong> (с <code>dist[' + u + '] = ' + dist[u] + '</code>) от опашката.'
+                });
+
+                for (const v of adj[u]) {
+                    if (dist[v] === -1) {
+                        dist[v] = dist[u] + 1;
+                        par[v] = u;
+                        q.push(v);
+                        t2Steps.push({
+                            line: 28, u: u, v: v, phase: 'Вълна', q: [...q], dist: { ...dist }, par: { ...par },
+                            edge: [u, v], pathNodes: [], out: '',
+                            exp: 'Откриваме непосетен град <strong>v = ' + v + '</strong>! Записваме <code>dist[' + v + '] = ' + dist[v] + '</code> и запомняме откъде дойдохме: <strong>parent[' + v + '] = ' + u + '</strong>.'
+                        });
+                    }
+                }
+            }
+
+            t2RecStartIdx = t2Steps.length;
+            let outStr = 'min dist: ' + dist[6];
+            const path = [];
+            let cur = 6;
+
+            t2Steps.push({
+                line: 42, u: 'cur = 6', v: '-', phase: 'Назад', q: [], dist: { ...dist }, par: { ...par },
+                edge: null, pathNodes: [], out: outStr,
+                exp: 'Вълната приключи с <code>min dist: 3</code>! Сега тръгваме назад от целта <code>cur = T = 6</code> по масива <code>parent[]</code>.'
+            });
+
+            while (cur !== -1) {
+                path.push(cur);
+                const nextCur = par[cur];
+                t2Steps.push({
+                    line: 46, u: 'cur=' + cur, v: 'par=' + nextCur, phase: 'Назад', q: [], dist: { ...dist }, par: { ...par },
+                    edge: nextCur !== -1 ? [nextCur, cur] : null, pathNodes: [...path], out: outStr,
+                    exp: 'Добавяме <strong>' + cur + '</strong> във вектора (<code>path = {' + path.join(', ') + '}</code>) и преминаваме към родителя му: <code>cur = parent[' + cur + '] = ' + nextCur + '</code>.'
+                });
+                cur = nextCur;
+            }
+
+            path.reverse();
+            outStr += '\npath: ' + path.join(' ');
+            t2Steps.push({
+                line: 48, u: 'Готово', v: '-', phase: 'reverse()', q: [], dist: { ...dist }, par: { ...par },
+                edge: null, pathNodes: [...path], finalPath: true, out: outStr,
+                exp: '🏆 Изпълняваме <code>reverse(path.begin(), path.end())</code> и получаваме точния най-къс маршрут от старта до целта: <strong>' + path.join(' &rarr; ') + '</strong>!'
+            });
+
+            t2Idx = 0;
+            renderT2();
+        }
+
+        function renderT2() {
+            const s = t2Steps[t2Idx];
+            document.getElementById('t2-lbl').innerText = 'Стъпка ' + (t2Idx + 1) + ' от ' + t2Steps.length;
+            document.getElementById('t2-u').innerText = s.u;
+            document.getElementById('t2-v').innerText = s.v;
+            document.getElementById('t2-d6').innerText = s.dist[6];
+            document.getElementById('t2-phase').innerText = s.phase;
+
+            const pathEdgesSet = new Set();
+            if (s.pathNodes.length > 1) {
+                for (let k = 0; k < s.pathNodes.length - 1; k++) {
+                    const a = s.pathNodes[k], b = s.pathNodes[k + 1];
+                    pathEdgesSet.add(Math.min(a, b) + '-' + Math.max(a, b));
+                }
+            }
+
+            let svgHtml = '';
+            edgesPath.forEach(([u, v]) => {
+                const [x1, y1] = posPath[u], [x2, y2] = posPath[v];
+                const key = Math.min(u, v) + '-' + Math.max(u, v);
+                const onPath = pathEdgesSet.has(key);
+                const act = s.edge && ((s.edge[0] === u && s.edge[1] === v) || (s.edge[0] === v && s.edge[1] === u));
+                const col = onPath ? '#10b981' : (act ? '#f59e0b' : '#334155');
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + ((onPath || act) ? 5 : 3) + '"/>';
+            });
+
+            for (let i = 1; i <= 6; i++) {
+                const [x, y] = posPath[i];
+                const inP = s.pathNodes.includes(i);
+                let fill = s.dist[i] !== -1 ? '#0f172a' : '#1e293b';
+                let stroke = inP ? '#10b981' : (s.dist[i] !== -1 ? '#3b82f6' : '#64748b');
+                if (s.u === i) { fill = '#92400e'; stroke = '#f59e0b'; }
+                if (inP && s.finalPath) { fill = '#064e3b'; }
+                svgHtml += '<circle cx="' + x + '" cy="' + y + '" r="20" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.4"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">' + i + '</text>';
+            }
+            document.getElementById('t2-svg').innerHTML = svgHtml;
+
+            document.getElementById('t2-q').innerHTML = s.phase === 'Вълна' || s.phase === 'Старт'
+                ? formatQueueBar(s.q)
+                : '<span style="color:var(--text-muted);">path vector:</span> <span style="color:#6ee7b7; font-weight:700;">{ ' + s.pathNodes.join(' , ') + ' }</span>';
+
+            let dHtml = '', pHtml = '';
+            for (let i = 1; i <= 6; i++) {
+                const inP = s.pathNodes.includes(i);
+                dHtml += '<div class="vis-badge ' + (inP ? 'path-hl' : (s.dist[i] !== -1 ? 'on' : '')) + '">d[' + i + ']=' + s.dist[i] + '</div>';
+                pHtml += '<div class="vis-badge ' + (inP ? 'path-hl' : '') + '">p[' + i + ']=' + s.par[i] + '</div>';
+            }
+            document.getElementById('t2-dist').innerHTML = dHtml;
+            document.getElementById('t2-par').innerHTML = pHtml;
+
+            renderCodeBox('t2-code', codePath, s.line);
+            document.getElementById('t2-out').innerText = 'Изход на екрана:\n' + (s.out || '(изчислява се...)');
+            document.getElementById('t2-exp').innerHTML = s.exp;
+
+            document.getElementById('t2-prev').disabled = (t2Idx === 0);
+            document.getElementById('t2-next').disabled = (t2Idx === t2Steps.length - 1);
+        }
+        function stepT2(d) { t2Idx = Math.max(0, Math.min(t2Steps.length - 1, t2Idx + d)); renderT2(); }
+        function resetT2() { t2Idx = 0; renderT2(); }
+        function jumpT2Reconstruct() { t2Idx = t2RecStartIdx; renderT2(); }
+
+        // ==========================================
+        // ТАБ 3: ПЪЛНО ТРАСИРАНЕ НА escape.cpp (2D ЛАБИРИНТ)
+        // ==========================================
+        const codeEscape = [
+            'const int dx[4] = {-1, 1, 0, 0};',
+            'const int dy[4] = {0, 0, -1, 1};',
+            '',
+            'bool isValid(int r, int c) {',
+            '    if (r < 0 || r >= R || c < 0 || c >= C) return false;',
+            '    if (grid[r][c] == \'#\') return false;',
+            '    if (dist[r][c] != -1) return false;',
+            '    return true;',
+            '}',
+            '',
+            'int bfs_grid(int startR, int startC, int endR, int endC) {',
+            '    // Запълваме dist[i][j] = -1 ...',
+            '    queue<pair<int, int>> q;',
+            '    dist[startR][startC] = 0;',
+            '    q.push({startR, startC});',
+            '',
+            '    while (!q.empty()) {',
+            '        pair<int, int> cur = q.front(); q.pop();',
+            '        int r = cur.first, c = cur.second;',
+            '        if (r == endR && c == endC) return dist[r][c];',
+            '',
+            '        for (int dir = 0; dir < 4; dir++) {',
+            '            int nr = r + dx[dir], nc = c + dy[dir];',
+            '            if (isValid(nr, nc)) {',
+            '                dist[nr][nc] = dist[r][c] + 1;',
+            '                q.push({nr, nc});',
+            '            }',
+            '        }',
+            '    }',
+            '    return -1;',
+            '}'
+        ];
+
+        const rawMaze = [
+            "S..#..",
+            ".#.#..",
+            ".#....",
+            ".###.#",
+            "...#E."
+        ];
+        const dirNames = ['Нагоре (-1,0)', 'Надолу (+1,0)', 'Наляво (0,-1)', 'Надясно (0,+1)'];
+        let t3Steps = [];
+        let t3Idx = 0;
+        let t3Timer = null;
+
+        function buildT3() {
+            const R = 5, C = 6;
+            const dist = Array.from({ length: R }, () => Array(C).fill(-1));
+            const par = Array.from({ length: R }, () => Array(C).fill(null));
+            const dx = [-1, 1, 0, 0], dy = [0, 0, -1, 1];
+            const q = [];
+            t3Steps = [];
+
+            const cloneD = () => dist.map(row => [...row]);
+
+            dist[0][0] = 0;
+            q.push([0, 0]);
+            t3Steps.push({
+                line: 15, rc: '(0, 0)', dir: '-', nrc: '-', d: 0,
+                dist: cloneD(), q: q.map(x => [...x]), cur: [0, 0], probe: null, winPath: [], out: '',
+                exp: 'Начало от клетка <code>S (0, 0)</code>: задаваме <code>dist[0][0] = 0</code> и вкарваме двойката <code>{0, 0}</code> в опашката.'
+            });
+
+            while (q.length > 0) {
+                const [r, c] = q.shift();
+                if (r === 4 && c === 4) {
+                    const winP = [];
+                    let cr = [4, 4];
+                    while (cr) { winP.push(cr[0] + ',' + cr[1]); cr = par[cr[0]][cr[1]]; }
+                    t3Steps.push({
+                        line: 20, rc: '(4, 4) == E!', dir: 'Успех!', nrc: '-', d: dist[r][c],
+                        dist: cloneD(), q: q.map(x => [...x]), cur: [r, c], probe: null, winPath: winP, out: String(dist[r][c]),
+                        exp: '🏁 Извадихме самата крайна клетка <strong>E (4, 4)</strong> от опашката! Веднага връщаме гарантирано минималното време: <strong>dist[4][4] = ' + dist[r][c] + ' секунди</strong>!'
+                    });
+                    break;
+                }
+
+                const added = [];
+                for (let dir = 0; dir < 4; dir++) {
+                    const nr = r + dx[dir], nc = c + dy[dir];
+                    if (nr >= 0 && nr < R && nc >= 0 && nc < C && rawMaze[nr][nc] !== '#' && dist[nr][nc] === -1) {
+                        dist[nr][nc] = dist[r][c] + 1;
+                        par[nr][nc] = [r, c];
+                        q.push([nr, nc]);
+                        added.push({ nr, nc, dirName: dirNames[dir] });
+                    }
+                }
+
+                t3Steps.push({
+                    line: added.length ? 25 : 18,
+                    rc: '(' + r + ', ' + c + ')',
+                    dir: added.length ? (added.length + ' валидни') : 'задънена',
+                    nrc: added.length ? added.map(a => '(' + a.nr + ',' + a.nc + ')').join(' ') : 'няма нови',
+                    d: dist[r][c],
+                    dist: cloneD(), q: q.map(x => [...x]), cur: [r, c],
+                    probe: added.map(a => a.nr + ',' + a.nc), winPath: [], out: '',
+                    exp: added.length
+                        ? ('От клетка <strong>(' + r + ', ' + c + ')</strong> [dist=' + dist[r][c] + '] цикълът <code>dir = 0..3</code> открива и добавя в опашката с <code>dist = ' + (dist[r][c] + 1) + '</code>: ' + added.map(a => '<code>(' + a.nr + ',' + a.nc + ')</code> [' + a.dirName + ']').join(', ') + '.')
+                        : ('От клетка <strong>(' + r + ', ' + c + ')</strong> [dist=' + dist[r][c] + '] всички 4 посоки са стени, извън границите или вече посетени клетки.')
+                });
+            }
+
+            t3Idx = 0;
+            renderT3();
+        }
+
+        function renderT3() {
+            const s = t3Steps[t3Idx];
+            document.getElementById('t3-lbl').innerText = 'Стъпка ' + (t3Idx + 1) + ' от ' + t3Steps.length;
+            document.getElementById('t3-rc').innerText = s.rc;
+            document.getElementById('t3-dir').innerText = s.dir;
+            document.getElementById('t3-nrc').innerText = s.nrc;
+            document.getElementById('t3-d').innerText = s.d;
+
+            let gridHtml = '';
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 6; c++) {
+                    const ch = rawMaze[r][c];
+                    const key = r + ',' + c;
+                    const dVal = s.dist[r][c];
+                    let cls = 'e-cell';
+                    let label = '';
+
+                    if (ch === '#') {
+                        cls += ' wall';
+                        label = '#';
+                    } else {
+                        if (s.winPath.includes(key)) cls += ' win-path';
+                        else if (s.cur && s.cur[0] === r && s.cur[1] === c) cls += ' cur-pop';
+                        else if (ch === 'S') cls += ' start-node';
+                        else if (ch === 'E') cls += ' end-node';
+                        else if (dVal !== -1) cls += ' wave-visited';
+
+                        if (s.probe && s.probe.includes(key)) cls += ' probe-nb';
+
+                        if (ch === 'S') label = dVal !== -1 ? 'S:0' : 'S';
+                        else if (ch === 'E') label = dVal !== -1 ? 'E:' + dVal : 'E';
+                        else label = dVal !== -1 ? String(dVal) : '·';
+                    }
+                    gridHtml += '<div class="' + cls + '"><span>' + label + '</span><span class="rc-sub">' + r + ',' + c + '</span></div>';
+                }
+            }
+            document.getElementById('t3-grid').innerHTML = gridHtml;
+            document.getElementById('t3-q').innerHTML = formatQueueBar(s.q, p => '(' + p[0] + ',' + p[1] + ')');
+
+            renderCodeBox('t3-code', codeEscape, s.line);
+            document.getElementById('t3-out').innerText = 'Изход на екрана: ' + (s.out || '(търси изхода E...)');
+            document.getElementById('t3-exp').innerHTML = s.exp;
+
+            document.getElementById('t3-prev').disabled = (t3Idx === 0);
+            document.getElementById('t3-next').disabled = (t3Idx === t3Steps.length - 1);
+        }
+
+        function stepT3(d) {
+            t3Idx = Math.max(0, Math.min(t3Steps.length - 1, t3Idx + d));
+            renderT3();
+        }
+        function stopAutoT3() {
+            if (t3Timer) {
+                clearInterval(t3Timer);
+                t3Timer = null;
+                const btn = document.getElementById('t3-auto');
+                if (btn) btn.innerText = '▶ Автоматично';
+            }
+        }
+        function toggleAutoT3() {
+            if (t3Timer) { stopAutoT3(); return; }
+            if (t3Idx >= t3Steps.length - 1) t3Idx = 0;
+            document.getElementById('t3-auto').innerText = '⏸ Пауза';
+            t3Timer = setInterval(() => {
+                if (t3Idx < t3Steps.length - 1) {
+                    t3Idx++;
+                    renderT3();
+                } else {
+                    stopAutoT3();
+                }
+            }, 650);
+        }
+        function jumpEndT3() { stopAutoT3(); t3Idx = t3Steps.length - 1; renderT3(); }
+        function resetT3() { stopAutoT3(); t3Idx = 0; renderT3(); }
+
+        // ==========================================
+        // ТАБ 4: МНОЖЕСТВЕН СТАРТ (MULTI-SOURCE BFS)
+        // ==========================================
+        const codeMulti = [
+            'for (int i = 1; i <= n; i++) dist[i] = -1;',
+            'queue<int> q;',
+            '// Вкарваме ВСИЧКИ K източника едновременно преди цикъла:',
+            'for (int src : fire_stations) {',
+            '    dist[src] = 0;',
+            '    q.push(src);',
+            '}',
+            'while (!q.empty()) {',
+            '    int u = q.front(); q.pop();',
+            '    for (int v : adj[u]) {',
+            '        if (dist[v] == -1) {',
+            '            dist[v] = dist[u] + 1;',
+            '            q.push(v);',
+            '        }',
+            '    }',
+            '}'
+        ];
+
+        const posMulti = {
+            1: [55, 95], 2: [135, 95], 3: [215, 45], 4: [260, 145],
+            5: [305, 45], 6: [385, 95], 7: [465, 95]
+        };
+        const edgesMulti = [[1, 2], [2, 3], [2, 4], [3, 5], [4, 6], [5, 6], [6, 7]];
+        let t4Steps = [];
+        let t4Idx = 0;
+
+        function buildT4() {
+            const adj = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+            edgesMulti.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+            const dist = { 1: -1, 2: -1, 3: -1, 4: -1, 5: -1, 6: -1, 7: -1 };
+            const srcOwner = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+            const q = [];
+            t4Steps = [];
+
+            dist[1] = 0; dist[7] = 0;
+            srcOwner[1] = 1; srcOwner[7] = 2;
+            q.push(1); q.push(7);
+
+            t4Steps.push({
+                line: 6, u: '1 и 7', maxD: 0, q: [...q], dist: { ...dist }, own: { ...srcOwner },
+                exp: 'Поставяме <strong>и двете пожарни станции (град 1 и град 7)</strong> в опашката едновременно с <code>dist[1] = 0</code> и <code>dist[7] = 0</code>!'
+            });
+
+            let mx = 0;
+            while (q.length > 0) {
+                const u = q.shift();
+                for (const v of adj[u]) {
+                    if (dist[v] === -1) {
+                        dist[v] = dist[u] + 1;
+                        srcOwner[v] = srcOwner[u];
+                        if (dist[v] > mx) mx = dist[v];
+                        q.push(v);
+                    }
+                }
+                t4Steps.push({
+                    line: 12, u: u, maxD: mx, q: [...q], dist: { ...dist }, own: { ...srcOwner },
+                    exp: 'Обработваме град <strong>u = ' + u + '</strong> (вълна от станция ' + (srcOwner[u] === 1 ? '1 [зелена]' : '7 [синя]') + ') и разширяваме към свободните му съседи.'
+                });
+            }
+
+            t4Steps.push({
+                line: 16, u: 'Край', maxD: mx, q: [], dist: { ...dist }, own: { ...srcOwner },
+                exp: '✅ Само с <strong>един BFS за O(N + M)</strong> всеки град получи точното си разстояние до най-близката пожарна станция!'
+            });
+
+            t4Idx = 0;
+            renderT4();
+        }
+
+        function renderT4() {
+            const s = t4Steps[t4Idx];
+            document.getElementById('t4-lbl').innerText = 'Стъпка ' + (t4Idx + 1) + ' от ' + t4Steps.length;
+            document.getElementById('t4-u').innerText = s.u;
+            document.getElementById('t4-max').innerText = 'dist = ' + s.maxD;
+
+            let svgHtml = '';
+            edgesMulti.forEach(([u, v]) => {
+                const [x1, y1] = posMulti[u], [x2, y2] = posMulti[v];
+                svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#334155" stroke-width="3"/>';
+            });
+            for (let i = 1; i <= 7; i++) {
+                const [x, y] = posMulti[i];
+                const ow = s.own[i];
+                let stroke = ow === 1 ? '#10b981' : (ow === 2 ? '#3b82f6' : '#64748b');
+                let fill = ow ? '#0f172a' : '#1e293b';
+                if (s.u === i) { fill = '#92400e'; stroke = '#f59e0b'; }
+                svgHtml += '<circle cx="' + x + '" cy="' + y + '" r="20" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.4"/>' +
+                    '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="13">' + i + '</text>';
+            }
+            document.getElementById('t4-svg').innerHTML = svgHtml;
+            document.getElementById('t4-q').innerHTML = formatQueueBar(s.q);
+
+            let dHtml = '';
+            for (let i = 1; i <= 7; i++) {
+                dHtml += '<div class="vis-badge ' + (s.dist[i] !== -1 ? 'on' : '') + '">d[' + i + ']=' + s.dist[i] + '</div>';
+            }
+            document.getElementById('t4-dist').innerHTML = dHtml;
+            renderCodeBox('t4-code', codeMulti, s.line);
+            document.getElementById('t4-exp').innerHTML = s.exp;
+
+            document.getElementById('t4-prev').disabled = (t4Idx === 0);
+            document.getElementById('t4-next').disabled = (t4Idx === t4Steps.length - 1);
+        }
+        function stepT4(d) { t4Idx = Math.max(0, Math.min(t4Steps.length - 1, t4Idx + d)); renderT4(); }
+        function resetT4() { t4Idx = 0; renderT4(); }
+
+        // ==========================================
+        // ТАБ 5: ЧЕСТИ КАПАНИ ПРИ BFS
+        // ==========================================
+        function showBfsBug(num) {
+            [1, 2, 3].forEach(k => {
+                document.getElementById('bug-b' + k).className = (k === num) ? '' : 'btn-slate';
+            });
+            const svg = document.getElementById('bug-svg');
+
+            if (num === 1) {
+                svg.innerHTML =
+                    '<line x1="110" y1="98" x2="250" y2="42" stroke="#10b981" stroke-width="3.2"/>' +
+                    '<line x1="110" y1="98" x2="250" y2="154" stroke="#10b981" stroke-width="3.2"/>' +
+                    '<line x1="250" y1="42" x2="395" y2="98" stroke="#ef4444" stroke-width="4"/>' +
+                    '<line x1="250" y1="154" x2="395" y2="98" stroke="#ef4444" stroke-width="4"/>' +
+                    '<circle cx="110" cy="98" r="21" fill="#064e3b" stroke="#10b981" stroke-width="3"/><text x="110" y="103" text-anchor="middle" fill="#fff" font-weight="800">1</text>' +
+                    '<circle cx="250" cy="42" r="21" fill="#1e293b" stroke="#3b82f6" stroke-width="3"/><text x="250" y="47" text-anchor="middle" fill="#fff" font-weight="800">2</text>' +
+                    '<circle cx="250" cy="154" r="21" fill="#1e293b" stroke="#3b82f6" stroke-width="3"/><text x="250" y="159" text-anchor="middle" fill="#fff" font-weight="800">3</text>' +
+                    '<circle cx="395" cy="98" r="23" fill="#450a0a" stroke="#ef4444" stroke-width="3.5"/><text x="395" y="103" text-anchor="middle" fill="#fca5a5" font-weight="800">4 (&times;2!)</text>';
+
+                renderCodeBox('bug-code', [
+                    'while (!q.empty()) {',
+                    '    int u = q.front(); q.pop();',
+                    '    visited[u] = true; // ГРЕШКА: твърде късно маркиране!',
+                    '    for (int v : adj[u])',
+                    '        if (!visited[v]) q.push(v); // Връх 4 се добавя И от 2, И от 3!',
+                    '}'
+                ], 3);
+                document.getElementById('bug-exp').innerHTML =
+                    '🚨 <strong>Резултат: TLE / MLE!</strong> Понеже връх <code>4</code> не е маркиран веднага при първото си влизане от връх <code>2</code>, връх <code>3</code> също го вижда като непосетен и го вкарва втори път! В решетка <code>1000 &times; 1000</code> този капан дублира клетките милиони пъти!';
+            } else if (num === 2) {
+                svg.innerHTML =
+                    '<line x1="125" y1="135" x2="260" y2="42" stroke="#f59e0b" stroke-width="4.5"/>' +
+                    '<line x1="260" y1="42" x2="395" y2="135" stroke="#f59e0b" stroke-width="4.5"/>' +
+                    '<line x1="125" y1="135" x2="395" y2="135" stroke="#10b981" stroke-width="4.5" stroke-dasharray="7,4"/>' +
+                    '<circle cx="125" cy="135" r="21" fill="#064e3b" stroke="#10b981" stroke-width="3"/><text x="125" y="140" text-anchor="middle" fill="#fff" font-weight="800">1</text>' +
+                    '<circle cx="260" cy="42" r="21" fill="#92400e" stroke="#f59e0b" stroke-width="3"/><text x="260" y="47" text-anchor="middle" fill="#fff" font-weight="800">2</text>' +
+                    '<circle cx="395" cy="135" r="21" fill="#064e3b" stroke="#10b981" stroke-width="3"/><text x="395" y="140" text-anchor="middle" fill="#fff" font-weight="800">3</text>' +
+                    '<text x="260" y="165" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="13" font-weight="700">BFS: 1 &rarr; 3 (дълж. 1) | DFS: 1 &rarr; 2 &rarr; 3 (дълж. 2)</text>';
+
+                renderCodeBox('bug-code', [
+                    '// Триъгълник 1-2, 2-3, 1-3 (търсим най-къс път от 1 до 3):',
+                    '// DFS влиза в adj[1][0] == 2 и веднага отива в 3 -> връща дължина 2 (ГРЕШНО!)',
+                    '// BFS проверява цялото Ниво 1 ({2, 3}) и намира реброто 1 -> 3 с дължина 1!'
+                ], 2);
+                document.getElementById('bug-exp').innerHTML =
+                    '🚨 <strong>Резултат: Wrong Answer (WA)!</strong> DFS се гмурка дълбоко по първия срещнат съсед, без да знае дали директно до старта няма пряк път. За най-къс път в непретеглен граф винаги използвайте <strong>BFS</strong>!';
+            } else {
+                svg.innerHTML =
+                    '<rect x="195" y="65" width="130" height="65" rx="8" fill="#92400e" stroke="#f59e0b" stroke-width="3"/>' +
+                    '<text x="260" y="103" text-anchor="middle" fill="#fef08a" font-family="Consolas" font-weight="800" font-size="15">grid[r][c]</text>' +
+                    '<text x="260" y="34" text-anchor="middle" fill="#93c5fd" font-family="Consolas" font-size="13">&uarr; Нагоре: r - 1 (НЕ c + 1!)</text>' +
+                    '<text x="260" y="168" text-anchor="middle" fill="#93c5fd" font-family="Consolas" font-size="13">&darr; Надолу: r + 1</text>' +
+                    '<text x="95" y="103" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="13">&larr; c - 1</text>' +
+                    '<text x="425" y="103" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="13">c + 1 &rarr;</text>';
+
+                renderCodeBox('bug-code', [
+                    '// ПРАВИЛНО в C++ матрица grid[R][C]:',
+                    '// r е РЕДЪТ (0 е най-горе, R-1 е най-долу)',
+                    '// c е КОЛОНАТА (0 е най-вляво, C-1 е най-вдясно)',
+                    'if (r < 0 || r >= R || c < 0 || c >= C) return false;'
+                ], 4);
+                document.getElementById('bug-exp').innerHTML =
+                    '🚨 <strong>Внимание с границите <code>R</code> и <code>C</code>!</strong> При правоъгълна матрица (напр. <code>5 &times; 6</code>) размяната на <code>R</code> и <code>C</code> в проверката <code>isValid(r, c)</code> реже валидни колони или чете извън масива!';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildT1();
+            buildT2();
+            buildT3();
+            buildT4();
+            showBfsBug(1);
+        });
+    </script>
+</body>
+
+</html>
