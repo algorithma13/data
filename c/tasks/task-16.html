@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача: Карти (COCI 2026 – 1) - Algorithma 13</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --danger: #ef4444;
+            --purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #0f172a;
+            --panel-bg: #162032;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background-color: rgba(11, 17, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--accent); }
+        .logo svg { width: 24px; height: 24px; color: var(--accent); }
+
+        .header-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.38);
+            padding: 0.3rem 0.95rem;
+            border-radius: 1.25rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-controls a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.94rem;
+            font-weight: 600;
+            margin-left: 1.25rem;
+            transition: color 0.2s;
+        }
+
+        .nav-controls a:hover {
+            color: var(--emerald);
+        }
+
+        /* ДВУПАНЕЛЕН КОНТЕЙНЕР С ТОЧНО ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) */
+        .lesson-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        .left-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            padding: 2.2rem 2.4rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            scroll-behavior: smooth;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 10px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .resizer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(59, 130, 246, 0.4);
+            transition: background-color 0.2s;
+        }
+
+        .resizer::after {
+            content: '||';
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background-color: var(--bg-secondary);
+            padding: 6px 0;
+            z-index: 1;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .resizer:hover::before, .resizer.dragging::before {
+            background-color: #fff;
+        }
+
+        .resizer:hover::after, .resizer.dragging::after {
+            color: #fff;
+            background-color: var(--accent);
+        }
+
+        .right-panel {
+            width: calc(50% - 5px);
+            min-width: 280px;
+            max-width: calc(78% - 5px);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* ТИПОГРАФИЯ В ЛЕВИЯ ПАНЕЛ */
+        .task-header {
+            margin-bottom: 1.85rem;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+            padding-bottom: 1.35rem;
+        }
+
+        .task-origin-tag {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.2rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.65rem;
+        }
+
+        .task-header h1 {
+            font-size: 2.05rem;
+            color: var(--text-main);
+            margin-bottom: 0.85rem;
+            line-height: 1.25;
+        }
+
+        .task-header h1 span {
+            color: #60a5fa;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1.15rem;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-family: 'Consolas', monospace;
+            background: var(--code-bg);
+            padding: 0.8rem 1rem;
+            border-radius: 0.55rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .section-block {
+            margin-bottom: 2.3rem;
+            padding-bottom: 1.45rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin: 1.2rem 0 0.95rem 0;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.26rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin: 0;
+        }
+
+        h3 {
+            font-size: 1.04rem;
+            color: #93c5fd;
+            margin: 1.1rem 0 0.45rem 0;
+        }
+
+        p {
+            margin-bottom: 0.9rem;
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        ul, ol {
+            margin-bottom: 1.1rem;
+            padding-left: 1.45rem;
+            color: #cbd5e1;
+        }
+
+        li { margin-bottom: 0.42rem; }
+
+        .math-var {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-style: italic;
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .prog-name {
+            font-family: 'Consolas', monospace;
+            background-color: var(--code-bg);
+            padding: 0.12rem 0.42rem;
+            border-radius: 0.28rem;
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            font-size: 0.92rem;
+        }
+
+        .note-box {
+            background-color: rgba(59, 130, 246, 0.09);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.2rem;
+            border-radius: 0 0.55rem 0.55rem 0;
+            margin: 1.1rem 0;
+        }
+
+        .note-box.amber {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--amber);
+        }
+
+        .note-box.emerald {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--emerald);
+        }
+
+        .note-box h4 {
+            color: #93c5fd;
+            margin-bottom: 0.35rem;
+            font-size: 0.97rem;
+        }
+
+        .note-box.amber h4 { color: #fcd34d; }
+        .note-box.emerald h4 { color: #6ee7b7; }
+
+        .btn-try-right {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            padding: 0.32rem 0.78rem;
+            border-radius: 0.45rem;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-try-right:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        /* ТАБЛИЦА ЗА ПОДЗАДАЧИ */
+        table.subtask-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.85rem 0 1.1rem 0;
+            background-color: var(--code-bg);
+            border-radius: 0.55rem;
+            overflow: hidden;
+            font-size: 0.88rem;
+            border: 1px solid var(--border);
+        }
+
+        table.subtask-table th, table.subtask-table td {
+            padding: 0.65rem 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.subtask-table th {
+            background-color: rgba(15, 23, 42, 0.95);
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        table.subtask-table tr:last-child td { border-bottom: none; }
+
+        .pts-pill {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.12rem 0.55rem;
+            border-radius: 1rem;
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        /* ПРИМЕРНИ КАРТИ В ЛЕВИЯ ПАНЕЛ */
+        .sample-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 0.7rem;
+            padding: 1rem 1.15rem;
+            margin-bottom: 1rem;
+        }
+
+        .sample-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .sample-card-head strong {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        .io-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .io-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.45rem;
+            padding: 0.6rem 0.8rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.86rem;
+            white-space: pre;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .io-lbl {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.03em;
+        }
+
+        /* ВИЗУАЛНИ АКОРДЕОНИ С АЛГОРИТМИЧНИ НАСОКИ (БЕЗ КОД) */
+        details.hint-step {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.7rem;
+            margin-bottom: 0.9rem;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        details.hint-step[open] {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        details.hint-step summary {
+            padding: 0.9rem 1.15rem;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        details.hint-step summary:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .hint-tag {
+            font-size: 0.72rem;
+            padding: 0.16rem 0.55rem;
+            border-radius: 1rem;
+            background: rgba(168, 85, 247, 0.18);
+            color: #d8b4fe;
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            font-weight: 700;
+            margin-left: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .hint-body {
+            padding: 1rem 1.2rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.94rem;
+            color: #cbd5e1;
+        }
+
+        .mini-visual-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin: 0.75rem 0;
+        }
+
+        .mini-vis-panel {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.55rem;
+            padding: 0.75rem 0.9rem;
+        }
+
+        .mini-vis-panel h5 {
+            font-size: 0.86rem;
+            margin-bottom: 0.35rem;
+        }
+
+        /* ДЕСЕН ПАНЕЛ: ТАБОВЕ И СИМУЛАТОРИ */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.42rem;
+            padding: 0.8rem 1.15rem;
+            background-color: rgba(11, 17, 32, 0.9);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.82rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 2px 12px rgba(59, 130, 246, 0.35);
+        }
+
+        .tabs-content {
+            flex: 1;
+            padding: 1.15rem 1.4rem;
+            overflow-y: auto;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .vis-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.95rem;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .vis-title {
+            font-size: 1.03rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ТАБЛО С ПОКАЗАТЕЛИ В СИМУЛАТОРА */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 0.4rem;
+            border-radius: 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stat-cell {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.38rem 0.45rem;
+            border-radius: 0.42rem;
+            text-align: center;
+        }
+
+        .stat-lbl {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #60a5fa;
+            font-family: 'Consolas', monospace;
+            margin-top: 1px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: rgba(11, 17, 32, 0.55);
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.55rem;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.42rem 0.82rem;
+            border: none;
+            border-radius: 0.42rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        button:hover:not(:disabled) { background: var(--accent-hover); }
+        button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+
+        .btn-emerald { background-color: var(--emerald); color: #04130d; }
+        .btn-emerald:hover:not(:disabled) { background-color: #059669; color: #fff; }
+
+        .btn-amber { background-color: var(--amber); color: #111827; }
+        .btn-amber:hover:not(:disabled) { background-color: #d97706; color: #fff; }
+
+        .btn-slate { background-color: #334155; color: #cbd5e1; }
+        .btn-slate:hover:not(:disabled) { background-color: #475569; color: #fff; }
+
+        .btn-slate.active-preset {
+            background-color: rgba(59, 130, 246, 0.24);
+            color: #93c5fd;
+            border: 1px solid #60a5fa;
+        }
+
+        input[type="range"] {
+            accent-color: var(--emerald);
+            cursor: pointer;
+            width: 150px;
+        }
+
+        input[type="text"] {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.38rem 0.65rem;
+            border-radius: 0.4rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            flex: 1;
+            min-width: 180px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        /* ТАБ 1: ФИЗИЧЕСКИ КАРТИ НА МАСАТА */
+        .felt-table {
+            background: radial-gradient(circle at 50% 40%, #122238 0%, #09101d 100%);
+            border: 1px solid var(--border);
+            border-radius: 0.8rem;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .cards-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .play-card {
+            width: 108px;
+            min-height: 136px;
+            background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #475569;
+            border-radius: 0.75rem;
+            padding: 0.55rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .play-card:hover:not(.in-deck) {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+        }
+
+        .play-card.duplicate-warn {
+            border-style: dashed;
+        }
+
+        .play-card.in-deck {
+            opacity: 0.33;
+            cursor: default;
+            filter: grayscale(0.65);
+            border-style: dotted;
+        }
+
+        .card-idx {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dup-tag {
+            font-size: 0.6rem;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            padding: 0.05rem 0.32rem;
+            border-radius: 0.25rem;
+        }
+
+        .face-up-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            margin: 0.3rem 0;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .face-down-info {
+            width: 100%;
+            background: rgba(11, 17, 32, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.42rem;
+            padding: 0.22rem 0.4rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mini-color-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 4px;
+            border-radius: 999px;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            font-size: 0.7rem;
+            color: #fff;
+        }
+
+        .visible-palette-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            padding-top: 0.65rem;
+            border-top: 1px dashed var(--border);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* ЛЕНТА С ИЗХОДНИЯ МАСИВ ЗА k = 1..n */
+        .prefix-strip {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .prefix-box {
+            min-width: 54px;
+            background: var(--code-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 0.48rem;
+            padding: 0.3rem 0.45rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: 'Consolas', monospace;
+        }
+
+        .prefix-box:hover {
+            border-color: #60a5fa;
+        }
+
+        .prefix-box.active-k {
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .prefix-box .pk-lbl {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .prefix-box .pk-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        /* ТАБ 2: SVG ГРАФ НА ЦВЕТОВЕТЕ */
+        .svg-stage {
+            background: #070d19;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.65rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        svg.color-graph-svg {
+            width: 100%;
+            max-width: 540px;
+            height: 290px;
+            user-select: none;
+        }
+
+        .comp-cards-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .comp-summary-item {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.6rem;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.83rem;
+        }
+
+        .comp-summary-item.is-tree {
+            border-left: 4px solid var(--amber);
+        }
+
+        .comp-summary-item.is-sat {
+            border-left: 4px solid var(--emerald);
+        }
+
+        /* ТАБ 3: ДИНАМИЧНИ ОСТРОВИ (DSU СИМУЛАЦИЯ БЕЗ КОД) */
+        .islands-stage {
+            background: #080f1d;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            min-height: 175px;
+        }
+
+        .islands-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+
+        .island-box {
+            background: rgba(30, 41, 59, 0.75);
+            border: 2px solid var(--border);
+            border-radius: 0.8rem;
+            padding: 0.75rem 0.95rem;
+            min-width: 155px;
+            transition: all 0.25s;
+        }
+
+        .island-box.tree-island {
+            border-color: rgba(245, 158, 11, 0.6);
+            background: rgba(245, 158, 11, 0.07);
+        }
+
+        .island-box.sat-island {
+            border-color: rgba(16, 185, 129, 0.65);
+            background: rgba(16, 185, 129, 0.09);
+        }
+
+        .island-box.just-touched {
+            box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+            transform: scale(1.03);
+        }
+
+        .island-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.73rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .island-nodes {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.45rem;
+        }
+
+        .island-foot {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-family: 'Consolas', monospace;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-top: 0.35rem;
+        }
+
+        .explain-box {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 0.85rem 1.05rem;
+            border-radius: 0.55rem;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-left: 4px solid var(--accent);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .explain-box.gain-one {
+            background: rgba(16, 185, 129, 0.11);
+            border-color: rgba(16, 185, 129, 0.38);
+            border-left-color: var(--emerald);
+        }
+
+        .explain-box.gain-zero {
+            background: rgba(245, 158, 11, 0.11);
+            border-color: rgba(245, 158, 11, 0.38);
+            border-left-color: var(--amber);
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: var(--bg-primary);
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            margin: 0;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 1020px) {
+            .header-center-badge { position: static; transform: none; }
+        }
+
+        @media (max-width: 920px) {
+            body { height: auto; overflow: auto; }
+            .lesson-container { flex-direction: column; }
+            .left-panel, .right-panel { width: 100% !important; max-width: 100% !important; }
+            .resizer { display: none; }
+            .stats-bar, .io-grid, .mini-visual-row { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-5E409LEYXB');
+</script>
+
+<body>
+
+    <header>
+        <a href="../../index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="header-center-badge">Школа МГ &bull; COCI 2026 – Кръг 1</span>
+        <div class="nav-controls">
+            <a href="../../group-c.html">&larr; Към Група C</a>
+        </div>
+    </header>
+
+    <div class="lesson-container" id="lesson-container">
+
+        <!-- =======================================================
+             ЛЯВ ПАНЕЛ: УСЛОВИЕ, ПОДЗАДАЧИ, ПРИМЕРИ И ВИЗУАЛНИ НАСОКИ
+        ======================================================== -->
+        <div class="left-panel" id="left-panel">
+
+            <div class="task-header">
+                <span class="task-origin-tag">Задача 1 &bull; COCI 2026 – 1</span>
+                <h1>Карти <span>(cards)</span></h1>
+                <div class="task-meta">
+                    <div>⏱️ <strong>Време:</strong> 1.0 сек.</div>
+                    <div>💾 <strong>Памет:</strong> 512 MB</div>
+                    <div>📄 <strong>Програма:</strong> cards</div>
+                </div>
+            </div>
+
+            <!-- УСЛОВИЕ НА ЗАДАЧАТА -->
+            <div class="section-block">
+                <div class="section-head">
+                    <h2>Условие на задачата</h2>
+                    <button class="btn-try-right" onclick="switchTab(1)">🃏 Пробвай картите вдясно &rarr;</button>
+                </div>
+
+                <p>Луция има <span class="math-var">n</span> карти, подредени в редица. Всяка карта има две страни, оцветени в по един цвят: едната страна на <span class="math-var">i</span>-тата карта е с цвят <span class="math-var">A<sub>i</sub></span>, а другата страна е с цвят <span class="math-var">B<sub>i</sub></span>. Цветовете са номерирани с цели положителни числа, като е възможно двете страни на една карта да са с един и същ цвят (<span class="math-var">A<sub>i</sub></span> = <span class="math-var">B<sub>i</sub></span>).</p>
+
+                <p>Луция поставя карти върху масата и за всяка карта избира коя нейна страна да гледа нагоре. По този начин от всяка поставена карта се вижда точно един цвят. Луция иска на масата да се виждат <strong>възможно най-много различни цветове</strong>.</p>
+
+                <p>Тъй като тя все още не е решила колко карти ще постави на масата, иска да знае отговора за всеки възможен брой. Напишете програма <span class="prog-name">cards</span>, която за всяко <span class="math-var">k</span> от 1 до <span class="math-var">n</span> намира най-големия възможен брой различни цветове, които могат да се виждат на масата, ако Луция постави <strong>само първите <span class="math-var">k</span> карти</strong>.</p>
+
+                <div class="note-box amber">
+                    <h4>⚠️ Ключова особеност в условието</h4>
+                    <p style="margin: 0;">За всяко <span class="math-var">k</span> страните на картите се избират <strong>независимо</strong> — една и съща карта може да бъде поставена с различна страна нагоре за различните стойности на <span class="math-var">k</span>!</p>
+                </div>
+
+                <h3>Вход</h3>
+                <p>От първия ред на стандартния вход се въвежда едно положително цяло число <span class="math-var">n</span> — броят на картите.<br>
+                На <span class="math-var">i</span>-тия от следващите <span class="math-var">n</span> реда са зададени по две цели положителни числа <span class="math-var">A<sub>i</sub></span> и <span class="math-var">B<sub>i</sub></span>, разделени с интервал — цветовете от двете страни на <span class="math-var">i</span>-тата карта.</p>
+
+                <h3>Изход</h3>
+                <p>На единствения ред на стандартния изход изведете <span class="math-var">n</span> цели числа, разделени с по един интервал. <span class="math-var">k</span>-тото число трябва да е равно на максималния брой различни цветове, които могат да се виждат на масата, ако върху нея са поставени само първите <span class="math-var">k</span> карти.</p>
+
+                <h3>Ограничения</h3>
+                <ul>
+                    <li>1 &le; <span class="math-var">n</span> &le; 100 000</li>
+                    <li>1 &le; <span class="math-var">A<sub>i</sub></span>, <span class="math-var">B<sub>i</sub></span> &le; 100 000</li>
+                </ul>
+            </div>
+
+            <!-- ОЦЕНЯВАНЕ И ПОДЗАДАЧИ -->
+            <div class="section-block">
+                <h2>Оценяване и подзадачи</h2>
+                <table class="subtask-table">
+                    <thead>
+                        <tr>
+                            <th>Подзадача</th>
+                            <th>Точки</th>
+                            <th>Допълнителни ограничения</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td><span class="pts-pill">19 т.</span></td>
+                            <td><span class="math-var">n</span> &le; 10</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td><span class="pts-pill">24 т.</span></td>
+                            <td>Общо върху всички карти се срещат най-много 5 различни цвята.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td><span class="pts-pill">30 т.</span></td>
+                            <td><span class="math-var">n</span> &le; 1000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td><span class="pts-pill">27 т.</span></td>
+                            <td>Няма допълнителни ограничения (<span class="math-var">n</span> &le; 100 000).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ПРИМЕРНИ ТЕСТОВЕ -->
+            <div class="section-block">
+                <h2>Примери</h2>
+
+                <div class="sample-card">
+                    <div class="sample-card-head">
+                        <strong>Пример 1 (4 карти с 3 общи цвята)</strong>
+                        <button class="btn-try-right" onclick="loadSample(0)">▶ Зареди Пример 1 вдясно</button>
+                    </div>
+                    <div class="io-grid">
+                        <div class="io-box"><div class="io-lbl">Примерен вход</div>4
+1 2
+3 2
+1 3
+3 3</div>
+                        <div class="io-box"><div class="io-lbl">Изход за примера</div>1 2 3 3</div>
+                    </div>
+                </div>
+
+                <div class="sample-card">
+                    <div class="sample-card-head">
+                        <strong>Пример 2 (Едноцветни и повтарящи се карти)</strong>
+                        <button class="btn-try-right" onclick="loadSample(1)">▶ Зареди Пример 2 вдясно</button>
+                    </div>
+                    <div class="io-grid">
+                        <div class="io-box"><div class="io-lbl">Примерен вход</div>6
+5 5
+5 5
+7 5
+2 9
+9 2
+2 9</div>
+                        <div class="io-box"><div class="io-lbl">Изход за примера</div>1 1 2 3 4 4</div>
+                    </div>
+                </div>
+
+                <div class="sample-card">
+                    <div class="sample-card-head">
+                        <strong>Пример 3 (Необходимост от обръщане на стара карта)</strong>
+                        <button class="btn-try-right" onclick="loadSample(2)">▶ Зареди Пример 3 вдясно</button>
+                    </div>
+                    <div class="io-grid">
+                        <div class="io-box"><div class="io-lbl">Примерен вход</div>5
+4 4
+4 1
+3 2
+2 4
+1 1</div>
+                        <div class="io-box"><div class="io-lbl">Изход за примера</div>1 2 3 4 4</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВИЗУАЛНИ АЛГОРИТМИЧНИ ПОДСКАЗКИ (БЕЗ КОД) -->
+            <div class="section-block" style="border-bottom: none; margin-bottom: 0.5rem;">
+                <div class="section-head">
+                    <h2>Визуални насоки към алгоритмичната идея</h2>
+                </div>
+                <p style="font-size: 0.93rem; color: var(--text-muted);">Отваряйте подсказките една по една само след като сте експериментирали с картите в десния панел!</p>
+
+                <!-- ПОДСКАЗКА 1 -->
+                <details class="hint-step">
+                    <summary>
+                        <span>💡 Стъпка 1: Защо „алчното“ оставяне на старите карти не работи?</span>
+                        <span class="hint-tag">Наблюдение</span>
+                    </summary>
+                    <div class="hint-body">
+                        <p>Разгледайте <strong>Пример 3</strong> при прехода от <span class="math-var">k</span> = 3 към <span class="math-var">k</span> = 4:</p>
+                        <ul style="margin-bottom: 0.5rem;">
+                            <li>При <span class="math-var">k</span> = 3 имаме картите <strong>(4, 4), (4, 1), (3, 2)</strong>. Ако сложим нагоре цветовете <strong>4, 1 и 2</strong>, виждаме 3 различни цвята.</li>
+                            <li>На стъпка <span class="math-var">k</span> = 4 идва картата <strong>(2, 4)</strong>. И двата ѝ цвята (2 и 4) вече са на масата! Ако не пипаме старите карти, ще си помислим, че отговорът остава 3.</li>
+                            <li>Но ако <strong>обърнем Карта #3 от 2 на 3</strong>, тогава Карта #4 може спокойно да покаже цвят <strong>2</strong> и на масата се появяват <strong>4 различни цвята: {1, 2, 3, 4}</strong>!</li>
+                        </ul>
+                        <p style="margin: 0; color: #fcd34d;">Извод: Трябва ни модел, който вижда връзките между цветовете като цялостна мрежа, без да въртим бавно обръщане назад при всяка нова карта.</p>
+                    </div>
+                </details>
+
+                <!-- ПОДСКАЗКА 2 -->
+                <details class="hint-step">
+                    <summary>
+                        <span>🕸️ Стъпка 2: Скритият граф — какво са върховете и какво са ребрата?</span>
+                        <span class="hint-tag">Графов модел</span>
+                    </summary>
+                    <div class="hint-body">
+                        <p>Направете ключовата смяна на гледната точка (вижте я на живо в <strong>Таб 2 вдясно</strong>):</p>
+                        <ul>
+                            <li>Всеки <strong>цвят</strong> е <strong>връх</strong> (кръгче) в граф.</li>
+                            <li>Всяка <strong>карта (<span class="math-var">A<sub>i</sub></span>, <span class="math-var">B<sub>i</sub></span>)</strong> е <strong>ребро</strong>, свързващо върха <span class="math-var">A<sub>i</sub></span> с върха <span class="math-var">B<sub>i</sub></span>.</li>
+                            <li>Изборът коя страна на картата гледа нагоре означава просто <strong>да насочим стрелка по това ребро</strong> към избрания от двата му края!</li>
+                            <li>Едноцветна карта (<span class="math-var">A<sub>i</sub></span> = <span class="math-var">B<sub>i</sub></span>) е <strong>примка</strong> (ребро от върха към самия него), а две еднакви карти са <strong>паралелни ребра</strong> (цикъл с дължина 2).</li>
+                        </ul>
+                        <button class="btn-try-right" onclick="switchTab(2)">Отвори Таб 2: Граф на цветовете &rarr;</button>
+                    </div>
+                </details>
+
+                <!-- ПОДСКАЗКА 3 -->
+                <details class="hint-step">
+                    <summary>
+                        <span>🌳 Стъпка 3: Дърво срещу Цикъл — колко цвята може да покрие една компонента?</span>
+                        <span class="hint-tag">Подзадача 3 (73 т.)</span>
+                    </summary>
+                    <div class="hint-body">
+                        <p>Разделете графа на цветовете на отделни <strong>свързани компоненти</strong> („острови“, между които няма общи карти). Нека една компонента съдържа <span class="math-var">V</span> на брой различни цвята и <span class="math-var">E</span> на брой карти:</p>
+                        <div class="mini-visual-row">
+                            <div class="mini-vis-panel" style="border-top: 3px solid var(--amber);">
+                                <h5 style="color: #fcd34d;">Случай А: Дърво (<span class="math-var">E</span> = <span class="math-var">V</span> &minus; 1)</h5>
+                                <p style="font-size: 0.84rem; margin: 0;">Няма нито един цикъл и нито една примка. Имаме само <span class="math-var">V</span> &minus; 1 карти за <span class="math-var">V</span> цвята! Избираме един връх за корен и насочваме всички стрелки <strong>навън от корена</strong> — покриват се точно <strong><span class="math-var">V</span> &minus; 1 цвята</strong>.</p>
+                            </div>
+                            <div class="mini-vis-panel" style="border-top: 3px solid var(--emerald);">
+                                <h5 style="color: #6ee7b7;">Случай Б: Има цикъл / примка (<span class="math-var">E</span> &ge; <span class="math-var">V</span>)</h5>
+                                <p style="font-size: 0.84rem; margin: 0;">Насочваме стрелките по цикъла в кръг, а всички останали дървесни разклонения — <strong>навън от цикъла</strong>. Покриват се <strong>всичките <span class="math-var">V</span> цвята</strong>! Компонентата е <em>наситена</em>.</p>
+                            </div>
+                        </div>
+                        <p style="margin: 0;">И двата случая се описват с една обща зависимост за всяка компонента: <strong>по-малкото от броя на цветовете <span class="math-var">V</span> и броя на картите <span class="math-var">E</span> в нея</strong>! За <span class="math-var">n</span> &le; 1000 можете да намирате компонентите с обхождане на графа (DFS / BFS) за всяко <span class="math-var">k</span>.</p>
+                    </div>
+                </details>
+
+                <!-- ПОДСКАЗКА 4 -->
+                <details class="hint-step">
+                    <summary>
+                        <span>🚀 Стъпка 4: Как да стигнем до 100 точки за n = 100 000?</span>
+                        <span class="hint-tag">Пълно решение (100 т.)</span>
+                    </summary>
+                    <div class="hint-body">
+                        <p>Вместо за всяко <span class="math-var">k</span> да строим и обхождаме графа отначало, можем да <strong>добавяме картите една по една</strong> и да обединяваме групите от цветове в движение (структура за <strong>непресичащи се множества / Union-Find</strong>, в която за всяка група помним само дали вече е <em>наситена</em> с цикъл/примка)!</p>
+                        <p>Когато поставим новата карта <span class="math-var">k</span> с цветове (<span class="math-var">u</span>, <span class="math-var">v</span>), отговорът нараства с <strong>+1</strong> почти винаги, с изключение на <strong>само два случая (+0)</strong>:</p>
+                        <ol style="margin-bottom: 0.6rem;">
+                            <li>Цветовете <span class="math-var">u</span> и <span class="math-var">v</span> вече са в <strong>една и съща група, която ВЕЧЕ е наситена</strong>.</li>
+                            <li>Цветовете <span class="math-var">u</span> и <span class="math-var">v</span> са в две различни групи, но <strong>И ДВЕТЕ групи вече са наситени</strong> (всяка вече показва 100% от цветовете си).</li>
+                        </ol>
+                        <button class="btn-try-right" onclick="switchTab(3)">Виж Стъпка 4 в действие в Таб 3 &rarr;</button>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+
+        <!-- ВЕРТИКАЛЕН РАЗДЕЛИТЕЛ (50/50) -->
+        <div class="resizer" id="resizer" title="Влачете за преоразмеряване (Двоен клик за точно 50/50)"></div>
+
+        <!-- =======================================================
+             ДЕСЕН ПАНЕЛ: 3 ИНТЕРАКТИВНИ СИМУЛАТОРА НА ОТДЕЛНИ ТАБОВЕ
+        ======================================================== -->
+        <div class="right-panel" id="right-panel">
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">1. 🃏 Масата на Луция</button>
+                <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">2. 🕸️ Граф на цветовете</button>
+                <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">3. 🧩 Динамични групи (100 т.)</button>
+            </div>
+
+            <div class="tabs-content">
+
+                <!-- ОБЩ ИЗБОР НА ПРИМЕРЕН ТЕСТ ИЛИ СОБСТВЕН ВХОД -->
+                <div class="vis-card" style="padding: 0.85rem 1rem; margin-bottom: 0.85rem;">
+                    <div class="controls" style="margin-bottom: 0.5rem;">
+                        <button class="btn-slate active-preset" id="preset-0" onclick="loadSample(0)">Пример 1 (n=4)</button>
+                        <button class="btn-slate" id="preset-1" onclick="loadSample(1)">Пример 2 (n=6)</button>
+                        <button class="btn-slate" id="preset-2" onclick="loadSample(2)">Пример 3 (n=5)</button>
+                        <button class="btn-slate" id="preset-3" onclick="loadSample(3)" title="Демонстрира сливане на две вече наситени групи (+0)">Демо: 2 наситени (+0)</button>
+                    </div>
+                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;">
+                        <input type="text" id="custom-cards-input" placeholder="Свой тест, напр.: 1 2, 2 3, 3 4, 4 2">
+                        <button class="btn-slate" onclick="applyCustomCards()">Зареди свой тест</button>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     ТАБ 1: МАСАТА НА ЛУЦИЯ (РАЗБИРАНЕ НА УСЛОВИЕТО)
+                =========================================== -->
+                <div class="tab-pane active" id="tab-1">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🃏 Интерактивна маса: Обръщай първите k карти</span>
+                            <span id="t1-status-badge" style="font-size: 0.8rem; font-family: Consolas, monospace; color: var(--emerald);">Оптимум достигнат!</span>
+                        </div>
+
+                        <div class="stats-bar">
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Първи k карти</div>
+                                <div class="stat-val" id="t1-k-val">k = 4 / 4</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Видими цветове сега</div>
+                                <div class="stat-val" id="t1-cur-distinct" style="color: var(--amber);">3</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Максимум за това k</div>
+                                <div class="stat-val" id="t1-opt-distinct" style="color: var(--emerald);">3</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Общо цветове в 1..k</div>
+                                <div class="stat-val" id="t1-total-colors">3</div>
+                            </div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" onclick="changeK(-1)" id="t1-k-prev">&minus; Намали k</button>
+                            <input type="range" id="t1-k-slider" min="1" max="4" value="4" oninput="setK(parseInt(this.value, 10))">
+                            <button class="btn-slate" onclick="changeK(1)" id="t1-k-next">+ Увеличи k</button>
+                            <button class="btn-emerald" onclick="autoOrientOptimal()">✨ Подреди оптимално за това k</button>
+                        </div>
+
+                        <!-- ЛЕНТА НА ОТГОВОРИТЕ ЗА k = 1..n -->
+                        <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-bottom: 0.3rem;">
+                            Кликнете върху кутийка за префикс <strong>k</strong> (показва максималния брой цветове за всяко k от 1 до n):
+                        </div>
+                        <div class="prefix-strip" id="t1-prefix-strip"></div>
+
+                        <!-- ИГРАЛНА МАСА С КАРТИТЕ -->
+                        <div class="felt-table">
+                            <div style="font-size: 0.76rem; color: var(--text-muted); text-align: center; margin-bottom: 0.65rem;">
+                                Кликнете върху поставена карта, за да я обърнете (<span class="math-var">A<sub>i</sub></span> &harr; <span class="math-var">B<sub>i</sub></span>):
+                            </div>
+                            <div class="cards-row" id="t1-cards-container"></div>
+                            <div class="visible-palette-bar" id="t1-visible-palette"></div>
+                        </div>
+
+                        <div class="explain-box" id="t1-explain"></div>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     ТАБ 2: ГРАФ НА ЦВЕТОВЕТЕ (ОРИЕНТИРАНЕ НА РЕБРА)
+                =========================================== -->
+                <div class="tab-pane" id="tab-2">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🕸️ Цветовете като върхове, картите 1..k като насочени ребра</span>
+                            <span id="t2-k-badge" style="font-size: 0.8rem; color: #93c5fd; font-family: Consolas, monospace;">k = 4</span>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" onclick="changeK(-1)" id="t2-k-prev">&larr; Предишно k</button>
+                            <span id="t2-k-text" style="font-family: Consolas, monospace; font-size: 0.88rem; font-weight: 700; padding: 0 0.4rem;">k = 4</span>
+                            <button class="btn-slate" onclick="changeK(1)" id="t2-k-next">Следващо k &rarr;</button>
+                            <button class="btn-emerald" onclick="autoOrientOptimal()">✨ Насочи стрелките оптимално</button>
+                        </div>
+
+                        <div class="svg-stage">
+                            <svg id="t2-svg" class="color-graph-svg" viewBox="0 0 540 295"></svg>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">
+                                Кликнете върху <strong>ребро (стрелка)</strong>, за да обърнете съответната карта! Плътно оцветен връх = видим цвят на масата (&ge; 1 входяща стрелка).
+                            </div>
+                        </div>
+
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 700;">
+                            Свързани компоненти сред цветовете на първите k карти:
+                        </div>
+                        <div class="comp-cards-list" id="t2-comp-list"></div>
+
+                        <div class="explain-box" id="t2-explain"></div>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     ТАБ 3: ДИНАМИЧНИ ГРУПИ / DSU ЗА 100 ТОЧКИ
+                =========================================== -->
+                <div class="tab-pane" id="tab-3">
+                    <div class="vis-card">
+                        <div class="vis-title">
+                            <span>🧩 Динамично сливане на групи карта по карта (+1 или +0)</span>
+                            <span id="t3-step-lbl" style="font-size: 0.8rem; color: var(--emerald); font-family: Consolas, monospace;">k = 1</span>
+                        </div>
+
+                        <div class="stats-bar">
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Добавена карта #k</div>
+                                <div class="stat-val" id="t3-card-pair">(1, 2)</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Случай на сливане</div>
+                                <div class="stat-val" id="t3-case-short" style="font-size: 0.8rem;">Две дървета</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Промяна</div>
+                                <div class="stat-val" id="t3-delta" style="color: var(--emerald);">+1</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Отговор за k</div>
+                                <div class="stat-val" id="t3-ans">1</div>
+                            </div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-slate" onclick="setK(1)">⏮ k = 1</button>
+                            <button class="btn-slate" id="t3-prev" onclick="changeK(-1)">&larr; Назад</button>
+                            <button id="t3-next" onclick="changeK(1)">Постави следваща карта &rarr;</button>
+                        </div>
+
+                        <div class="prefix-strip" id="t3-prefix-strip"></div>
+
+                        <div class="islands-stage">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-bottom: 0.7rem;">
+                                Активни групи от цветове след първите <strong>k</strong> карти (🌳 Ненаситено дърво = <span class="math-var">V</span>&minus;1 цвята | 🔒 Наситена група с цикъл/примка = всички <span class="math-var">V</span> цвята):
+                            </div>
+                            <div class="islands-grid" id="t3-islands"></div>
+                        </div>
+
+                        <div class="explain-box" id="t3-explain"></div>
+
+                        <!-- ПЪТНА КАРТА НА ПОДЗАДАЧИТЕ КЪМ ТЕХНИКИТЕ -->
+                        <div style="margin-top: 0.9rem;">
+                            <div style="font-size: 0.8rem; font-weight: 700; color: #93c5fd; margin-bottom: 0.4rem;">
+                                🗺️ Как ограниченията на подзадачите подсказват техниката:
+                            </div>
+                            <table class="subtask-table" style="margin: 0; font-size: 0.8rem;">
+                                <tr>
+                                    <th>Ограничение</th>
+                                    <th>Подходяща алгоритмична схема</th>
+                                </tr>
+                                <tr>
+                                    <td><strong>n &le; 10</strong> (19 т.)</td>
+                                    <td>Пълно изчерпване на всички 2<sup>k</sup> обръщания (рекурсия или побитови маски).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>&le; 5 цвята</strong> (24 т.)</td>
+                                    <td>Проверка кои подмножества от най-много 5 цвята могат да се покрият.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>n &le; 1000</strong> (30 т.)</td>
+                                    <td>За всяко k пускаме обхождане на графа (DFS / BFS) и сумираме min(V, E) по компоненти.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>n &le; 100 000</strong> (27 т.)</td>
+                                    <td>Непресичащи се множества (DSU / Union-Find) с флаг за наситеност (цикъл/примка) за всяка група.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. ПОДВИЖЕН ЦЕНТРИРАН РАЗДЕЛИТЕЛ (50/50) И ТАБОВЕ
+        // ==========================================
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const container = document.getElementById('lesson-container');
+        let isDragging = false;
+
+        function startResize(e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function doResize(clientX) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            const half = resizer.offsetWidth / 2;
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(24, Math.min(76, pct));
+            leftPanel.style.width = 'calc(' + pct + '% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(' + (100 - pct) + '% - ' + half + 'px)';
+        }
+
+        function stopResize() {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        }
+
+        resizer.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', (e) => doResize(e.clientX));
+        document.addEventListener('mouseup', stopResize);
+        resizer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startResize(e); }, { passive: false });
+        document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length === 1) doResize(e.touches[0].clientX); }, { passive: false });
+        document.addEventListener('touchend', stopResize);
+        resizer.addEventListener('dblclick', () => {
+            const half = resizer.offsetWidth / 2;
+            leftPanel.style.width = 'calc(50% - ' + half + 'px)';
+            rightPanel.style.width = 'calc(50% - ' + half + 'px)';
+        });
+
+        function switchTab(num) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + num).classList.add('active');
+            document.getElementById('tab-btn-' + num).classList.add('active');
+            renderAll();
+        }
+
+        // ==========================================
+        // 1. ПАЛИТРА ЗА ЦВЕТОВЕТЕ И ДАННИ ЗА ПРИМЕРИТЕ
+        // ==========================================
+        const fixedPalette = {
+            1: '#3b82f6', // Синьо
+            2: '#10b981', // Изумрудено
+            3: '#f59e0b', // Кехлибарено
+            4: '#a855f7', // Лилаво
+            5: '#ef4444', // Червено
+            6: '#06b6d4', // Циан
+            7: '#ec4899', // Розово
+            8: '#84cc16', // Лайм
+            9: '#6366f1'  // Индиго
+        };
+
+        function getColorHex(c) {
+            if (fixedPalette[c]) return fixedPalette[c];
+            const hue = (c * 137) % 360;
+            return 'hsl(' + hue + ', 72%, 52%)';
+        }
+
+        const samples = [
+            [[1, 2], [3, 2], [1, 3], [3, 3]],
+            [[5, 5], [5, 5], [7, 5], [2, 9], [9, 2], [2, 9]],
+            [[4, 4], [4, 1], [3, 2], [2, 4], [1, 1]],
+            [[1, 1], [2, 2], [1, 2], [3, 4], [2, 3]]
+        ];
+
+        let cards = [];         // Масив от двойки [A_i, B_i]
+        let flipped = [];       // false -> A_i е нагоре; true -> B_i е нагоре
+        let currentK = 1;
+        let prefixOptimal = []; // Масив с точните отговори за k = 1..n
+        let dsuSnapshots = [];  // Снимки на компонентите за Таб 3
+
+        function loadSample(idx) {
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById('preset-' + i);
+                if (btn) btn.classList.toggle('active-preset', i === idx);
+            }
+            cards = samples[idx].map(pair => [pair[0], pair[1]]);
+            flipped = new Array(cards.length).fill(false);
+            document.getElementById('custom-cards-input').value = cards.map(p => p[0] + ' ' + p[1]).join(', ');
+            recomputeEngine();
+            currentK = (idx === 2) ? 3 : cards.length;
+            autoOrientOptimal(false);
+            renderAll();
+        }
+
+        function applyCustomCards() {
+            const raw = document.getElementById('custom-cards-input').value.trim();
+            if (!raw) return;
+            const nums = raw.split(/[^0-9]+/).filter(Boolean).map(Number).filter(x => x >= 1 && x <= 100000);
+            if (nums.length < 2 || nums.length % 2 !== 0 || nums.length > 24) {
+                alert('Моля, въведете четен брой положителни числа (от 1 до 12 карти, т.е. от 2 до 24 числа).');
+                return;
+            }
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById('preset-' + i);
+                if (btn) btn.classList.remove('active-preset');
+            }
+            cards = [];
+            for (let i = 0; i < nums.length; i += 2) {
+                cards.push([nums[i], nums[i + 1]]);
+            }
+            flipped = new Array(cards.length).fill(false);
+            recomputeEngine();
+            currentK = cards.length;
+            autoOrientOptimal(false);
+            renderAll();
+        }
+
+        // ==========================================
+        // 2. ВЪТРЕШЕН АЛГОРИТМИЧЕН ДВИГАТЕЛ (ЗА СИМУЛАЦИЯТА)
+        // ==========================================
+        function recomputeEngine() {
+            const n = cards.length;
+            prefixOptimal = [];
+            dsuSnapshots = [];
+
+            const parent = new Map();
+            const vCount = new Map();
+            const eCount = new Map();
+            const sat = new Map();
+            const members = new Map();
+
+            function ensureVertex(x) {
+                if (!parent.has(x)) {
+                    parent.set(x, x);
+                    vCount.set(x, 1);
+                    eCount.set(x, 0);
+                    sat.set(x, false);
+                    members.set(x, [x]);
+                }
+            }
+
+            function findRoot(x) {
+                while (parent.get(x) !== x) x = parent.get(x);
+                return x;
+            }
+
+            let ans = 0;
+            for (let idx = 0; idx < n; idx++) {
+                const u = cards[idx][0];
+                const v = cards[idx][1];
+                ensureVertex(u);
+                ensureVertex(v);
+
+                const ru = findRoot(u);
+                const rv = findRoot(v);
+                let delta = 0;
+                let caseShort = '';
+                let caseExplain = '';
+                let touchedRoot = ru;
+
+                if (ru === rv) {
+                    const wasSat = sat.get(ru);
+                    eCount.set(ru, eCount.get(ru) + 1);
+                    touchedRoot = ru;
+                    if (!wasSat) {
+                        sat.set(ru, true);
+                        delta = 1;
+                        caseShort = (u === v) ? 'Нова примка' : 'Първи цикъл';
+                        caseExplain = (u === v)
+                            ? ('Карта #' + (idx + 1) + ' е едноцветна <strong>(' + u + ', ' + v + ')</strong> и образува примка! Групата се <strong>насища</strong> и отключва <strong>+1</strong> цвят.')
+                            : ('Карта #' + (idx + 1) + ' <strong>(' + u + ', ' + v + ')</strong> свързва два цвята от едно и също дърво и затваря <strong>първи цикъл</strong> в него! Вече всичките му ' + vCount.get(ru) + ' цвята могат да се виждат (<strong>+1</strong>).');
+                    } else {
+                        delta = 0;
+                        caseShort = 'Вече наситена';
+                        caseExplain = 'Карта #' + (idx + 1) + ' <strong>(' + u + ', ' + v + ')</strong> попада вътре в група, която <strong>вече има цикъл или примка</strong> (всичките ѝ ' + vCount.get(ru) + ' цвята вече се виждат). Броят различни цветове не може да нарасне (<strong>+0</strong>).';
+                    }
+                } else {
+                    const satU = sat.get(ru);
+                    const satV = sat.get(rv);
+                    // Сливаме rv в ru
+                    parent.set(rv, ru);
+                    vCount.set(ru, vCount.get(ru) + vCount.get(rv));
+                    eCount.set(ru, eCount.get(ru) + eCount.get(rv) + 1);
+                    sat.set(ru, satU || satV);
+                    members.set(ru, members.get(ru).concat(members.get(rv)));
+                    touchedRoot = ru;
+
+                    if (satU && satV) {
+                        delta = 0;
+                        caseShort = '2 наситени (+0)';
+                        caseExplain = '⚡ <strong>Важен състезателен случай:</strong> Карта #' + (idx + 1) + ' <strong>(' + u + ', ' + v + ')</strong> свързва две отделни групи, които <strong>И ДВЕТЕ вече са наситени</strong>! Всяка от тях вече показваше 100% от цветовете си, затова новата карта не добавя нов цвят (<strong>+0</strong>).';
+                    } else if (!satU && !satV) {
+                        delta = 1;
+                        caseShort = 'Дърво + Дърво';
+                        caseExplain = 'Карта #' + (idx + 1) + ' <strong>(' + u + ', ' + v + ')</strong> свързва две ненаситени дървета в едно по-голямо дърво с ' + vCount.get(ru) + ' цвята и ' + eCount.get(ru) + ' карти — печелим <strong>+1</strong> видим цвят!';
+                    } else {
+                        delta = 1;
+                        caseShort = 'Дърво + Наситена';
+                        caseExplain = 'Карта #' + (idx + 1) + ' <strong>(' + u + ', ' + v + ')</strong> свързва ненаситено дърво с вече наситена група! Стрелката на моста се насочва към дървото, цялата обединена група става <strong>наситена</strong> и печелим <strong>+1</strong> видим цвят!';
+                    }
+                }
+
+                ans += delta;
+                prefixOptimal.push(ans);
+
+                // Записваме снимка на всички текущи компоненти с поне 1 ребро
+                const islands = [];
+                for (const [node, par] of parent.entries()) {
+                    if (node === par && eCount.get(node) > 0) {
+                        const mems = [...members.get(node)].sort((a, b) => a - b);
+                        islands.push({
+                            root: node,
+                            nodes: mems,
+                            V: vCount.get(node),
+                            E: eCount.get(node),
+                            isSat: sat.get(node),
+                            touched: (node === touchedRoot)
+                        });
+                    }
+                }
+                dsuSnapshots.push({
+                    k: idx + 1,
+                    card: [u, v],
+                    delta,
+                    ans,
+                    caseShort,
+                    caseExplain,
+                    islands
+                });
+            }
+
+            const slider = document.getElementById('t1-k-slider');
+            slider.max = n;
+        }
+
+        // Конструктивно намиране на оптимално обръщане за първите currentK карти
+        function computeOptimalFlipsForK(k) {
+            const resFlips = [...flipped];
+            const adj = new Map();
+            for (let i = 0; i < k; i++) {
+                const [u, v] = cards[i];
+                if (!adj.has(u)) adj.set(u, []);
+                if (!adj.has(v)) adj.set(v, []);
+                adj.get(u).push({ to: v, idx: i });
+                if (u !== v) adj.get(v).push({ to: u, idx: i });
+            }
+
+            const visited = new Set();
+            for (const startNode of adj.keys()) {
+                if (visited.has(startNode)) continue;
+
+                // Събираме компонентата и строим покриващо дърво
+                const compNodes = [];
+                const treeEdges = new Set();
+                let extraEdgeIdx = -1;
+                const q = [startNode];
+                visited.add(startNode);
+
+                while (q.length > 0) {
+                    const curr = q.shift();
+                    compNodes.push(curr);
+                    for (const edge of adj.get(curr)) {
+                        if (treeEdges.has(edge.idx)) continue;
+                        if (!visited.has(edge.to)) {
+                            visited.add(edge.to);
+                            treeEdges.add(edge.idx);
+                            q.push(edge.to);
+                        } else {
+                            extraEdgeIdx = edge.idx;
+                        }
+                    }
+                }
+
+                // Избираме корен: ако има цикъл/примка (extraEdgeIdx != -1), вземаме единия му край за корен!
+                const root = (extraEdgeIdx !== -1) ? cards[extraEdgeIdx][0] : startNode;
+                if (extraEdgeIdx !== -1) {
+                    // Насочваме извън-дървесното ребро към корена root!
+                    resFlips[extraEdgeIdx] = (cards[extraEdgeIdx][0] === root) ? false : true;
+                }
+
+                // Насочваме всички ребра от покриващото дърво НАВЪН от корена root
+                const bfsTree = [root];
+                const seenTree = new Set([root]);
+                while (bfsTree.length > 0) {
+                    const u = bfsTree.shift();
+                    for (const edge of adj.get(u)) {
+                        if (!treeEdges.has(edge.idx)) continue;
+                        if (!seenTree.has(edge.to)) {
+                            seenTree.add(edge.to);
+                            // Искаме edge.to да гледа нагоре!
+                            resFlips[edge.idx] = (cards[edge.idx][0] === edge.to) ? false : true;
+                            bfsTree.push(edge.to);
+                        }
+                    }
+                }
+            }
+            return resFlips;
+        }
+
+        function autoOrientOptimal(shouldRender = true) {
+            flipped = computeOptimalFlipsForK(currentK);
+            if (shouldRender) renderAll();
+        }
+
+        function setK(newK) {
+            currentK = Math.max(1, Math.min(cards.length, newK));
+            document.getElementById('t1-k-slider').value = currentK;
+            renderAll();
+        }
+
+        function changeK(delta) {
+            setK(currentK + delta);
+        }
+
+        function toggleCardFlip(idx) {
+            if (idx < 0 || idx >= currentK) return;
+            flipped[idx] = !flipped[idx];
+            renderAll();
+        }
+
+        // ==========================================
+        // 3. РЕНДЕРИРАНЕ НА ТРИТЕ СИМУЛАТОРА
+        // ==========================================
+        function renderPrefixStrip(containerId) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = prefixOptimal.map((val, idx) => {
+                const kNum = idx + 1;
+                const cls = (kNum === currentK) ? 'prefix-box active-k' : 'prefix-box';
+                return '<div class="' + cls + '" onclick="setK(' + kNum + ')">' +
+                    '<span class="pk-lbl">k = ' + kNum + '</span>' +
+                    '<span class="pk-val">' + val + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderTab1() {
+            const n = cards.length;
+            document.getElementById('t1-k-slider').value = currentK;
+            document.getElementById('t1-k-prev').disabled = (currentK <= 1);
+            document.getElementById('t1-k-next').disabled = (currentK >= n);
+
+            // Преброяваме видимите цветове в първите currentK карти
+            const freq = new Map();
+            const allAvailable = new Set();
+            for (let i = 0; i < currentK; i++) {
+                const up = flipped[i] ? cards[i][1] : cards[i][0];
+                freq.set(up, (freq.get(up) || 0) + 1);
+                allAvailable.add(cards[i][0]);
+                allAvailable.add(cards[i][1]);
+            }
+
+            const curDistinct = freq.size;
+            const optDistinct = prefixOptimal[currentK - 1];
+
+            document.getElementById('t1-k-val').innerText = 'k = ' + currentK + ' / ' + n;
+            document.getElementById('t1-cur-distinct').innerText = curDistinct;
+            document.getElementById('t1-cur-distinct').style.color = (curDistinct === optDistinct) ? 'var(--emerald)' : 'var(--amber)';
+            document.getElementById('t1-opt-distinct').innerText = optDistinct;
+            document.getElementById('t1-total-colors').innerText = allAvailable.size;
+
+            const badge = document.getElementById('t1-status-badge');
+            if (curDistinct === optDistinct) {
+                badge.innerText = '🏆 Достигнат максимум (' + optDistinct + ')!';
+                badge.style.color = 'var(--emerald)';
+            } else {
+                badge.innerText = 'Може още +' + (optDistinct - curDistinct) + ' цвят(а)!';
+                badge.style.color = 'var(--amber)';
+            }
+
+            renderPrefixStrip('t1-prefix-strip');
+
+            // Рендериране на физическите карти
+            const cardsHtml = cards.map((pair, idx) => {
+                const inPlay = idx < currentK;
+                const up = flipped[idx] ? pair[1] : pair[0];
+                const down = flipped[idx] ? pair[0] : pair[1];
+                const isDup = inPlay && (freq.get(up) > 1);
+                const upCol = getColorHex(up);
+                const downCol = getColorHex(down);
+
+                let cls = 'play-card';
+                if (!inPlay) cls += ' in-deck';
+                else if (isDup) cls += ' duplicate-warn';
+
+                const borderStyle = inPlay ? ('border-color:' + upCol + ';') : '';
+
+                return '<div class="' + cls + '" style="' + borderStyle + '" onclick="toggleCardFlip(' + idx + ')" title="' + (inPlay ? 'Кликни за обръщане' : 'Тази карта не участва при текущото k') + '">' +
+                    '<div class="card-idx">' +
+                        '<span>#' + (idx + 1) + '</span>' +
+                        (inPlay ? (isDup ? '<span class="dup-tag">дубликат</span>' : '<span style="color:#6ee7b7;">✓ уникален</span>') : '<span>в тестето</span>') +
+                    '</div>' +
+                    '<div class="face-up-circle" style="background:' + upCol + ';">' + up + '</div>' +
+                    '<div class="face-down-info">' +
+                        '<span>Отдолу:</span>' +
+                        '<span class="mini-color-dot" style="background:' + downCol + ';">' + down + '</span>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+            document.getElementById('t1-cards-container').innerHTML = cardsHtml;
+
+            // Палитра с видимите в момента уникални цветове
+            const sortedVis = [...freq.keys()].sort((a, b) => a - b);
+            document.getElementById('t1-visible-palette').innerHTML =
+                '<span>Видими различни цветове на масата (' + curDistinct + '):</span>' +
+                sortedVis.map(c => '<span class="mini-color-dot" style="background:' + getColorHex(c) + '; height:24px; min-width:26px; font-size:0.78rem;">' + c + '</span>').join('');
+
+            const expEl = document.getElementById('t1-explain');
+            if (curDistinct === optDistinct) {
+                expEl.className = 'explain-box gain-one';
+                expEl.innerHTML = '✅ При <strong>k = ' + currentK + '</strong> на масата се виждат максималните възможни <strong>' + optDistinct + '</strong> различни цвята. Променете <strong>k</strong> със слайдера или бутоните, за да проверите дали ще се наложи да обърнете някоя от вече поставените карти!';
+            } else {
+                expEl.className = 'explain-box gain-zero';
+                expEl.innerHTML = '💡 В момента се виждат <strong>' + curDistinct + '</strong> различни цвята, но за първите <strong>k = ' + currentK + '</strong> карти е възможно да се постигнат <strong>' + optDistinct + '</strong>! Опитайте да обърнете карти с повтарящ се горен цвят или натиснете <em>„✨ Подреди оптимално за това k“</em>.';
+            }
+        }
+
+        function renderTab2() {
+            const n = cards.length;
+            document.getElementById('t2-k-badge').innerText = 'Първи k = ' + currentK + ' карти';
+            document.getElementById('t2-k-text').innerText = 'k = ' + currentK + ' / ' + n;
+            document.getElementById('t2-k-prev').disabled = (currentK <= 1);
+            document.getElementById('t2-k-next').disabled = (currentK >= n);
+
+            // Събираме всички уникални цветове в целия тест за стабилни позиции по кръга
+            const allVerticesSet = new Set();
+            cards.forEach(([u, v]) => { allVerticesSet.add(u); allVerticesSet.add(v); });
+            const allVertices = [...allVerticesSet].sort((a, b) => a - b);
+
+            const cx0 = 270, cy0 = 148, rad = (allVertices.length <= 2) ? 75 : 102;
+            const pos = new Map();
+            allVertices.forEach((v, idx) => {
+                const ang = -Math.PI / 2 + (2 * Math.PI * idx) / allVertices.length;
+                pos.set(v, [
+                    allVertices.length === 1 ? cx0 : cx0 + rad * Math.cos(ang),
+                    allVertices.length === 1 ? cy0 : cy0 + rad * Math.sin(ang),
+                    ang
+                ]);
+            });
+
+            // Входяща степен (брой карти, обърнати с този цвят нагоре) за първите currentK карти
+            const inDegree = new Map();
+            const activeVertices = new Set();
+            for (let i = 0; i < currentK; i++) {
+                const [a, b] = cards[i];
+                activeVertices.add(a);
+                activeVertices.add(b);
+                const chosen = flipped[i] ? b : a;
+                inDegree.set(chosen, (inDegree.get(chosen) || 0) + 1);
+            }
+
+            // Броене на паралелни ребра за красиви дъги
+            const pairTotals = new Map();
+            const pairSeen = new Map();
+            for (let i = 0; i < currentK; i++) {
+                const [a, b] = cards[i];
+                const key = Math.min(a, b) + '-' + Math.max(a, b);
+                pairTotals.set(key, (pairTotals.get(key) || 0) + 1);
+            }
+
+            let svgHtml = '<defs>' +
+                '<marker id="g-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">' +
+                    '<path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>' +
+                '</marker>' +
+                '<marker id="g-arr-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+                    '<path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>' +
+                '</marker>' +
+            '</defs>';
+
+            // Рисуваме ребрата за карти 0 .. currentK - 1
+            for (let i = 0; i < currentK; i++) {
+                const [a, b] = cards[i];
+                const key = Math.min(a, b) + '-' + Math.max(a, b);
+                const seenIdx = pairSeen.get(key) || 0;
+                pairSeen.set(key, seenIdx + 1);
+                const totalSame = pairTotals.get(key);
+
+                if (a === b) {
+                    // Примка (едноцветна карта)
+                    const [vx, vy, ang] = pos.get(a);
+                    const outX = Math.cos(ang), outY = Math.sin(ang);
+                    const perpX = -outY, perpY = outX;
+                    const loopDist = 46 + seenIdx * 16;
+                    const sx = vx + outX * 20 - perpX * 10;
+                    const sy = vy + outY * 20 - perpY * 10;
+                    const ex = vx + outX * 23 + perpX * 10;
+                    const ey = vy + outY * 23 + perpY * 10;
+                    const c1x = vx + outX * loopDist - perpX * 26;
+                    const c1y = vy + outY * loopDist - perpY * 26;
+                    const c2x = vx + outX * loopDist + perpX * 26;
+                    const c2y = vy + outY * loopDist + perpY * 26;
+                    const lx = vx + outX * (loopDist + 4);
+                    const ly = vy + outY * (loopDist + 4);
+
+                    svgHtml += '<g style="cursor:pointer;" onclick="toggleCardFlip(' + i + ')">' +
+                        '<path d="M ' + sx + ' ' + sy + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + ex + ' ' + ey + '" fill="none" stroke="#10b981" stroke-width="2.8" marker-end="url(#g-arr-loop)"/>' +
+                        '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" fill="#6ee7b7" font-size="11" font-family="Consolas" font-weight="700">#' + (i + 1) + '</text>' +
+                    '</g>';
+                } else {
+                    const fromNode = flipped[i] ? a : b;
+                    const toNode = flipped[i] ? b : a;
+                    const [x1, y1] = pos.get(fromNode);
+                    const [x2, y2] = pos.get(toNode);
+
+                    // Канонична нормала спрямо (min, max), за да не се пресичат паралелните дъги при обръщане
+                    const [caX, caY] = pos.get(Math.min(a, b));
+                    const [cbX, cbY] = pos.get(Math.max(a, b));
+                    const dxC = cbX - caX, dyC = cbY - caY;
+                    const lenC = Math.hypot(dxC, dyC) || 1;
+                    const nx = -dyC / lenC, ny = dxC / lenC;
+
+                    const offsetStep = (seenIdx - (totalSame - 1) / 2) * 28;
+                    const midX = (x1 + x2) / 2 + nx * offsetStep;
+                    const midY = (y1 + y2) / 2 + ny * offsetStep;
+
+                    // Скъсяваме до ръба на кръгчетата (радиус 23)
+                    const d1x = midX - x1, d1y = midY - y1;
+                    const l1 = Math.hypot(d1x, d1y) || 1;
+                    const sx = x1 + (d1x / l1) * 23;
+                    const sy = y1 + (d1y / l1) * 23;
+
+                    const d2x = x2 - midX, d2y = y2 - midY;
+                    const l2 = Math.hypot(d2x, d2y) || 1;
+                    const ex = x2 - (d2x / l2) * 25;
+                    const ey = y2 - (d2y / l2) * 25;
+
+                    const lblX = 0.25 * sx + 0.5 * midX + 0.25 * ex;
+                    const lblY = 0.25 * sy + 0.5 * midY + 0.25 * ey;
+
+                    svgHtml += '<g style="cursor:pointer;" onclick="toggleCardFlip(' + i + ')" title="Кликни за обръщане на Карта #' + (i + 1) + '">' +
+                        '<path d="M ' + sx + ' ' + sy + ' Q ' + midX + ' ' + midY + ' ' + ex + ' ' + ey + '" fill="none" stroke="transparent" stroke-width="16"/>' +
+                        '<path d="M ' + sx + ' ' + sy + ' Q ' + midX + ' ' + midY + ' ' + ex + ' ' + ey + '" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#g-arr)"/>' +
+                        '<rect x="' + (lblX - 12) + '" y="' + (lblY - 9) + '" width="24" height="16" rx="4" fill="#0f172a" stroke="#334155"/>' +
+                        '<text x="' + lblX + '" y="' + (lblY + 3) + '" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="Consolas" font-weight="700">#' + (i + 1) + '</text>' +
+                    '</g>';
+                }
+            }
+
+            // Рисуваме върховете (цветовете)
+            allVertices.forEach(v => {
+                const [vx, vy] = pos.get(v);
+                const isAppearing = activeVertices.has(v);
+                const covered = (inDegree.get(v) || 0) > 0;
+                const col = getColorHex(v);
+
+                const fill = covered ? col : '#0f172a';
+                const stroke = isAppearing ? col : '#334155';
+                const dash = covered ? '' : 'stroke-dasharray="5,3"';
+                const opacity = isAppearing ? '1' : '0.32';
+
+                svgHtml += '<g opacity="' + opacity + '">' +
+                    '<circle cx="' + vx + '" cy="' + vy + '" r="22" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.2" ' + dash + '/>' +
+                    '<text x="' + vx + '" y="' + (vy + 5) + '" text-anchor="middle" fill="#ffffff" font-family="Consolas" font-weight="800" font-size="15">' + v + '</text>' +
+                '</g>';
+            });
+
+            document.getElementById('t2-svg').innerHTML = svgHtml;
+
+            // Списък на компонентите за текущото k
+            const snap = dsuSnapshots[currentK - 1];
+            document.getElementById('t2-comp-list').innerHTML = snap.islands.map((isl, idx) => {
+                const contrib = Math.min(isl.V, isl.E);
+                const cls = isl.isSat ? 'comp-summary-item is-sat' : 'comp-summary-item is-tree';
+                const badge = isl.isSat
+                    ? '<span style="color:#6ee7b7; font-weight:700;">🔄 Цикъл/Примка (Наситена)</span>'
+                    : '<span style="color:#fcd34d; font-weight:700;">🌳 Дърво (E = V &minus; 1)</span>';
+                return '<div class="' + cls + '">' +
+                    '<div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">' +
+                        '<strong>Компонента #' + (idx + 1) + '</strong>' + badge +
+                    '</div>' +
+                    '<div>Цветове (V = ' + isl.V + '): <strong>{' + isl.nodes.join(', ') + '}</strong></div>' +
+                    '<div>Карти (E = ' + isl.E + ') &rarr; Дава <strong>min(' + isl.V + ', ' + isl.E + ') = ' + contrib + '</strong> цвята</div>' +
+                '</div>';
+            }).join('');
+
+            document.getElementById('t2-explain').innerHTML =
+                'Сума по всички компоненти за <strong>k = ' + currentK + '</strong>: максимум <strong>' + snap.ans + '</strong> различни цвята. Забележете как в компонента-дърво винаги остава точно един пунктиран (непокрит) връх-корен, докато при наличие на цикъл или примка всички върхове светват!';
+        }
+
+        function renderTab3() {
+            const n = cards.length;
+            const snap = dsuSnapshots[currentK - 1];
+
+            document.getElementById('t3-step-lbl').innerText = 'Стъпка k = ' + currentK + ' от ' + n;
+            document.getElementById('t3-card-pair').innerText = '(' + snap.card[0] + ', ' + snap.card[1] + ')';
+            document.getElementById('t3-case-short').innerText = snap.caseShort;
+            document.getElementById('t3-delta').innerText = (snap.delta === 1) ? '+1' : '+0';
+            document.getElementById('t3-delta').style.color = (snap.delta === 1) ? 'var(--emerald)' : 'var(--amber)';
+            document.getElementById('t3-ans').innerText = snap.ans;
+
+            document.getElementById('t3-prev').disabled = (currentK <= 1);
+            document.getElementById('t3-next').disabled = (currentK >= n);
+
+            renderPrefixStrip('t3-prefix-strip');
+
+            document.getElementById('t3-islands').innerHTML = snap.islands.map((isl, idx) => {
+                let cls = 'island-box ' + (isl.isSat ? 'sat-island' : 'tree-island');
+                if (isl.touched) cls += ' just-touched';
+                const statusTxt = isl.isSat ? '🔒 Наситена (V)' : '🌳 Дърво (V-1)';
+                const statusCol = isl.isSat ? '#6ee7b7' : '#fcd34d';
+                const dots = isl.nodes.map(c =>
+                    '<span class="mini-color-dot" style="background:' + getColorHex(c) + '; width:26px; height:26px; font-size:0.8rem;">' + c + '</span>'
+                ).join('');
+
+                return '<div class="' + cls + '">' +
+                    '<div class="island-hdr">' +
+                        '<span>Група #' + (idx + 1) + '</span>' +
+                        '<span style="color:' + statusCol + ';">' + statusTxt + '</span>' +
+                    '</div>' +
+                    '<div class="island-nodes">' + dots + '</div>' +
+                    '<div class="island-foot">V=' + isl.V + ', E=' + isl.E + ' &rarr; принос: <strong>' + Math.min(isl.V, isl.E) + '</strong></div>' +
+                '</div>';
+            }).join('');
+
+            const expBox = document.getElementById('t3-explain');
+            expBox.className = (snap.delta === 1) ? 'explain-box gain-one' : 'explain-box gain-zero';
+            expBox.innerHTML = snap.caseExplain;
+        }
+
+        function renderAll() {
+            renderTab1();
+            renderTab2();
+            renderTab3();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSample(0);
+        });
+    </script>
+</body>
+
+</html>
