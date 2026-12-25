@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок: Контейнерите pair и tuple в C++ | Теория, Трикове, Задачи и Трасиране</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-5E409LEYXB');
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 */
+        .alg-top-header {
+            background-color: rgba(11, 17, 32, 0.97);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #3b82f6;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #3b82f6;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.14);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #f59e0b;
+            color: #0b1120;
+            border-color: #f59e0b;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.32);
+        }
+        .alg-footer {
+            background-color: #0b1120;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.85;
+        }
+        @media (max-width: 920px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+        }
+
+        /* Синтактично оцветяване за C++ (Светла академична тема) */
+        .code-kw { color: #7c3aed; font-weight: 600; }
+        .code-type { color: #0284c7; font-weight: 600; }
+        .code-str { color: #16a34a; }
+        .code-num { color: #d97706; font-weight: 500; }
+        .code-com { color: #64748b; font-style: italic; }
+
+        /* Активен ред при трасиране */
+        .trace-line {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+        .trace-line.active-line {
+            background-color: rgba(245, 158, 11, 0.22);
+            border-left-color: #f59e0b;
+        }
+
+        /* Активен линк в лявата странична навигация */
+        .toc-link.active-toc {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: #4f46e5;
+            font-weight: 700;
+            border-left-color: #4f46e5;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #4f46e5;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(79, 70, 229, 0.08);
+        }
+
+        /* Анимация за променено поле в паметта */
+        @keyframes pulseHighlight {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .changed-field {
+            animation: pulseHighlight 0.55s ease-out;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 (НАД ВСИЧКО ОСТАНАЛО) -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група D &bull; STL: Контейнерите pair и tuple</span>
+        <a href="../../group-d.html" class="alg-back-btn">
+            &larr; Обратно към Група D
+        </a>
+    </header>
+
+    <!-- ВТОРА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА НА УРОКА С GLASSMORPHISM И ПРОГРЕС ИНДИКАТОР -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/85 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Лого и заглавие (без пренасяне на нов ред) -->
+                <a href="#sec-intro" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-mono font-bold text-xs shadow-md shadow-indigo-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        C++
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 block leading-none mb-0.5">Урок по информатика</span>
+                        <h1 class="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">Контейнерите <code class="font-mono text-indigo-600">pair</code> и <code class="font-mono text-indigo-600">tuple</code></h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1160px за гарантиран един ред) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1160px]:flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 gap-0.5 shrink-0 flex-nowrap whitespace-nowrap">
+                    <a href="#sec-intro" data-section="sec-intro" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">1. Въведение</a>
+                    <a href="#sec-pair" data-section="sec-pair" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">2. Контейнерът pair</a>
+                    <a href="#sec-sorting" data-section="sec-sorting" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">3. Сравнение и трикове</a>
+                    <a href="#sec-tuple" data-section="sec-tuple" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">4. Контейнерът tuple</a>
+                    <a href="#sec-problems" data-section="sec-problems" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">5. Типове задачи</a>
+                    <a href="#sec-tracing" data-section="sec-tracing" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">6. Трасиране</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1160px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1160px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1160px) -->
+        <div id="mobileMenu" class="hidden min-[1160px]:hidden border-t border-slate-200 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-intro" data-section="sec-intro" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">1. Въведение</a>
+            <a href="#sec-pair" data-section="sec-pair" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">2. Контейнерът pair</a>
+            <a href="#sec-sorting" data-section="sec-sorting" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">3. Сравнение и трикове</a>
+            <a href="#sec-tuple" data-section="sec-tuple" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">4. Контейнерът tuple</a>
+            <a href="#sec-problems" data-section="sec-problems" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">5. Типове задачи</a>
+            <a href="#sec-tracing" data-section="sec-tracing" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">6. Трасиране</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВОДЕЩ БАНЕР (HERO SECTION)
+    ========================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        Състезателно програмиране на C++ &bull; STL
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Контейнерите <code class="font-mono text-indigo-600">pair</code> и <code class="font-mono text-indigo-600">tuple</code> в C++
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Овладейте най-бързите състезателни инструменти на Стандартната библиотека (STL) за групиране на двойки, тройки и кортежи с <strong>автоматично лексикографско сравнение</strong> — без излишни дефиниции на структури и без ръчни функции компаратори при интервали, BFS в таблица, Дейкстра, Крускал и <code>set</code> / <code>map</code>.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-intro" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                            <span>Започни урока</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-problems" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm transition">
+                            В какви задачи се срещат
+                        </a>
+                        <a href="#sec-tracing" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-sm transition flex items-center gap-2">
+                            <span>Интерактивно трасиране</span>
+                            <span class="px-2 py-0.5 text-xs rounded-md bg-amber-200/80 text-amber-900 font-mono">5 симулации</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Бърза визуална карта на паметта за pair и tuple вдясно -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xl p-5 space-y-3.5">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">Анатомия в паметта (STL)</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-100 text-emerald-700 font-semibold">Вграден operator&lt;</span>
+                        </div>
+
+                        <!-- Карта за std::pair -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-indigo-500/35 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-mono font-bold text-indigo-700 flex-wrap gap-1">
+                                <span>pair&lt;string, int&gt; p = {"Elena", 95};</span>
+                                <span class="text-[11px] text-slate-500">&lt;utility&gt;</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-center">
+                                    <div class="text-[10px] font-mono text-slate-400">string</div>
+                                    <div class="text-xs font-mono font-bold text-slate-700">p.first</div>
+                                    <div class="mt-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-xs font-semibold">"Elena"</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-center">
+                                    <div class="text-[10px] font-mono text-slate-400">int</div>
+                                    <div class="text-xs font-mono font-bold text-slate-700">p.second</div>
+                                    <div class="mt-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-mono text-xs font-semibold">95</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Карта за std::tuple -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-sky-500/35 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-mono font-bold text-sky-700 flex-wrap gap-1">
+                                <span>tuple&lt;int, int, int&gt; edge = {12, 1, 4};</span>
+                                <span class="text-[11px] text-slate-500">&lt;tuple&gt;</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="p-2 rounded-xl bg-white border border-slate-200 text-center">
+                                    <div class="text-[10px] font-mono text-slate-400">get&lt;0&gt;(edge)</div>
+                                    <div class="text-[11px] font-mono font-bold text-slate-700">auto [w, &hellip;]</div>
+                                    <div class="mt-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">12</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-slate-200 text-center">
+                                    <div class="text-[10px] font-mono text-slate-400">get&lt;1&gt;(edge)</div>
+                                    <div class="text-[11px] font-mono font-bold text-slate-700">[&hellip;, u, &hellip;]</div>
+                                    <div class="mt-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-mono text-xs font-bold">1</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-slate-200 text-center">
+                                    <div class="text-[10px] font-mono text-slate-400">get&lt;2&gt;(edge)</div>
+                                    <div class="text-[11px] font-mono font-bold text-slate-700">[&hellip;, v]</div>
+                                    <div class="mt-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-mono text-xs font-bold">4</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Всички C++ примери в урока използват стандартен ASCII вход и изход на английски език, точно както в автоматизираните състезателни системи.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ
+    ========================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Sticky Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Съдържание на урока</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-intro" data-section="sec-intro" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                1. Въведение: pair, tuple и struct
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-pair" data-section="sec-pair" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                2. Контейнерът std::pair
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-sorting" data-section="sec-sorting" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                3. Сравнение и трикове при sort
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tuple" data-section="sec-tuple" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                4. Контейнерът std::tuple
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-problems" data-section="sec-problems" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                5. В какви задачи се срещат (7 типа)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tracing" data-section="sec-tracing" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                6. Интерактивно трасиране
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                7. Мини тест за самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Златно правило за състезания -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Състезателен принцип</div>
+                    <p class="text-xs leading-relaxed text-indigo-50">
+                        При <code class="font-mono bg-white/20 px-1 rounded">pair</code> и <code class="font-mono bg-white/20 px-1 rounded">tuple</code> водещият критерий за сортиране <strong>винаги се поставя на първо място</strong> (<code class="font-mono bg-white/20 px-1 rounded">.first</code> / позиция <code class="font-mono bg-white/20 px-1 rounded">0</code>) — например при Дейкстра пазим <code class="font-mono bg-white/20 px-1 rounded">{dist, u}</code>, а при Крускал <code class="font-mono bg-white/20 px-1 rounded">{weight, u, v}</code>!
+                    </p>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА С УЧЕБНИТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: ЗАЩО СА НИ НУЖНИ PAIR И TUPLE? (PAIR vs TUPLE vs STRUCT)
+                ========================================================== -->
+                <section id="sec-intro" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Защо са ни нужни <code>pair</code> и <code>tuple</code>? (<code>pair</code> срещу <code>tuple</code> срещу <code>struct</code>)</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">Готови шаблони за групиране на разнородни данни на състезание</h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Вече знаем, че със собствена структура (<code>struct</code>) можем да обединим няколко полета от различен тип в един общ обект. В състезателното програмиране обаче много често ни трябват малки помощни обекти за <strong>две или три стойности</strong>: координати на клетка <code>(row, col)</code>, интервал <code>(start, end)</code>, ребро със съсед и тегло <code>(to, weight)</code> или заявка <code>(L, R, id)</code>.
+                        </p>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            За да не губим време да дефинираме нова структура и да пишем ръчно функция компаратор <code>cmp</code> или <code>operator&lt;</code> всеки път, Стандартната шаблонна библиотека (STL) на C++ предоставя два готови шаблонни контейнера:
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-4 pt-1">
+                            <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+                                <div class="font-mono font-bold text-sm text-indigo-800">std::pair&lt;T1, T2&gt; (#include &lt;utility&gt;)</div>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Обединява <strong>точно два елемента</strong> (от еднакъв или различен тип) в наредена двойка с публични полета <code>.first</code> и <code>.second</code>.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                                <div class="font-mono font-bold text-sm text-sky-800">std::tuple&lt;T1, T2, ...&gt; (#include &lt;tuple&gt;)</div>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Обобщение на двойката до <strong>произволен фиксиран брой елементи</strong> (най-често 3 или 4 — наредена тройка / четворка), достъпни чрез <code>get&lt;I&gt;()</code>, <code>tie()</code> или <code>auto [a, b, c]</code>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-300 text-sm text-slate-800 leading-relaxed">
+                            <strong>Най-голямото им олимпиадно предимство:</strong> И <code>pair</code>, и <code>tuple</code> имат <strong>вградени наготово всички оператори за сравнение</strong> (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>), които работят <em>лексикографски</em> (от първото поле към последното)! Това означава, че работят веднага със <code>std::sort</code>, <code>std::set</code>, <code>std::map</code> и <code>std::priority_queue</code> без нито един ред допълнителен код!
+                        </div>
+                    </div>
+
+                    <!-- Визуална схема и сравнителна таблица: pair vs tuple vs struct -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <h3 class="text-lg font-bold text-slate-900">Визуално и практическо сравнение: <code>pair</code> срещу <code>tuple</code> срещу <code>struct</code></h3>
+
+                        <!-- 3 визуални карти на паметта -->
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-indigo-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-indigo-700">1. std::pair (2 полета)</span>
+                                    <code class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">Готов &lt;</code>
+                                </div>
+                                <code class="block text-xs font-mono text-slate-800 font-semibold">pair&lt;int, int&gt; pt = {3, 7};</code>
+                                <div class="grid grid-cols-2 gap-2 text-center font-mono text-xs">
+                                    <div class="p-2 rounded-lg bg-white border border-indigo-300">
+                                        <span class="block text-[10px] text-slate-400">.first</span>
+                                        <strong class="text-indigo-700 text-sm">3</strong>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-indigo-300">
+                                        <span class="block text-[10px] text-slate-400">.second</span>
+                                        <strong class="text-indigo-700 text-sm">7</strong>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">Свръхбързо за точки, интервали, стойност+индекс и графи с Дейкстра.</p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-sky-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-sky-700">2. std::tuple (3+ полета)</span>
+                                    <code class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded">Готов &lt;</code>
+                                </div>
+                                <code class="block text-xs font-mono text-slate-800 font-semibold">tuple&lt;int,int,int&gt; e = {5,1,2};</code>
+                                <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-xs">
+                                    <div class="p-2 rounded-lg bg-white border border-sky-300">
+                                        <span class="block text-[10px] text-slate-400">get&lt;0&gt;</span>
+                                        <strong class="text-sky-700 text-sm">5</strong>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-sky-300">
+                                        <span class="block text-[10px] text-slate-400">get&lt;1&gt;</span>
+                                        <strong class="text-sky-700 text-sm">1</strong>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-sky-300">
+                                        <span class="block text-[10px] text-slate-400">get&lt;2&gt;</span>
+                                        <strong class="text-sky-700 text-sm">2</strong>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">Идеално за ребра в Крускал, състояния в BFS <code>(r, c, steps)</code> и 3-критериално сортиране.</p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-emerald-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-emerald-700">3. Собствен struct</span>
+                                    <code class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Ръчен cmp</code>
+                                </div>
+                                <code class="block text-xs font-mono text-slate-800 font-semibold">Student s = {"Ivan", 16, 5.8};</code>
+                                <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-xs">
+                                    <div class="p-2 rounded-lg bg-white border border-emerald-300">
+                                        <span class="block text-[10px] text-slate-400">.name</span>
+                                        <strong class="text-emerald-700 text-[11px]">"Ivan"</strong>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-emerald-300">
+                                        <span class="block text-[10px] text-slate-400">.age</span>
+                                        <strong class="text-emerald-700 text-sm">16</strong>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-emerald-300">
+                                        <span class="block text-[10px] text-slate-400">.grade</span>
+                                        <strong class="text-emerald-700 text-sm">5.8</strong>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">Най-четим при 4+ полета, смислови имена или нестандартна формула за сравнение (напр. <code>1LL * a.v * b.w</code>).</p>
+                            </div>
+                        </div>
+
+                        <!-- Сравнителна таблица -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="py-3 px-4 font-bold">Критерий</th>
+                                        <th class="py-3 px-4 font-bold text-indigo-700"><code>std::pair</code></th>
+                                        <th class="py-3 px-4 font-bold text-sky-700"><code>std::tuple</code></th>
+                                        <th class="py-3 px-4 font-bold text-emerald-700">Собствен <code>struct</code></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium">Брой полета</td>
+                                        <td class="py-3 px-4">Точно <strong>2</strong></td>
+                                        <td class="py-3 px-4"><strong>2, 3, 4</strong> или повече</td>
+                                        <td class="py-3 px-4">Произволен брой</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-3 px-4 font-medium">Достъп до елементите</td>
+                                        <td class="py-3 px-4 font-mono text-xs">p.first, p.second</td>
+                                        <td class="py-3 px-4 font-mono text-xs">get&lt;0&gt;(t) / auto [a,b,c]</td>
+                                        <td class="py-3 px-4 font-mono text-xs">s.name, s.points</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium">Вградени <code>&lt;</code> и <code>==</code></td>
+                                        <td class="py-3 px-4 text-emerald-700 font-semibold">Да (автоматично)</td>
+                                        <td class="py-3 px-4 text-emerald-700 font-semibold">Да (автоматично)</td>
+                                        <td class="py-3 px-4 text-rose-700 font-semibold">Не (пишем <code>cmp</code> или <code>operator&lt;</code>)</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-3 px-4 font-medium">Готов за ключ в <code>set</code> / <code>map</code></td>
+                                        <td class="py-3 px-4 text-emerald-700 font-semibold">Веднага</td>
+                                        <td class="py-3 px-4 text-emerald-700 font-semibold">Веднага</td>
+                                        <td class="py-3 px-4 text-slate-600">Само след дефиниран <code>operator&lt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium">Кога е най-добрият избор?</td>
+                                        <td class="py-3 px-4 text-slate-600">При всяка двойка данни с естествена подредба</td>
+                                        <td class="py-3 px-4 text-slate-600">При тройки/четворки за бързо сортиране или BFS опашка</td>
+                                        <td class="py-3 px-4 text-slate-600">При сложни обекти, много полета или специални методи</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: КОНТЕЙНЕРЪТ STD::PAIR — СИНТАКСИС, МАСИВИ, ФУНКЦИИ
+                ========================================================== -->
+                <section id="sec-pair" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Контейнерът <code>std::pair</code> — Синтаксис, масиви, вектори и функции</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900">2.1 Деклариране, инициализация и операции с <code>pair</code></h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Шаблонът <code>std::pair</code> е дефиниран в заглавния файл <code>#include &lt;utility&gt;</code> (който често се включва автоматично и от <code>&lt;algorithm&gt;</code> или <code>&lt;iostream&gt;</code>, но е добра практика да се посочва явно). Двете му стойности са обикновени публични член-променливи с имена <code>first</code> и <code>second</code> — затова след тях <strong>не се пишат кръгли скоби</strong>!
+                            </p>
+                            <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-5">
+                                <li><strong>Модерна инициализация (C++11+):</strong> С фигурни скоби <code>pair&lt;string, int&gt; p = {"Boris", 80};</code> или присвояване <code>p = {"Anna", 95};</code>.</li>
+                                <li><strong>Класическа функция:</strong> <code>make_pair("Boris", 80)</code> автоматично определя типовете на аргументите.</li>
+                                <li><strong>Копиране и размяна:</strong> Операторът <code>=</code> копира и двете полета наведнъж, а <code>swap(p1, p2)</code> ги разменя за <code>O(1)</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div id="code-sec2-basics" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- 2.2 Масиви, вектори и функции, връщащи pair -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-3">
+                                <h3 class="text-base font-bold text-slate-900">2.2 Масиви и <code>vector</code> от двойки</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    При динамичен списък <code>vector&lt;pair&lt;int, int&gt;&gt; v;</code> можем да добавяме елемент както с <code>v.push_back({x, y});</code>, така и с по-краткото <code>v.emplace_back(x, y);</code>, което конструира двойката директно на място в паметта на вектора.
+                                </p>
+                                <div id="code-sec2-vec" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h3 class="text-base font-bold text-slate-900">2.3 Връщане на 2 стойности от функция и влагане</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    В C++ една функция връща само един обект с <code>return</code>, но когато този обект е <code>pair&lt;int, int&gt;</code>, елегантно връщаме едновременно <strong>минимум и максимум</strong> (или частно и остатък)! При влагане <code>pair&lt;int, pair&lt;int, int&gt;&gt;</code> достъпът става тромав (<code>.second.first</code>) — за 3+ полета винаги предпочитайте <code>tuple</code>.
+                                </p>
+                                <div id="code-sec2-func" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- КАРЕ: ВНИМАНИЕ - 4 ЧЕСТИ ГРЕШКИ ПРИ PAIR -->
+                    <div class="rounded-2xl bg-rose-50/90 border-2 border-rose-300 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-rose-900">Внимание: 4 чести грешки при работа с <code>std::pair</code></h3>
+                                <p class="text-xs text-rose-700">Тези дребни пропуски причиняват компилационни грешки или грешно сортиране по време на състезание:</p>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-1.5">
+                                <div class="font-bold text-rose-700">1. Скоби <code>p.first()</code> вместо поле <code>p.first</code></div>
+                                <p class="text-xs text-slate-600"><code>first</code> и <code>second</code> са член-променливи, а не функции! Писането на скоби след тях води до незабавна компилационна грешка.</p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-semibold">cout &lt;&lt; p.first &lt;&lt; " " &lt;&lt; p.second;</code>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-1.5">
+                                <div class="font-bold text-rose-700">2. Директен <code>cin &gt;&gt; p</code> или <code>cout &lt;&lt; p</code></div>
+                                <p class="text-xs text-slate-600">Стандартните потоци в C++ нямат вграден оператор <code>&gt;&gt;</code> и <code>&lt;&lt;</code> за цял <code>pair</code> — четете и печатайте двете полета поотделно.</p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-semibold">cin &gt;&gt; p.first &gt;&gt; p.second;</code>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-1.5">
+                                <div class="font-bold text-rose-700">3. Скрит <code>int</code> в <code>make_pair(a * b, id)</code></div>
+                                <p class="text-xs text-slate-600">Ако <code>a</code> и <code>b</code> са <code>int</code> до <code>10<sup>9</sup></code>, умножението препълва още преди създаването на двойката! Използвайте <code>1LL * a * b</code>.</p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-semibold">pair&lt;long long, int&gt; x = {1LL * a * b, id};</code>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-1.5">
+                                <div class="font-bold text-rose-700">4. Обърнат ред на полетата при <code>sort()</code></div>
+                                <p class="text-xs text-slate-600">Ако искате да сортирате ученици по точки, но ги запишете като <code>{name, points}</code>, <code>sort()</code> ще ги подреди по азбучен ред на имената, а не по точки!</p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-semibold">pair&lt;int, string&gt; s = {points, name};</code>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: АВТОМАТИЧНО ЛЕКСИКОГРАФСКО СРАВНЕНИЕ И ТРИКОВЕ
+                ========================================================== -->
+                <section id="sec-sorting" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Автоматично лексикографско сравнение и състезателни трикове</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <div class="space-y-2">
+                            <h3 class="text-lg font-bold text-slate-900">3.1 Как работи вграденият оператор <code>A &lt; B</code>?</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Лексикографското сравнение работи точно както подреждането на думи в речник: сравняваме <strong>отляво надясно</strong> поле по поле. Първата позиция, на която двата обекта се различават, решава целия изход! Следващите полета се проверяват <strong>единствено при пълно равенство</strong> на предходните.
+                            </p>
+                        </div>
+
+                        <!-- Визуална блок-схема за A < B -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="grid md:grid-cols-11 gap-3 items-center text-center text-xs">
+                                <div class="md:col-span-2 p-3 rounded-xl bg-indigo-600 text-white font-mono font-bold shadow-sm">
+                                    Проверка A &lt; B
+                                    <div class="text-[10px] font-sans font-normal text-indigo-100 mt-1">за pair или tuple</div>
+                                </div>
+
+                                <div class="md:col-span-1 text-slate-400 font-bold text-lg">&rarr;</div>
+
+                                <div class="md:col-span-3 p-3.5 rounded-xl bg-white border-2 border-amber-400 shadow-sm space-y-1">
+                                    <div class="text-[10px] font-bold uppercase text-amber-600">Стъпка 1 (Първо поле)</div>
+                                    <div class="font-mono font-bold text-slate-800">A.first != B.first ?</div>
+                                    <div class="text-[11px] text-slate-500">Различни ли са първите полета?</div>
+                                </div>
+
+                                <div class="md:col-span-5 grid sm:grid-cols-2 gap-3 text-left">
+                                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
+                                        <div class="font-bold text-emerald-700">ДА (различни са)</div>
+                                        <code class="block font-mono font-bold text-slate-800">return A.first &lt; B.first;</code>
+                                        <div class="text-[11px] text-slate-600">Край! Вторите полета изобщо НЕ се гледат.</div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-300 space-y-1">
+                                        <div class="font-bold text-sky-700">НЕ (равни са!)</div>
+                                        <div class="text-[10px] uppercase font-bold text-sky-600">Стъпка 2 (Второ поле)</div>
+                                        <code class="block font-mono font-bold text-slate-800">return A.second &lt; B.second;</code>
+                                        <div class="text-[11px] text-slate-600">При <code>tuple</code> при равенство продължава към <code>get&lt;2&gt;</code> и т.н.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ИНТЕРАКТИВЕН ВИЗУАЛИЗАТОР НА ЛЕКСИКОГРАФСКО СРАВНЕНИЕ -->
+                        <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 overflow-hidden">
+                            <div class="p-4 sm:p-5 bg-white border-b border-indigo-100 space-y-3">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Интерактивен симулатор</span>
+                                        <h4 class="text-base font-bold text-slate-900">Провери на живо как C++ изчислява <code>A &lt; B</code></h4>
+                                    </div>
+                                    <span class="text-xs text-slate-500">Избери сценарий или промени стойностите в полетата!</span>
+                                </div>
+
+                                <!-- 4 бутона за готови сценарии -->
+                                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                    <button type="button" id="cmp-preset-0" onclick="loadCmpPreset(0)" class="p-2.5 rounded-xl border text-left text-xs transition">
+                                        <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 1 &bull; pair</span>
+                                        <span class="font-bold">Различни първи полета</span>
+                                    </button>
+                                    <button type="button" id="cmp-preset-1" onclick="loadCmpPreset(1)" class="p-2.5 rounded-xl border text-left text-xs transition">
+                                        <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 2 &bull; pair</span>
+                                        <span class="font-bold">Равни първи полета</span>
+                                    </button>
+                                    <button type="button" id="cmp-preset-2" onclick="loadCmpPreset(2)" class="p-2.5 rounded-xl border text-left text-xs transition">
+                                        <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 3 ★ &bull; трик</span>
+                                        <span class="font-bold">Отрицателни точки (-pts)</span>
+                                    </button>
+                                    <button type="button" id="cmp-preset-3" onclick="loadCmpPreset(3)" class="p-2.5 rounded-xl border text-left text-xs transition">
+                                        <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 4 &bull; tuple</span>
+                                        <span class="font-bold">Тройки tuple&lt;int,int,string&gt;</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Редактируеми полета и резултат -->
+                            <div class="p-4 sm:p-5 space-y-4">
+                                <div id="cmpInputsArea" class="grid md:grid-cols-2 gap-4"></div>
+                                <div id="cmpResultArea" class="space-y-3"></div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- 3.2 Трите златни състезателни трика при сортиране -->
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-bold text-slate-900">3.2 Трите златни състезателни трика при сортиране без функция <code>cmp</code></h3>
+
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                    <div class="text-xs font-bold uppercase text-indigo-700">Трик 1: Водещ ключ в .first</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Винаги поставяйте величината, по която сортирате основно, на позиция <code>.first</code> (или <code>get&lt;0&gt;</code>). Например за сортиране на интервали по техния <strong>край</strong> пазим <code>{end, start}</code> вместо <code>{start, end}</code>!
+                                    </p>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                    <div class="text-xs font-bold uppercase text-sky-700">Трик 2: Намаляващо с greater&lt;&gt;</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Ако искате <strong>и двете</strong> полета да се сортират в намаляващ ред, подайте <code>greater&lt;pair&lt;int, int&gt;&gt;()</code> като трети аргумент на <code>sort()</code> (или сортирайте с обратни итератори <code>v.rbegin(), v.rend()</code>).
+                                    </p>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-300 space-y-2">
+                                    <div class="text-xs font-bold uppercase text-amber-800">Трик 3 ★: Отрицателен знак {-pts, name}</div>
+                                    <p class="text-xs text-slate-700 leading-relaxed">
+                                        За <strong>смесена наредба</strong> (точки намаляващо, а при равни точки — име по азбучен ред нарастващо) записваме точките с минус: <code>{-pts, name}</code>! Тъй като <code>-95 &lt; -80</code>, стандартното <code>sort()</code> поставя 95 преди 80, а при равни точки сравнява имената нормално с <code>&lt;</code>!
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                                <strong>Кога да внимаваме с Трик 3 (<code>-x</code>)?</strong> Умножаването по <code>-1</code> е напълно безопасно за обикновени неотрицателни точки и тегла (напр. <code>0 &le; pts &le; 10<sup>9</sup></code>). Ако обаче числото може да бъде равно на минималния 32-битов <code>INT_MIN</code> (<code>-2147483648</code>), тогава <code>-INT_MIN</code> препълва <code>int</code> — в такъв краен случай използвайте <code>long long</code> или обикновена булева функция <code>cmp</code>.
+                            </div>
+
+                            <div id="code-sec3-tricks" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: КОНТЕЙНЕРЪТ STD::TUPLE — ТРОЙКИ, GET<I>, TIE() И AUTO [A, B, C]
+                ========================================================== -->
+                <section id="sec-tuple" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Контейнерът <code>std::tuple</code> — Тройки, <code>get&lt;I&gt;</code>, <code>tie()</code> и <code>auto [a, b, c]</code></h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900">4.1 Три начина за достъп и разопаковане на <code>std::tuple</code></h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                За да работим с кортежи, включваме библиотеката <code>#include &lt;tuple&gt;</code>. За разлика от <code>pair</code>, елементите в <code>tuple</code> нямат имена като <code>.first</code>, <code>.second</code>, <code>.third</code>, защото броят им може да е произволен. В съвременния C++ разполагаме с три удобни начина за работа с тях:
+                            </p>
+                        </div>
+
+                        <!-- Визуално сравнение на 3-те метода -->
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+                                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono text-[11px] font-bold">Начин 1: Четене и запис по индекс</span>
+                                <code class="block text-xs font-mono font-bold text-slate-800 pt-1">get&lt;0&gt;(t), get&lt;1&gt;(t), get&lt;2&gt;(t)</code>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Връща директна референция към елемента на позиция <code>0, 1, 2...</code> Можем както да четем, така и да променяме стойността: <code>get&lt;0&gt;(t) = 25;</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2">
+                                <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-mono text-[11px] font-bold">Начин 2: Разопаковане с tie()</span>
+                                <code class="block text-xs font-mono font-bold text-slate-800 pt-1">tie(w, u, v) = edge;</code>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Копира полетата във вече декларирани променливи. Ако някое поле не ни трябва, го пропускаме със специалния обект <code>std::ignore</code>: <code>tie(w, ignore, v) = edge;</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-emerald-50/60 border-2 border-emerald-400 space-y-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[11px] font-bold">Начин 3 ★: C++17 Structured Bindings</span>
+                                <code class="block text-xs font-mono font-bold text-slate-800 pt-1">auto [w, u, v] = edge;</code>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    <strong>Най-чистият състезателен запис!</strong> Създава и инициализира наведнъж трите променливи (работи чудесно както за <code>tuple</code>, така и за <code>pair</code> и <code>map</code>!).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="code-sec4-tuple" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+
+                        <!-- Важни правила за get<I>, auto& и std::tie в структури -->
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-rose-50/80 border border-rose-300 space-y-2">
+                                <div class="text-sm font-bold text-rose-900">Критично правило: Индексът в <code>get&lt;I&gt;(t)</code> е константа!</div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Тъй като различните позиции в <code>tuple&lt;int, string, double&gt;</code> имат <strong>различни типове</strong>, компилаторът трябва да знае числото <code>I</code> още по време на компилация! Затова <strong>НЕ можете</strong> да обхождате <code>tuple</code> с цикъл <code>for (int i = 0; i &lt; 3; i++) cout &lt;&lt; get&lt;i&gt;(t);</code> — това е компилационна грешка.
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2 py-1 rounded bg-rose-100 text-rose-800">ГРЕШНО: int i = 1; cout &lt;&lt; get&lt;i&gt;(t);</span>
+                                    <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800">ПРАВИЛНО: cout &lt;&lt; get&lt;1&gt;(t);</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                                <div class="text-sm font-bold text-indigo-900">Бонус трик: <code>auto&amp; [x, y]</code> и <code>tie()</code> за структури</div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    1) Когато искате да <strong>променяте</strong> елементите във вектор с range-based <code>for</code>, сложете амперсанд: <code>for (auto&amp; [w, u, v] : edges) w *= 2;</code> (без <code>&amp;</code> променяте само локално копие!).<br>
+                                    2) Функцията <code>tie()</code> спестява дългите <code>if</code> проверки дори когато пишете компаратор за собствен <code>struct</code>:
+                                </p>
+                                <code class="block text-xs font-mono bg-white border border-indigo-200 text-indigo-800 px-2.5 py-1.5 rounded">return tie(a.pts, b.penalty) &gt; tie(b.pts, a.penalty);</code>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: В КАКВИ ТИПОВЕ СЪСТЕЗАТЕЛНИ ЗАДАЧИ СЕ СРЕЩАТ PAIR И TUPLE?
+                ========================================================== -->
+                <section id="sec-problems" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">В какви типове състезателни задачи се срещат <code>pair</code> и <code>tuple</code>?</h2>
+                            <p class="text-sm text-slate-500">Пълен практически каталог на 7-те класически олимпиадни модела с готови C++ шаблони</p>
+                        </div>
+                    </div>
+
+                    <!-- ТИП 1: Запазване на индекси и ранглисти -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-mono text-xs font-bold">Тип 1</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Запазване на оригинален индекс, ранглисти и компресия на координати</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-indigo-700 text-xs font-bold">pair&lt;int, int&gt; &rarr; {val, id}</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Иска се да сортираме масив, но в изхода да отпечатаме оригиналните номера на елементите или да върнем ранговете им в реда от входа.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-indigo-700 block mb-1">Избор и ред на полетата:</strong>
+                                <code>.first = val</code> (стойността, по която сортираме), <code>.second = id</code> (входният индекс <code>i</code> или номер <code>i + 1</code>).
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Защо спестява време?</strong>
+                                Едно <code>sort(a, a + n)</code> автоматично подрежда по стойност, а при равни стойности запазва по-малкия входен индекс <code>id</code> напред!
+                            </div>
+                        </div>
+                        <div id="code-cat-1" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- ТИП 2: Интервали, Greedy и Sweep Line -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-mono text-xs font-bold">Тип 2</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Интервали, Алчни алгоритми (Greedy) и Сканираща права (Sweep Line)</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-emerald-700 text-xs font-bold">{end, start} &bull; {L, R} &bull; {x, type}</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Дадени са лекции/филми <code>[start, end]</code>, отсечки за сливане <code>[L, R]</code> или пристигащи и заминаващи влакове във времето.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-emerald-700 block mb-1">Избор и ред на полетата:</strong>
+                                • За максимален брой непресичащи се дейности: <strong><code>{end, start}</code></strong>!<br>
+                                • За сливане на интервали: <strong><code>{L, R}</code></strong>.<br>
+                                • За сканираща права: събития <strong><code>{t, type}</code></strong>.
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Защо спестява време?</strong>
+                                Размяната на местата на <code>end</code> и <code>start</code> при четенето елиминира нуждата от каквато и да е функция <code>cmpEnd</code>!
+                            </div>
+                        </div>
+                        <div id="code-cat-2" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- ТИП 3: 2D Решетки и BFS в лабиринт -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-mono text-xs font-bold">Тип 3</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">2D координати и обхождане на таблица / лабиринт в ширина (BFS)</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-sky-700 text-xs font-bold">queue&lt;pair&lt;int,int&gt;&gt; / tuple&lt;int,int,int&gt;</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Търсим най-кратък път или брой свързани области (острови) в таблица <code>N &times; M</code> със стени, а понякога и с допълнително състояние (ключове / чупене на стена).
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-sky-700 block mb-1">Избор и ред на полетата:</strong>
+                                • Стандартно BFS: <code>queue&lt;pair&lt;int, int&gt;&gt;</code> с <code>{row, col}</code>.<br>
+                                • BFS със състояние: <code>queue&lt;tuple&lt;int, int, int&gt;&gt;</code> с <code>{row, col, state}</code>.
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Защо спестява време?</strong>
+                                С един ред <code>auto [r, c] = q.front();</code> извличаме координатите на текущата клетка без да поддържаме две отделни опашки <code>qRow</code> и <code>qCol</code>.
+                            </div>
+                        </div>
+                        <div id="code-cat-3" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- ТИП 4: Претеглени графи и Дейкстра -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-xs font-bold">Тип 4 ★</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Претеглени графи и Най-къс път с алгоритъма на Дейкстра</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-amber-800 text-xs font-bold">adj: {to, w} &bull; pq: {dist, u}</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Дадени са градове и пътища с положителни дължини/цени и търсим най-къс път от начален връх до всички останали.
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-300">
+                                <strong class="text-amber-900 block mb-1">Критичен ред на полетата!</strong>
+                                • В списъка на съседите <code>adj[u]</code>: <code>{to, weight}</code>.<br>
+                                • В приоритетната опашка <code>pq</code>: <strong>задължително <code>{dist, u}</code></strong>!
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Защо <code>dist</code> е в <code>.first</code>?</strong>
+                                Защото <code>priority_queue</code> подрежда елементите по първото поле! Ако сложите <code>{u, dist}</code>, ще вадите върха с най-малък номер вместо най-близкия връх (TLE/WA)!
+                            </div>
+                        </div>
+                        <div id="code-cat-4" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- ТИП 5: Списък на ребрата и Крускал (MST) -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-mono text-xs font-bold">Тип 5</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Списък на ребрата и Минимално покриващо дърво (Алгоритъм на Крускал)</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-purple-700 text-xs font-bold">tuple&lt;int, int, int&gt; &rarr; {weight, u, v}</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Иска се да свържем всички <code>N</code> града в обща мрежа с минимална обща цена на избраните кабели/пътища.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-purple-700 block mb-1">Избор и ред на полетата:</strong>
+                                <code>vector&lt;tuple&lt;int, int, int&gt;&gt; edges;</code> с подредба <strong><code>{weight, u, v}</code></strong> (теглото е на позиция <code>0</code>!).
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Защо спестява време?</strong>
+                                Спестява цял <code>struct Edge</code> и компаратор — пишете само <code>sort(edges.begin(), edges.end());</code> и разопаковате с <code>for (auto [w, u, v] : edges)</code>!
+                            </div>
+                        </div>
+                        <div id="code-cat-5" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- ТИП 6: Многокритериално сортиране и Offline заявки -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-mono text-xs font-bold">Тип 6</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Многокритериално сортиране и Offline заявки за интервали (Queries)</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-rose-700 text-xs font-bold">{-pts, penalty, name} &bull; {R, L, qId}</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Класиране по 3 критерия едновременно или дадени <code>Q</code> заявки <code>[L, R]</code>, които трябва да сортираме по десния им край <code>R</code> и после да върнем отговорите в реда <code>0..Q-1</code>.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-rose-700 block mb-1">Избор и ред на полетата:</strong>
+                                • Ранглиста: <code>tuple&lt;int, int, string&gt;</code> с <code>{-pts, penalty, name}</code>.<br>
+                                • Offline заявки: <code>tuple&lt;int, int, int&gt;</code> с <code>{R, L, queryId}</code>.
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Защо спестява време?</strong>
+                                Елиминира сложните вложени <code>if-else</code> конструкции с риск от объркване на знака в компаратора.
+                            </div>
+                        </div>
+                        <div id="code-cat-6" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- ТИП 7: Съставни ключове в set и map -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800 font-mono text-xs font-bold">Тип 7</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Съставни ключове в <code>set</code> и <code>map</code> (Геометрия, дроби, редки матрици)</h3>
+                            </div>
+                            <code class="px-2.5 py-1 rounded-md bg-slate-100 text-teal-800 text-xs font-bold">set&lt;pair&lt;int,int&gt;&gt; &bull; map&lt;pair&lt;int,int&gt;, int&gt;</code>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-slate-800 block mb-1">Как се разпознава в задачата?</strong>
+                                Броене на уникални посоки/наклони (дроби без загуба на точност от <code>double</code>), отбелязване на посетени клетки при координати до <code>10<sup>9</sup></code> или динамичен минимум в <code>set</code>.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <strong class="text-teal-700 block mb-1">Избор и ред на полетата:</strong>
+                                • Уникална дроб/вектор: <code>{dx / g, dy / g}</code> в <code>set&lt;pair&lt;int, int&gt;&gt;</code>.<br>
+                                • Рядка матрица: <code>map&lt;pair&lt;int, int&gt;, int&gt;</code>.
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <strong class="text-emerald-800 block mb-1">Важна бележка за хеш таблици:</strong>
+                                <code>std::set</code> и <code>std::map</code> приемат <code>pair</code> и <code>tuple</code> <strong>директно</strong> (защото ползват <code>operator&lt;</code>), докато <code>unordered_map</code> няма вграден хеш за <code>pair</code>!
+                            </div>
+                        </div>
+                        <div id="code-cat-7" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+                    </div>
+
+                    <!-- БЪРЗ СЪСТЕЗАТЕЛЕН СПРАВОЧНИК (ОБОБЩАВАЩА ТАБЛИЦА) -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">Бърз състезателен справочник: Тип задача &rarr; Контейнер &rarr; Подредба на полетата</h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="py-3 px-4 font-bold">Алгоритъм / Тип задача</th>
+                                        <th class="py-3 px-4 font-bold">Препоръчан STL тип</th>
+                                        <th class="py-3 px-4 font-bold">Точен ред на полетата</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-medium">Индексно сортиране / Компресия</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-indigo-700">pair&lt;int, int&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">{value, original_index}</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4 font-medium">Избор на дейности (Activity Selection)</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">pair&lt;int, int&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs font-bold">{end_time, start_time}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-medium">BFS в таблица / лабиринт със състояние</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-sky-700">queue&lt;tuple&lt;int, int, int&gt;&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">{row, col, steps_or_keys}</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4 font-medium">Дейкстра (приоритетна опашка за минимум)</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-amber-800">priority_queue&lt;pair&lt;long long, int&gt;, ...&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs font-bold">{distance, vertex}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-medium">Крускал (Минимално покриващо дърво)</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-purple-700">vector&lt;tuple&lt;int, int, int&gt;&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs font-bold">{edge_weight, u, v}</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4 font-medium">Ранглиста (точки &darr;, наказание &uarr;, име A-Z)</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-rose-700">vector&lt;tuple&lt;int, int, string&gt;&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">{-points, penalty, name}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-medium">Уникални дроби / наклони без <code>double</code></td>
+                                        <td class="py-2.5 px-4 font-mono text-xs text-teal-700">set&lt;pair&lt;int, int&gt;&gt;</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">{num / gcd, den / gcd}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ИНТЕРАКТИВНО ТРАСИРАНЕ НА КОД (5 ПРИМЕРА С ТАБОВЕ)
+                ========================================================== -->
+                <section id="sec-tracing" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Секция 6 &bull; Интерактивна лаборатория</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Интерактивно трасиране на код (5 пълни примера)</h2>
+                        <p class="text-sm text-indigo-100 max-w-3xl leading-relaxed">
+                            Изберете един от петте примера от разделите по-долу и проследете изпълнението му стъпка по стъпка. Наблюдавайте активния ред в C++ кода, промените на полетата в паметта, опашката при BFS и конзолния изход. Кликване върху произволен ред от трасировъчната таблица прехвърля симулатора директно на тази стъпка.
+                        </p>
+                    </div>
+
+                    <!-- 5 Таба за трасировчика -->
+                    <div id="tracerTabs" class="flex flex-wrap gap-2 p-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                        <button type="button" onclick="selectTracerTab(0)" id="tracer-tab-0" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 1</span>
+                            Основи на pair и функция
+                        </button>
+                        <button type="button" onclick="selectTracerTab(1)" id="tracer-tab-1" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 2 ★</span>
+                            Трикът {-pts, name}
+                        </button>
+                        <button type="button" onclick="selectTracerTab(2)" id="tracer-tab-2" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 3</span>
+                            Интервали {end, start}
+                        </button>
+                        <button type="button" onclick="selectTracerTab(3)" id="tracer-tab-3" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 4 ★</span>
+                            tuple, get&lt;0&gt; и auto [w,u,v]
+                        </button>
+                        <button type="button" onclick="selectTracerTab(4)" id="tracer-tab-4" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 5</span>
+                            BFS опашка с pair&lt;int,int&gt;
+                        </button>
+                    </div>
+
+                    <!-- Контейнери за петте трасировчика -->
+                    <div id="trace-panel-0" class="trace-panel"></div>
+                    <div id="trace-panel-1" class="trace-panel hidden"></div>
+                    <div id="trace-panel-2" class="trace-panel hidden"></div>
+                    <div id="trace-panel-3" class="trace-panel hidden"></div>
+                    <div id="trace-panel-4" class="trace-panel hidden"></div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (6 ИНТЕРАКТИВНИ ЗАДАЧИ)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Мини тест за самопроверка (6 задачи)</h2>
+                                <p class="text-sm text-slate-500">Трасирайте наум C++ фрагментите и проверете знанията си върху <code>pair</code> и <code>tuple</code>.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-bold text-indigo-700">
+                                Резултат: 0 / 6 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                                &#8634; Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-6"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: НАВИГАЦИЯ, КОДОВИ БЛОКОВЕ, СИМУЛАТОР НА СРАВНЕНИЕ, 5 ТРАСИРОВЧИКА И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ДЕТЕРМИНИСТИЧЕН SCROLLSPY
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-intro';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 165) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                } else {
+                    link.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('DOMContentLoaded', handleScroll);
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           2. СИНТАКТИЧНО ОЦВЕТЯВАНЕ НА C++ И БУТОН "КОПИРАЙ КОДА"
+        --------------------------------------------------------- */
+        const rawCodeStore = {};
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function highlightCppLine(rawLine) {
+            let codePart = rawLine;
+            let commentPart = '';
+            let inQuotes = false;
+            let quoteChar = '';
+            for (let i = 0; i < rawLine.length; i++) {
+                const ch = rawLine[i];
+                if ((ch === '"' || ch === "'") && (i === 0 || rawLine[i - 1] !== '\\')) {
+                    if (!inQuotes) {
+                        inQuotes = true;
+                        quoteChar = ch;
+                    } else if (ch === quoteChar) {
+                        inQuotes = false;
+                    }
+                }
+                if (!inQuotes && ch === '/' && rawLine[i + 1] === '/') {
+                    codePart = rawLine.slice(0, i);
+                    commentPart = rawLine.slice(i);
+                    break;
+                }
+            }
+
+            const literals = [];
+            codePart = codePart.replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g, (match) => {
+                literals.push(escapeHtml(match));
+                return `___LIT_${literals.length - 1}___`;
+            });
+
+            if (/^\s*#/.test(codePart)) {
+                let escapedDir = escapeHtml(codePart);
+                escapedDir = escapedDir.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+                const comHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+                return `<span class="code-kw">${escapedDir}</span>${comHtml}`;
+            }
+
+            let html = escapeHtml(codePart);
+
+            // C++ ключови думи
+            html = html.replace(/\b(struct|int|long|double|float|char|bool|void|auto|const|return|if|else|for|while|continue|break|using|namespace|std|true|false)\b/g, '<span class="code-kw">$1</span>');
+
+            // STL контейнери, функции и потоци
+            html = html.replace(/\b(pair|tuple|vector|string|queue|priority_queue|set|map|greater|make_pair|make_tuple|tie|get|ignore|swap|sort|min|max|gcd|__gcd|cin|cout|endl)\b/g, '<span class="code-type">$1</span>');
+
+            // Числа (вкл. 1LL)
+            html = html.replace(/\b(\d+(?:LL|\.\d+)?)\b/g, '<span class="code-num">$1</span>');
+
+            // Възстановяване на низове и символи
+            html = html.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+
+            const commentHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+            return html + commentHtml;
+        }
+
+        window.copyCodeById = function(codeKey, btnEl) {
+            const text = rawCodeStore[codeKey];
+            if (!text) return;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                const originalHtml = btnEl.innerHTML;
+                btnEl.innerHTML = '<span class="text-emerald-600 font-bold">&#10003; Копирано!</span>';
+                setTimeout(() => { btnEl.innerHTML = originalHtml; }, 1600);
+            } catch (err) {}
+            document.body.removeChild(tempArea);
+        };
+
+        function renderStaticCodeBlock(containerId, title, lines) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            rawCodeStore[containerId] = lines.join('\n');
+
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="flex font-mono text-xs sm:text-[13px] leading-6 hover:bg-slate-100/80">
+                    <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${idx + 1}</span>
+                    <pre class="pl-3 pr-4 overflow-x-auto whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between px-3.5 py-2 bg-slate-100 border-b border-slate-200 gap-2">
+                    <span class="text-xs font-mono font-semibold text-slate-600 truncate">${escapeHtml(title)}</span>
+                    <button type="button" onclick="copyCodeById('${containerId}', this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-sans font-semibold text-slate-600 transition">
+                        Копирай кода
+                    </button>
+                </div>
+                <div class="py-2 overflow-x-auto">${rowsHtml}</div>
+            `;
+        }
+
+        /* ---------------------------------------------------------
+           3. РЕНДЕРИРАНЕ НА ВСИЧКИ C++ ПРИМЕРИ В СЕКЦИИ 2, 3, 4 И 5
+        --------------------------------------------------------- */
+        renderStaticCodeBlock('code-sec2-basics', 'Инициализация, достъп (.first / .second), копиране и swap на pair', [
+            '#include <iostream>',
+            '#include <string>',
+            '#include <utility> // std::pair, std::make_pair',
+            'using namespace std;',
+            '',
+            'int main() {',
+            '    pair<string, int> p1 = {"Elena", 95};',
+            '    pair<string, int> p2 = make_pair("Boris", 80);',
+            '',
+            '    p2.second = 98;          // Direct modification of second field',
+            '    pair<string, int> copyP = p1; // Copies both fields at once',
+            '',
+            '    swap(p1, p2);            // Swaps p1 and p2 in O(1)',
+            '',
+            '    cout << "1st: " << p1.first << " (" << p1.second << ")" << endl;',
+            '    cout << "2nd: " << p2.first << " (" << p2.second << ")" << endl;',
+            '    return 0;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec2-vec', 'Масив и vector от двойки', [
+            'pair<int, int> pts[105];',
+            'pts[0] = {4, 7};',
+            '',
+            'vector<pair<int, string>> list;',
+            'list.push_back({90, "Ivan"});',
+            'list.emplace_back(95, "Anna"); // Constructs in-place',
+            '',
+            'for (int i = 0; i < (int)list.size(); i++) {',
+            '    cout << list[i].second << ": " << list[i].first << endl;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec2-func', 'Функция, връщаща pair (Min & Max)', [
+            'pair<int, int> getMinMax(const int a[], int n) {',
+            '    int mn = a[0], mx = a[0];',
+            '    for (int i = 1; i < n; i++) {',
+            '        mn = min(mn, a[i]);',
+            '        mx = max(mx, a[i]);',
+            '    }',
+            '    return {mn, mx}; // Returns two values!',
+            '}',
+            '// Usage: pair<int, int> res = getMinMax(arr, n);',
+            '// Nested: pair<int, pair<int, int>> st = {10, {2, 5}};'
+        ]);
+
+        renderStaticCodeBlock('code-sec3-tricks', 'Трите състезателни трика при сортиране на pair без функция cmp', [
+            '#include <iostream>',
+            '#include <vector>',
+            '#include <string>',
+            '#include <algorithm>',
+            'using namespace std;',
+            '',
+            'int main() {',
+            '    // Trick 2: Descending sort on BOTH fields using greater<>',
+            '    vector<pair<int, int>> coords = {{2, 5}, {4, 1}, {2, 9}};',
+            '    sort(coords.begin(), coords.end(), greater<pair<int, int>>());',
+            '    // Order becomes: {4, 1}, {2, 9}, {2, 5}',
+            '',
+            '    // Trick 3: Mixed order (points DESC, name ASC) via negative sign (-pts)',
+            '    vector<pair<int, string>> board;',
+            '    board.push_back({-80, "Ivan"});',
+            '    board.push_back({-95, "Elena"});',
+            '    board.push_back({-95, "Anna"});',
+            '',
+            '    sort(board.begin(), board.end()); // -95 < -80, and "Anna" < "Elena"!',
+            '',
+            '    for (int i = 0; i < (int)board.size(); i++) {',
+            '        cout << i + 1 << ". " << board[i].second',
+            '             << " - " << -board[i].first << " pts" << endl;',
+            '    }',
+            '    return 0;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec4-tuple', 'Работа със std::tuple — get<I>(), tie() с ignore и C++17 auto [w, u, v]', [
+            '#include <iostream>',
+            '#include <string>',
+            '#include <vector>',
+            '#include <tuple>',
+            '#include <algorithm>',
+            'using namespace std;',
+            '',
+            'int main() {',
+            '    // 1. Creation and direct access with get<I>(t)',
+            '    tuple<int, string, double> student = {101, "Alex", 5.75};',
+            '    get<2>(student) = 6.00; // Modifies the 3rd element (index 2)',
+            '    cout << get<1>(student) << " -> " << get<2>(student) << endl;',
+            '',
+            '    // 2. Unpacking with tie() and skipping fields with ignore',
+            '    int id; double grade;',
+            '    tie(id, ignore, grade) = student;',
+            '    cout << "ID: " << id << ", Grade: " << grade << endl;',
+            '',
+            '    // 3. C++17 Structured Bindings + Automatic sorting of 3-tuples',
+            '    vector<tuple<int, int, int>> edges = {{12, 1, 3}, {4, 2, 3}, {7, 1, 2}};',
+            '    sort(edges.begin(), edges.end()); // Sorts by 0th element (weight)!',
+            '',
+            '    for (const auto& [w, u, v] : edges) {',
+            '        cout << u << "-" << v << " (weight " << w << ")" << endl;',
+            '    }',
+            '    return 0;',
+            '}'
+        ]);
+
+        // 7-те шаблона в Секция 5 (Типове състезателни задачи)
+        renderStaticCodeBlock('code-cat-1', 'Шаблон 1: Запазване на входен индекс и възстановяване на рангове с pair', [
+            'pair<int, int> a[100005]; // {value, original_0_based_index}',
+            'int rankOf[100005];',
+            '',
+            'for (int i = 0; i < n; i++) {',
+            '    cin >> a[i].first;',
+            '    a[i].second = i;',
+            '}',
+            'sort(a, a + n); // Sorted ascending by value (and by index on ties)',
+            'for (int i = 0; i < n; i++) {',
+            '    rankOf[a[i].second] = i + 1;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-cat-2', 'Шаблон 2: Алчен избор на максимален брой непресичащи се интервали {end, start}', [
+            'pair<int, int> act[100005]; // {end_time, start_time}',
+            'for (int i = 0; i < n; i++) {',
+            '    int s, e;',
+            '    cin >> s >> e;',
+            '    act[i] = {e, s}; // Put END first so default sort orders by earliest finish!',
+            '}',
+            'sort(act, act + n);',
+            '',
+            'int cnt = 0, lastEnd = -1;',
+            'for (int i = 0; i < n; i++) {',
+            '    if (act[i].second >= lastEnd) { // act[i].second is start_time',
+            '        cnt++;',
+            '        lastEnd = act[i].first;     // act[i].first is end_time',
+            '    }',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-cat-3', 'Шаблон 3: Обхождане на 2D лабиринт в ширина (BFS) с queue<pair<int, int>>', [
+            'int dist[1005][1005]; // Initialize with -1 (unvisited)',
+            'int dr[4] = {-1, 1, 0, 0};',
+            'int dc[4] = {0, 0, -1, 1};',
+            '',
+            'queue<pair<int, int>> q;',
+            'q.push({startR, startC});',
+            'dist[startR][startC] = 0;',
+            '',
+            'while (!q.empty()) {',
+            '    auto [r, c] = q.front();',
+            '    q.pop();',
+            '    for (int dir = 0; dir < 4; dir++) {',
+            '        int nr = r + dr[dir], nc = c + dc[dir];',
+            '        if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] != \'#\' && dist[nr][nc] == -1) {',
+            '            dist[nr][nc] = dist[r][c] + 1;',
+            '            q.push({nr, nc});',
+            '        }',
+            '    }',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-cat-4', 'Шаблон 4: Алгоритъм на Дейкстра с vector<pair<int, int>> и min-heap', [
+            'const long long INF = 1e18;',
+            'vector<pair<int, int>> adj[100005]; // adj[u] stores {neighbor, edge_weight}',
+            'long long dist[100005];',
+            '',
+            '// Min-heap storing {current_distance, vertex} -> distance MUST be .first!',
+            'priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;',
+            '',
+            'fill(dist, dist + n + 1, INF);',
+            'dist[startNode] = 0;',
+            'pq.push({0, startNode});',
+            '',
+            'while (!pq.empty()) {',
+            '    auto [d, u] = pq.top();',
+            '    pq.pop();',
+            '    if (d > dist[u]) continue; // Outdated entry in heap',
+            '    for (auto [to, w] : adj[u]) {',
+            '        if (dist[u] + w < dist[to]) {',
+            '            dist[to] = dist[u] + w;',
+            '            pq.push({dist[to], to});',
+            '        }',
+            '    }',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-cat-5', 'Шаблон 5: Алгоритъм на Крускал за Минимално покриващо дърво (MST) с tuple', [
+            'vector<tuple<int, int, int>> edges; // {weight, u, v}',
+            'for (int i = 0; i < m; i++) {',
+            '    int u, v, w;',
+            '    cin >> u >> v >> w;',
+            '    edges.emplace_back(w, u, v); // Weight at index 0!',
+            '}',
+            'sort(edges.begin(), edges.end());',
+            '',
+            'long long mstCost = 0;',
+            'for (const auto& [w, u, v] : edges) {',
+            '    if (uniteSets(u, v)) { // Disjoint Set Union (DSU) check',
+            '        mstCost += w;',
+            '    }',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-cat-6', 'Шаблон 6: Многокритериална ранглиста и Offline заявки [L, R] с tuple', [
+            '// A) 3-criteria leaderboard: Points DESC, Penalty ASC, Name ASC',
+            'vector<tuple<int, int, string>> board;',
+            'board.emplace_back(-pts, penalty, name);',
+            'sort(board.begin(), board.end());',
+            '',
+            '// B) Offline range queries sorted by right endpoint R',
+            'vector<tuple<int, int, int>> queries; // {R, L, query_id}',
+            'for (int q = 0; q < Q; q++) {',
+            '    int L, R;',
+            '    cin >> L >> R;',
+            '    queries.emplace_back(R, L, q);',
+            '}',
+            'sort(queries.begin(), queries.end());'
+        ]);
+
+        renderStaticCodeBlock('code-cat-7', 'Шаблон 7: Уникални наклони/дроби в set<pair<int, int>> без double', [
+            '#include <set>',
+            '#include <numeric> // std::gcd in C++17',
+            '',
+            'set<pair<int, int>> uniqueDirections;',
+            'for (int i = 0; i < n; i++) {',
+            '    int dx = x[i] - x0;',
+            '    int dy = y[i] - y0;',
+            '    int g = gcd(abs(dx), abs(dy));',
+            '    uniqueDirections.insert({dx / g, dy / g}); // Exact reduced vector!',
+            '}',
+            'cout << "Distinct rays: " << uniqueDirections.size() << endl;'
+        ]);
+
+        /* ---------------------------------------------------------
+           4. ИНТЕРАКТИВЕН СИМУЛАТОР НА ЛЕКСИКОГРАФСКО СРАВНЕНИЕ (СЕКЦИЯ 3)
+        --------------------------------------------------------- */
+        const cmpPresets = [
+            {
+                mode: 'pair',
+                types: ['int', 'string'],
+                labels: ['.first (число)', '.second (текст)'],
+                a: ['75', 'Zara'],
+                b: ['90', 'Anna'],
+                note: 'Първите полета се различават (75 != 90). Тъй като 75 < 90 е истина, A < B веднага връща true — вторите полета ("Zara" и "Anna") изобщо не се проверяват!'
+            },
+            {
+                mode: 'pair',
+                types: ['int', 'string'],
+                labels: ['.first (число)', '.second (текст)'],
+                a: ['90', 'Elena'],
+                b: ['90', 'Anna'],
+                note: 'Първите полета са равни (90 == 90), затова C++ преминава към .second: сравнява лексикографски "Elena" < "Anna". Тъй като \'E\' е след \'A\', резултатът е false (B е преди A).'
+            },
+            {
+                mode: 'pair',
+                types: ['int', 'string'],
+                labels: ['.first (-points)', '.second (name)'],
+                a: ['-95', 'Anna'],
+                b: ['-80', 'Boris'],
+                note: 'Трикът с отрицателните точки: записваме 95 като -95 и 80 като -80. Тъй като -95 < -80 е true, състезателят с 95 точки автоматично застава ПРЕДИ този с 80 точки!'
+            },
+            {
+                mode: 'tuple',
+                types: ['int', 'int', 'string'],
+                labels: ['get<0> (-points)', 'get<1> (penalty)', 'get<2> (name)'],
+                a: ['-200', '45', 'Boris'],
+                b: ['-200', '45', 'Anna'],
+                note: 'Сравнение на два tuple обекта: позиция 0 е равна (-200 == -200), позиция 1 също е равна (45 == 45), затова решава позиция 2: "Boris" < "Anna" връща false!'
+            }
+        ];
+
+        let currentCmpState = JSON.parse(JSON.stringify(cmpPresets[0]));
+        let activeCmpPresetIdx = 0;
+
+        window.loadCmpPreset = function(idx) {
+            activeCmpPresetIdx = idx;
+            currentCmpState = JSON.parse(JSON.stringify(cmpPresets[idx]));
+            renderCmpSimulator();
+        };
+
+        window.onCmpInputChange = function(side, fieldIdx, val) {
+            activeCmpPresetIdx = -1;
+            if (side === 'a') currentCmpState.a[fieldIdx] = val;
+            else currentCmpState.b[fieldIdx] = val;
+            renderCmpResultOnly();
+            updateCmpPresetButtons();
+        };
+
+        function updateCmpPresetButtons() {
+            for (let i = 0; i < cmpPresets.length; i++) {
+                const btn = document.getElementById(`cmp-preset-${i}`);
+                if (i === activeCmpPresetIdx) {
+                    btn.className = 'p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left text-xs shadow-sm transition';
+                } else {
+                    btn.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-left text-xs transition';
+                }
+            }
+        }
+
+        function renderCmpSimulator() {
+            updateCmpPresetButtons();
+            const inputsArea = document.getElementById('cmpInputsArea');
+            const count = currentCmpState.types.length;
+            const typeSignature = currentCmpState.mode === 'pair'
+                ? `pair<${currentCmpState.types.join(', ')}>`
+                : `tuple<${currentCmpState.types.join(', ')}>`;
+
+            const buildCard = (side, titleColor, borderClass, values) => {
+                const fieldsInputs = currentCmpState.labels.map((lbl, idx) => {
+                    const isInt = currentCmpState.types[idx] === 'int';
+                    return `
+                        <div>
+                            <label class="block text-[11px] font-mono text-slate-500 mb-1">${escapeHtml(lbl)}</label>
+                            <input type="${isInt ? 'number' : 'text'}" value="${escapeHtml(values[idx])}" oninput="onCmpInputChange('${side}', ${idx}, this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-4 rounded-xl bg-white border-2 ${borderClass} space-y-2.5 shadow-sm">
+                        <div class="flex items-center justify-between font-mono text-xs">
+                            <span class="font-extrabold ${titleColor}">Обект ${side.toUpperCase()}</span>
+                            <span class="text-slate-400">${escapeHtml(typeSignature)}</span>
+                        </div>
+                        <div class="grid grid-cols-${count} gap-2">
+                            ${fieldsInputs}
+                        </div>
+                    </div>
+                `;
+            };
+
+            inputsArea.innerHTML =
+                buildCard('a', 'text-indigo-700', 'border-indigo-300', currentCmpState.a) +
+                buildCard('b', 'text-sky-700', 'border-sky-300', currentCmpState.b);
+
+            renderCmpResultOnly();
+        }
+
+        function renderCmpResultOnly() {
+            const resArea = document.getElementById('cmpResultArea');
+            const stepsHtml = [];
+            let finalLess = false;
+            let decidedAt = -1;
+
+            for (let i = 0; i < currentCmpState.types.length; i++) {
+                const t = currentCmpState.types[i];
+                const rawA = currentCmpState.a[i];
+                const rawB = currentCmpState.b[i];
+                const valA = t === 'int' ? (Number(rawA) || 0) : String(rawA);
+                const valB = t === 'int' ? (Number(rawB) || 0) : String(rawB);
+                const dispA = t === 'int' ? String(valA) : `"${valA}"`;
+                const dispB = t === 'int' ? String(valB) : `"${valB}"`;
+                const fieldName = currentCmpState.mode === 'pair' ? (i === 0 ? '.first' : '.second') : `get<${i}>`;
+
+                if (decidedAt !== -1) {
+                    stepsHtml.push(`
+                        <div class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-mono flex items-center justify-between">
+                            <span>Поле ${escapeHtml(fieldName)}: ${escapeHtml(dispA)} срещу ${escapeHtml(dispB)}</span>
+                            <span class="font-sans font-semibold">Не се проверява (вече е решено!)</span>
+                        </div>
+                    `);
+                } else if (valA !== valB) {
+                    decidedAt = i;
+                    finalLess = valA < valB;
+                    stepsHtml.push(`
+                        <div class="px-3 py-2 rounded-xl ${finalLess ? 'bg-emerald-50 border-2 border-emerald-400 text-emerald-900' : 'bg-rose-50 border-2 border-rose-300 text-rose-900'} text-xs font-mono flex items-center justify-between flex-wrap gap-2">
+                            <span><strong>Решаващо поле ${escapeHtml(fieldName)}:</strong> ${escapeHtml(dispA)} != ${escapeHtml(dispB)} &rarr; проверява ${escapeHtml(dispA)} &lt; ${escapeHtml(dispB)}</span>
+                            <span class="px-2 py-0.5 rounded font-bold ${finalLess ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">Връща ${finalLess ? 'true' : 'false'}!</span>
+                        </div>
+                    `);
+                } else {
+                    stepsHtml.push(`
+                        <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-mono flex items-center justify-between flex-wrap gap-2">
+                            <span>Поле ${escapeHtml(fieldName)}: ${escapeHtml(dispA)} == ${escapeHtml(dispB)} (равни!)</span>
+                            <span class="font-sans font-bold text-amber-700">&rarr; Продължава към следващото поле</span>
+                        </div>
+                    `);
+                }
+            }
+
+            const equalObjects = decidedAt === -1;
+            const summaryBadge = equalObjects
+                ? 'A == B (напълно равни &rarr; A &lt; B връща false)'
+                : (finalLess ? 'A &lt; B е TRUE (Обект A застава ПРЕДИ Обект B при sort)' : 'A &lt; B е FALSE (Обект B застава ПРЕДИ Обект A при sort)');
+
+            resArea.innerHTML = `
+                <div class="space-y-1.5">${stepsHtml.join('')}</div>
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <span class="font-mono font-bold text-sm ${finalLess ? 'text-emerald-400' : 'text-amber-300'}">${summaryBadge}</span>
+                    <span class="text-slate-300">${activeCmpPresetIdx !== -1 ? escapeHtml(currentCmpState.note) : 'Променихте стойностите ръчно — вижте решаващото поле отгоре.'}</span>
+                </div>
+            `;
+        }
+
+        renderCmpSimulator();
+
+        /* ---------------------------------------------------------
+           5. ДАННИ ЗА ПЕТТЕ ИНТЕРАКТИВНИ ТРАСИРОВЧИКА (СЕКЦИЯ 6)
+              (100% точно съответствие между номера на реда и стъпката!)
+        --------------------------------------------------------- */
+        const traceExamples = [
+            // =====================================================
+            // ПРИМЕР 1: Основи на pair и функция, връщаща pair
+            // =====================================================
+            {
+                id: 'tr1',
+                panelId: 'trace-panel-0',
+                badge: 'Пример 1 • Основи на std::pair и функция',
+                title: 'Връщане на минимум и максимум чрез pair<int, int>',
+                goal: 'Проследяваме функцията getBounds(x, y), която връща pair<int, int>, записването на резултата в променливата res и модифицирането на полето res.second.',
+                stdinText: '18 7',
+                code: [
+                    '#include <iostream>',
+                    '#include <utility>',
+                    'using namespace std;',
+                    '',
+                    'pair<int, int> getBounds(int a, int b) {',
+                    '    if (a < b) {',
+                    '        return {a, b};',
+                    '    }',
+                    '    return {b, a};',
+                    '}',
+                    '',
+                    'int main() {',
+                    '    int x, y;',
+                    '    cin >> x >> y;',
+                    '    pair<int, int> res = getBounds(x, y);',
+                    '    res.second = res.second + 10;',
+                    '    cout << "Min: " << res.first << ", Max+10: " << res.second << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 14,
+                        action: 'Прочитат се входните числа x = 18 и y = 7 от cin.',
+                        explanation: 'В main() променливите получават стойности x = 18 и y = 7.',
+                        stdinConsumed: '18 7 (прочетено)', console: '',
+                        memText: 'x = 18, y = 7',
+                        vars: [
+                            { name: 'входни променливи', type: 'int', scope: 'main()', fields: [{ k: 'x', t: 'int', v: '18', changed: true }, { k: 'y', t: 'int', v: '7', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 15,
+                        action: 'Извиква се функцията getBounds(18, 7).',
+                        explanation: 'Параметрите във функцията приемат копия на стойностите: a = 18, b = 7.',
+                        stdinConsumed: '18 7 (прочетено)', console: '',
+                        memText: 'getBounds(a = 18, b = 7)',
+                        vars: [
+                            { name: 'параметри', type: 'int', scope: 'getBounds()', fields: [{ k: 'a', t: 'int', v: '18', changed: true }, { k: 'b', t: 'int', v: '7', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 6,
+                        action: 'Проверка в getBounds: if (a < b) → 18 < 7 е FALSE.',
+                        explanation: 'Тъй като 18 не е по-малко от 7, ред 7 се прескача.',
+                        stdinConsumed: '18 7 (прочетено)', console: '',
+                        memText: '18 < 7 → false',
+                        vars: [
+                            { name: 'параметри', type: 'int', scope: 'getBounds()', fields: [{ k: 'a', t: 'int', v: '18' }, { k: 'b', t: 'int', v: '7' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 9,
+                        action: 'Изпълнява се return {b, a}; → връща се двойката {7, 18}.',
+                        explanation: 'Функцията конструира и връща pair<int, int> с .first = 7 и .second = 18, която се записва в res.',
+                        stdinConsumed: '18 7 (прочетено)', console: '',
+                        memText: 'res = {first: 7, second: 18}',
+                        vars: [
+                            { name: 'res', type: 'pair<int, int>', scope: 'main()', fields: [{ k: 'first', t: 'int', v: '7', changed: true }, { k: 'second', t: 'int', v: '18', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 16,
+                        action: 'Увеличаваме второто поле: res.second = res.second + 10; (18 + 10 = 28).',
+                        explanation: 'Модифицира се само res.second (става 28), докато res.first остава 7.',
+                        stdinConsumed: '18 7 (прочетено)', console: '',
+                        memText: 'res = {first: 7, second: 28}',
+                        vars: [
+                            { name: 'res', type: 'pair<int, int>', scope: 'main()', fields: [{ k: 'first', t: 'int', v: '7' }, { k: 'second', t: 'int', v: '28', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 17,
+                        action: 'Отпечатват се res.first и res.second на конзолата.',
+                        explanation: 'Извежда се "Min: 7, Max+10: 28".',
+                        stdinConsumed: '18 7 (прочетено)', console: 'Min: 7, Max+10: 28',
+                        memText: 'res = {first: 7, second: 28}',
+                        vars: [
+                            { name: 'res', type: 'pair<int, int>', scope: 'main()', fields: [{ k: 'first', t: 'int', v: '7' }, { k: 'second', t: 'int', v: '28' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 2: Сортиране с трика {-pts, name}
+            // =====================================================
+            {
+                id: 'tr2',
+                panelId: 'trace-panel-1',
+                badge: 'Пример 2 ★ • Смесено сортиране с {-pts, name}',
+                title: 'Класиране по точки намаляващо и по име азбучно БЕЗ функция cmp',
+                goal: 'Проследяваме как записването на точките с отрицателен знак {-pts, name} позволява на стандартното sort(v.begin(), v.end()) да подреди 95 преди 80, а при равни точки (-95 == -95) да подреди "Anna" преди "Elena"!',
+                stdinText: '(3 състезатели в кода)',
+                code: [
+                    '#include <iostream>',
+                    '#include <vector>',
+                    '#include <string>',
+                    '#include <algorithm>',
+                    'using namespace std;',
+                    '',
+                    'int main() {',
+                    '    vector<pair<int, string>> v;',
+                    '    v.push_back({-80, "Boris"});',
+                    '    v.push_back({-95, "Elena"});',
+                    '    v.push_back({-95, "Anna"});',
+                    '    sort(v.begin(), v.end());',
+                    '    for (int i = 0; i < 3; i++) {',
+                    '        int pts = -v[i].first;',
+                    '        cout << i + 1 << ". " << v[i].second << " " << pts << endl;',
+                    '    }',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 11,
+                        action: 'Добавят се трите двойки във вектора v с отрицателни точки в .first.',
+                        explanation: 'v[0] = {-80, "Boris"}, v[1] = {-95, "Elena"}, v[2] = {-95, "Anna"}.',
+                        stdinConsumed: '', console: '',
+                        memText: 'v = [{-80,"Boris"}, {-95,"Elena"}, {-95,"Anna"}]',
+                        vars: [
+                            { name: 'v[0]', type: 'pair<int,string>', scope: 'idx 0', fields: [{ k: 'first', t: 'int', v: '-80', changed: true }, { k: 'second', t: 'string', v: '"Boris"', changed: true }] },
+                            { name: 'v[1]', type: 'pair<int,string>', scope: 'idx 1', fields: [{ k: 'first', t: 'int', v: '-95', changed: true }, { k: 'second', t: 'string', v: '"Elena"', changed: true }] },
+                            { name: 'v[2]', type: 'pair<int,string>', scope: 'idx 2', fields: [{ k: 'first', t: 'int', v: '-95', changed: true }, { k: 'second', t: 'string', v: '"Anna"', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 12,
+                        action: 'Изпълнява се стандартното sort(v.begin(), v.end());!',
+                        explanation: 'Тъй като -95 < -80, двойките с -95 минават отпред. Между {-95, "Anna"} и {-95, "Elena"} първите полета са равни, затова .second поставя "Anna" < "Elena" на 1-во място!',
+                        stdinConsumed: '', console: '',
+                        memText: 'След sort: [{-95,"Anna"}, {-95,"Elena"}, {-80,"Boris"}]',
+                        vars: [
+                            { name: 'v[0] (#1)', type: 'pair<int,string>', scope: 'idx 0', fields: [{ k: 'first', t: 'int', v: '-95', changed: true }, { k: 'second', t: 'string', v: '"Anna"', changed: true }] },
+                            { name: 'v[1] (#2)', type: 'pair<int,string>', scope: 'idx 1', fields: [{ k: 'first', t: 'int', v: '-95', changed: true }, { k: 'second', t: 'string', v: '"Elena"', changed: true }] },
+                            { name: 'v[2] (#3)', type: 'pair<int,string>', scope: 'idx 2', fields: [{ k: 'first', t: 'int', v: '-80', changed: true }, { k: 'second', t: 'string', v: '"Boris"', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 15,
+                        action: 'Итерация i = 0: възстановяваме pts = -(-95) = 95 и печатаме Anna.',
+                        explanation: 'Връщаме оригиналния положителен знак на точките чрез унарен минус и извеждаме "1. Anna 95".',
+                        stdinConsumed: '', console: '1. Anna 95',
+                        memText: 'i = 0, pts = 95',
+                        vars: [
+                            { name: 'v[0] ← i=0', type: 'pair<int,string>', scope: 'active', fields: [{ k: 'first', t: 'int', v: '-95' }, { k: 'second', t: 'string', v: '"Anna"' }] },
+                            { name: 'локални', type: 'int', scope: 'for', fields: [{ k: 'i', t: 'int', v: '0', changed: true }, { k: 'pts', t: 'int', v: '95', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 15,
+                        action: 'Итерация i = 1: pts = -(-95) = 95 и печатаме Elena.',
+                        explanation: 'На конзолата се добавя вторият ред: "2. Elena 95".',
+                        stdinConsumed: '', console: '1. Anna 95\n2. Elena 95',
+                        memText: 'i = 1, pts = 95',
+                        vars: [
+                            { name: 'v[1] ← i=1', type: 'pair<int,string>', scope: 'active', fields: [{ k: 'first', t: 'int', v: '-95' }, { k: 'second', t: 'string', v: '"Elena"' }] },
+                            { name: 'локални', type: 'int', scope: 'for', fields: [{ k: 'i', t: 'int', v: '1', changed: true }, { k: 'pts', t: 'int', v: '95' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 15,
+                        action: 'Итерация i = 2: pts = -(-80) = 80 и печатаме Boris.',
+                        explanation: 'Финалното класиране е отпечатано без нито един ред за функция компаратор!',
+                        stdinConsumed: '', console: '1. Anna 95\n2. Elena 95\n3. Boris 80',
+                        memText: 'i = 2, pts = 80',
+                        vars: [
+                            { name: 'v[2] ← i=2', type: 'pair<int,string>', scope: 'active', fields: [{ k: 'first', t: 'int', v: '-80' }, { k: 'second', t: 'string', v: '"Boris"' }] },
+                            { name: 'локални', type: 'int', scope: 'for', fields: [{ k: 'i', t: 'int', v: '2', changed: true }, { k: 'pts', t: 'int', v: '80', changed: true }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 3: Алчен избор на дейности с {end, start}
+            // =====================================================
+            {
+                id: 'tr3',
+                panelId: 'trace-panel-2',
+                badge: 'Пример 3 • Алчен алгоритъм с pair {end, start}',
+                title: 'Избор на максимален брой непресичащи се интервали',
+                goal: 'Дадени са интервалите [1, 6], [2, 4] и [4, 7]. Записваме ги като {end, start}, за да ги подреди sort() по най-ранен край, и проследяваме как се избират [2, 4] и [4, 7].',
+                stdinText: '(3 интервала: [1,6], [2,4], [4,7])',
+                code: [
+                    '#include <iostream>',
+                    '#include <algorithm>',
+                    '#include <utility>',
+                    'using namespace std;',
+                    '',
+                    'int main() {',
+                    '    // Stored as {end_time, start_time}!',
+                    '    pair<int, int> a[3] = {{6, 1}, {4, 2}, {7, 4}};',
+                    '    sort(a, a + 3);',
+                    '    int cnt = 0, lastEnd = -1;',
+                    '    for (int i = 0; i < 3; i++) {',
+                    '        if (a[i].second >= lastEnd) {',
+                    '            cnt++;',
+                    '            lastEnd = a[i].first;',
+                    '        }',
+                    '    }',
+                    '    cout << "Max activities: " << cnt << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 8,
+                        action: 'Инициализира се масивът от двойки a[3] във формат {край, начало}.',
+                        explanation: 'Интервалът [1, 6] е записан като {6, 1}, [2, 4] като {4, 2}, а [4, 7] като {7, 4}.',
+                        stdinConsumed: '', console: '',
+                        memText: 'a = [{6,1}, {4,2}, {7,4}]',
+                        vars: [
+                            { name: 'a[0] ([1,6])', type: 'pair<int,int>', scope: 'idx 0', fields: [{ k: 'first (end)', t: 'int', v: '6', changed: true }, { k: 'second (start)', t: 'int', v: '1', changed: true }] },
+                            { name: 'a[1] ([2,4])', type: 'pair<int,int>', scope: 'idx 1', fields: [{ k: 'first (end)', t: 'int', v: '4', changed: true }, { k: 'second (start)', t: 'int', v: '2', changed: true }] },
+                            { name: 'a[2] ([4,7])', type: 'pair<int,int>', scope: 'idx 2', fields: [{ k: 'first (end)', t: 'int', v: '7', changed: true }, { k: 'second (start)', t: 'int', v: '4', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 9,
+                        action: 'Изпълнява се sort(a, a + 3); — сортиране по .first (края на интервала)!',
+                        explanation: 'Двойките се подреждат по най-ранен край: {4, 2} (край 4), {6, 1} (край 6), {7, 4} (край 7).',
+                        stdinConsumed: '', console: '',
+                        memText: 'След sort: [{4,2}, {6,1}, {7,4}]',
+                        vars: [
+                            { name: 'a[0] ([2,4])', type: 'pair<int,int>', scope: 'idx 0', fields: [{ k: 'first (end)', t: 'int', v: '4', changed: true }, { k: 'second (start)', t: 'int', v: '2', changed: true }] },
+                            { name: 'a[1] ([1,6])', type: 'pair<int,int>', scope: 'idx 1', fields: [{ k: 'first (end)', t: 'int', v: '6', changed: true }, { k: 'second (start)', t: 'int', v: '1', changed: true }] },
+                            { name: 'a[2] ([4,7])', type: 'pair<int,int>', scope: 'idx 2', fields: [{ k: 'first (end)', t: 'int', v: '7', changed: true }, { k: 'second (start)', t: 'int', v: '4', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 10,
+                        action: 'Начални стойности: cnt = 0, lastEnd = -1.',
+                        explanation: 'Все още няма избрани интервали.',
+                        stdinConsumed: '', console: '',
+                        memText: 'cnt = 0, lastEnd = -1',
+                        vars: [
+                            { name: 'състояние', type: 'int', scope: 'main()', fields: [{ k: 'cnt', t: 'int', v: '0', changed: true }, { k: 'lastEnd', t: 'int', v: '-1', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 14,
+                        action: 'i = 0 (интервал [2, 4]): a[0].second >= lastEnd (2 >= -1 е true) → избира се!',
+                        explanation: 'cnt става 1, а lastEnd приема края на интервала a[0].first = 4.',
+                        stdinConsumed: '', console: '',
+                        memText: 'i = 0: избран [2,4] → cnt = 1, lastEnd = 4',
+                        vars: [
+                            { name: 'a[0] ✓ ИЗБРАН', type: 'pair<int,int>', scope: 'i = 0', fields: [{ k: 'first (end)', t: 'int', v: '4' }, { k: 'second (start)', t: 'int', v: '2' }] },
+                            { name: 'състояние', type: 'int', scope: 'for', fields: [{ k: 'cnt', t: 'int', v: '1', changed: true }, { k: 'lastEnd', t: 'int', v: '4', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 12,
+                        action: 'i = 1 (интервал [1, 6]): a[1].second >= lastEnd (1 >= 4 е FALSE) → пропуска се.',
+                        explanation: 'Интервалът [1, 6] започва в момент 1 < 4 (застъпва се с [2, 4]), затова се отхвърля.',
+                        stdinConsumed: '', console: '',
+                        memText: 'i = 1: 1 >= 4 е false → пропуска се',
+                        vars: [
+                            { name: 'a[1] ✕ ПРОПУСНАТ', type: 'pair<int,int>', scope: 'i = 1', fields: [{ k: 'first (end)', t: 'int', v: '6' }, { k: 'second (start)', t: 'int', v: '1' }] },
+                            { name: 'състояние', type: 'int', scope: 'for', fields: [{ k: 'cnt', t: 'int', v: '1' }, { k: 'lastEnd', t: 'int', v: '4' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 14,
+                        action: 'i = 2 (интервал [4, 7]): a[2].second >= lastEnd (4 >= 4 е true) → избира се!',
+                        explanation: 'Началото 4 съвпада с края 4 на предходния избран интервал! cnt става 2, lastEnd става 7.',
+                        stdinConsumed: '', console: '',
+                        memText: 'i = 2: избран [4,7] → cnt = 2, lastEnd = 7',
+                        vars: [
+                            { name: 'a[2] ✓ ИЗБРАН', type: 'pair<int,int>', scope: 'i = 2', fields: [{ k: 'first (end)', t: 'int', v: '7' }, { k: 'second (start)', t: 'int', v: '4' }] },
+                            { name: 'състояние', type: 'int', scope: 'for', fields: [{ k: 'cnt', t: 'int', v: '2', changed: true }, { k: 'lastEnd', t: 'int', v: '7', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 7, line: 17,
+                        action: 'Цикълът приключва и се извежда резултатът "Max activities: 2".',
+                        explanation: 'Алгоритъмът намери оптималния брой дейности само в няколко реда код.',
+                        stdinConsumed: '', console: 'Max activities: 2',
+                        memText: 'Финал: cnt = 2',
+                        vars: [
+                            { name: 'състояние', type: 'int', scope: 'main()', fields: [{ k: 'cnt', t: 'int', v: '2' }, { k: 'lastEnd', t: 'int', v: '7' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 4: Контейнерът tuple, get<0>() и auto [w, u, v]
+            // =====================================================
+            {
+                id: 'tr4',
+                panelId: 'trace-panel-3',
+                badge: 'Пример 4 ★ • std::tuple, get<0> и Structured Bindings',
+                title: 'Модификация на tuple с get<0>(), сортиране на ребра и auto [w, u, v]',
+                goal: 'Проследяваме вектор от 3 ребра tuple<int, int, int> {weight, u, v}, намаляването на теглото на първото ребро чрез get<0>(edges[0]) = 3, автоматичното сортиране и разопаковането с auto [w, u, v].',
+                stdinText: '(3 ребра в граф)',
+                code: [
+                    '#include <iostream>',
+                    '#include <vector>',
+                    '#include <tuple>',
+                    '#include <algorithm>',
+                    'using namespace std;',
+                    '',
+                    'int main() {',
+                    '    vector<tuple<int, int, int>> edges = {',
+                    '        {9, 1, 3},',
+                    '        {5, 2, 3},',
+                    '        {5, 1, 2}',
+                    '    };',
+                    '    get<0>(edges[0]) = 3; // Updates weight from 9 to 3',
+                    '    sort(edges.begin(), edges.end());',
+                    '    int sumW = 0;',
+                    '    for (const auto& [w, u, v] : edges) {',
+                    '        sumW += w;',
+                    '        cout << u << "-" << v << ":" << w << " ";',
+                    '    }',
+                    '    cout << "| Total=" << sumW << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 8,
+                        action: 'Създава се вектор от три тройки edges: {9,1,3}, {5,2,3}, {5,1,2}.',
+                        explanation: 'Всяка тройка съдържа {тегло w, връх u, връх v}.',
+                        stdinConsumed: '', console: '',
+                        memText: 'edges = [{9,1,3}, {5,2,3}, {5,1,2}]',
+                        vars: [
+                            { name: 'edges[0]', type: 'tuple<int,int,int>', scope: 'idx 0', fields: [{ k: 'get<0> (w)', t: 'int', v: '9', changed: true }, { k: 'get<1> (u)', t: 'int', v: '1', changed: true }, { k: 'get<2> (v)', t: 'int', v: '3', changed: true }] },
+                            { name: 'edges[1]', type: 'tuple<int,int,int>', scope: 'idx 1', fields: [{ k: 'get<0> (w)', t: 'int', v: '5', changed: true }, { k: 'get<1> (u)', t: 'int', v: '2', changed: true }, { k: 'get<2> (v)', t: 'int', v: '3', changed: true }] },
+                            { name: 'edges[2]', type: 'tuple<int,int,int>', scope: 'idx 2', fields: [{ k: 'get<0> (w)', t: 'int', v: '5', changed: true }, { k: 'get<1> (u)', t: 'int', v: '1', changed: true }, { k: 'get<2> (v)', t: 'int', v: '2', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 13,
+                        action: 'Изпълнява се get<0>(edges[0]) = 3; — промяна на елемент 0!',
+                        explanation: 'get<0>() връща референция към първото поле на edges[0], затова теглото му се променя от 9 на 3.',
+                        stdinConsumed: '', console: '',
+                        memText: 'edges[0] става {3, 1, 3}',
+                        vars: [
+                            { name: 'edges[0]', type: 'tuple<int,int,int>', scope: 'idx 0', fields: [{ k: 'get<0> (w)', t: 'int', v: '3', changed: true }, { k: 'get<1> (u)', t: 'int', v: '1' }, { k: 'get<2> (v)', t: 'int', v: '3' }] },
+                            { name: 'edges[1]', type: 'tuple<int,int,int>', scope: 'idx 1', fields: [{ k: 'get<0> (w)', t: 'int', v: '5' }, { k: 'get<1> (u)', t: 'int', v: '2' }, { k: 'get<2> (v)', t: 'int', v: '3' }] },
+                            { name: 'edges[2]', type: 'tuple<int,int,int>', scope: 'idx 2', fields: [{ k: 'get<0> (w)', t: 'int', v: '5' }, { k: 'get<1> (u)', t: 'int', v: '1' }, { k: 'get<2> (v)', t: 'int', v: '2' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 14,
+                        action: 'Сортиране на тройките: sort(edges.begin(), edges.end());',
+                        explanation: 'Първо е {3,1,3} (най-малко тегло 3). Следващите две имат равно тегло 5 == 5, затова се сравнява get<1> (u): 1 < 2 поставя {5,1,2} преди {5,2,3}!',
+                        stdinConsumed: '', console: '',
+                        memText: 'След sort: [{3,1,3}, {5,1,2}, {5,2,3}]',
+                        vars: [
+                            { name: 'edges[0]', type: 'tuple<int,int,int>', scope: 'idx 0', fields: [{ k: 'get<0> (w)', t: 'int', v: '3' }, { k: 'get<1> (u)', t: 'int', v: '1' }, { k: 'get<2> (v)', t: 'int', v: '3' }] },
+                            { name: 'edges[1] (разменен)', type: 'tuple<int,int,int>', scope: 'idx 1', fields: [{ k: 'get<0> (w)', t: 'int', v: '5', changed: true }, { k: 'get<1> (u)', t: 'int', v: '1', changed: true }, { k: 'get<2> (v)', t: 'int', v: '2', changed: true }] },
+                            { name: 'edges[2] (разменен)', type: 'tuple<int,int,int>', scope: 'idx 2', fields: [{ k: 'get<0> (w)', t: 'int', v: '5', changed: true }, { k: 'get<1> (u)', t: 'int', v: '2', changed: true }, { k: 'get<2> (v)', t: 'int', v: '3', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 18,
+                        action: 'Итерация 1: auto& [w, u, v] разопакова {3, 1, 3} → sumW = 3.',
+                        explanation: 'w=3, u=1, v=3. На конзолата се извежда "1-3:3 ".',
+                        stdinConsumed: '', console: '1-3:3 ',
+                        memText: 'w=3, u=1, v=3 | sumW = 3',
+                        vars: [
+                            { name: 'auto& [w, u, v]', type: 'bindings', scope: 'iter 1', fields: [{ k: 'w', t: 'int', v: '3', changed: true }, { k: 'u', t: 'int', v: '1', changed: true }, { k: 'v', t: 'int', v: '3', changed: true }] },
+                            { name: 'сума', type: 'int', scope: 'main()', fields: [{ k: 'sumW', t: 'int', v: '3', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 18,
+                        action: 'Итерации 2 и 3: обработват се {5, 1, 2} и {5, 2, 3} → sumW = 13.',
+                        explanation: 'Добавят се теглата 5 и 5 (3 + 5 + 5 = 13) и се печатат "1-2:5 " и "2-3:5 ".',
+                        stdinConsumed: '', console: '1-3:3 1-2:5 2-3:5 ',
+                        memText: 'w=5, u=2, v=3 | sumW = 13',
+                        vars: [
+                            { name: 'auto& [w, u, v]', type: 'bindings', scope: 'iter 3', fields: [{ k: 'w', t: 'int', v: '5', changed: true }, { k: 'u', t: 'int', v: '2', changed: true }, { k: 'v', t: 'int', v: '3', changed: true }] },
+                            { name: 'сума', type: 'int', scope: 'main()', fields: [{ k: 'sumW', t: 'int', v: '13', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 20,
+                        action: 'Отпечатва се общата сума на теглата.',
+                        explanation: 'Крайният изход на конзолата е "1-3:3 1-2:5 2-3:5 | Total=13".',
+                        stdinConsumed: '', console: '1-3:3 1-2:5 2-3:5 | Total=13',
+                        memText: 'Финал: sumW = 13',
+                        vars: [
+                            { name: 'сума', type: 'int', scope: 'main()', fields: [{ k: 'sumW', t: 'int', v: '13' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 5: BFS опашка с pair<int, int> върху 2x2 решетка
+            // =====================================================
+            {
+                id: 'tr5',
+                panelId: 'trace-panel-4',
+                badge: 'Пример 5 • BFS опашка queue<pair<int, int>>',
+                title: 'Обхождане на 2D решетка 2x2 в ширина със стартова клетка (0, 0)',
+                goal: 'В решетка 2x2 клетката (0, 1) е стена \'#\', а останалите са проходими \'.\'. Проследяваме как queue<pair<int, int>> и auto [r, c] = q.front() намират най-краткия път до (1, 1)!',
+                stdinText: '(решетка 2x2: [ . # / . . ])',
+                code: [
+                    '#include <iostream>',
+                    '#include <queue>',
+                    '#include <utility>',
+                    'using namespace std;',
+                    '',
+                    'int main() {',
+                    '    char g[2][3] = {".#", ".."};',
+                    '    int dist[2][2] = {{-1, -1}, {-1, -1}};',
+                    '    int dr[2] = {1, 0}, dc[2] = {0, 1}; // Down and Right',
+                    '    queue<pair<int, int>> q;',
+                    '    q.push({0, 0});',
+                    '    dist[0][0] = 0;',
+                    '    while (!q.empty()) {',
+                    '        auto [r, c] = q.front();',
+                    '        q.pop();',
+                    '        for (int k = 0; k < 2; k++) {',
+                    '            int nr = r + dr[k], nc = c + dc[k];',
+                    '            if (nr < 2 && nc < 2 && g[nr][nc] == \'.\' && dist[nr][nc] == -1) {',
+                    '                dist[nr][nc] = dist[r][c] + 1;',
+                    '                q.push({nr, nc});',
+                    '            }',
+                    '        }',
+                    '    }',
+                    '    cout << "Shortest path to (1,1): " << dist[1][1] << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 12,
+                        action: 'Старт на BFS: q.push({0, 0}); и dist[0][0] = 0;',
+                        explanation: 'Поставяме началната двойка координати {0, 0} в опашката и отбелязваме разстоянието ѝ като 0.',
+                        stdinConsumed: '', console: '',
+                        memText: 'q = [{0,0}] | dist = [[0, -1], [-1, -1]]',
+                        vars: [
+                            { name: 'queue q', type: 'queue<pair>', scope: 'BFS', fields: [{ k: 'front..back', t: 'pair', v: '{0, 0}', changed: true }] },
+                            { name: 'dist[0..1][0..1]', type: 'int[2][2]', scope: 'grid', fields: [{ k: '(0,0) / (0,1)#', t: 'row 0', v: '0  |  -1', changed: true }, { k: '(1,0) / (1,1)', t: 'row 1', v: '-1 |  -1' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 14,
+                        action: 'Изваждаме текущата клетка: auto [r, c] = q.front(); → r = 0, c = 0.',
+                        explanation: 'След q.pop() опашката временно остава празна, а ние проверяваме съседите надолу и надясно на (0, 0).',
+                        stdinConsumed: '', console: '',
+                        memText: 'r = 0, c = 0 | q = []',
+                        vars: [
+                            { name: 'текуща клетка', type: 'auto [r, c]', scope: 'while', fields: [{ k: 'r', t: 'int', v: '0', changed: true }, { k: 'c', t: 'int', v: '0', changed: true }] },
+                            { name: 'queue q', type: 'queue<pair>', scope: 'BFS', fields: [{ k: 'front..back', t: 'pair', v: '(празна)', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 20,
+                        action: 'Съседи на (0,0): надолу (1,0) е \'.\' → dist[1][0] = 1, q.push({1, 0}); надясно (0,1) е \'#\' (стена!).',
+                        explanation: 'Клетката (1, 0) се добавя в опашката с разстояние 1, а стената (0, 1) се игнорира от if проверката.',
+                        stdinConsumed: '', console: '',
+                        memText: 'q = [{1,0}] | dist = [[0, -1], [1, -1]]',
+                        vars: [
+                            { name: 'queue q', type: 'queue<pair>', scope: 'BFS', fields: [{ k: 'front..back', t: 'pair', v: '{1, 0}', changed: true }] },
+                            { name: 'dist[0..1][0..1]', type: 'int[2][2]', scope: 'grid', fields: [{ k: '(0,0) / (0,1)#', t: 'row 0', v: '0  |  -1' }, { k: '(1,0) / (1,1)', t: 'row 1', v: '1  |  -1', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 20,
+                        action: 'Изваждаме {1, 0} от q; съседът надясно (1, 1) е \'.\' → dist[1][1] = 2, q.push({1, 1})!',
+                        explanation: 'От клетка (1, 0) с разстояние 1 откриваме целевата клетка (1, 1) на разстояние 1 + 1 = 2.',
+                        stdinConsumed: '', console: '',
+                        memText: 'r=1, c=0 → открит {1,1} с dist = 2',
+                        vars: [
+                            { name: 'queue q', type: 'queue<pair>', scope: 'BFS', fields: [{ k: 'front..back', t: 'pair', v: '{1, 1}', changed: true }] },
+                            { name: 'dist[0..1][0..1]', type: 'int[2][2]', scope: 'grid', fields: [{ k: '(0,0) / (0,1)#', t: 'row 0', v: '0  |  -1' }, { k: '(1,0) / (1,1)', t: 'row 1', v: '1  |   2', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 24,
+                        action: 'Изваждаме {1, 1} (няма нови съседи в 2x2), опашката се изпразва и печатаме dist[1][1] = 2.',
+                        explanation: 'Конзолата извежда "Shortest path to (1,1): 2".',
+                        stdinConsumed: '', console: 'Shortest path to (1,1): 2',
+                        memText: 'q = [] (край на BFS) | dist[1][1] = 2',
+                        vars: [
+                            { name: 'queue q', type: 'queue<pair>', scope: 'BFS', fields: [{ k: 'front..back', t: 'pair', v: '(празна)' }] },
+                            { name: 'dist[0..1][0..1]', type: 'int[2][2]', scope: 'grid', fields: [{ k: '(0,0) / (0,1)#', t: 'row 0', v: '0  |  -1' }, { k: '(1,0) / (1,1)', t: 'row 1', v: '1  |   2' }] }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        /* ---------------------------------------------------------
+           6. ПОСТРОЯВАНЕ И УПРАВЛЕНИЕ НА ПЕТТЕ ИНТЕРАКТИВНИ ТРАСИРОВЧИКА
+        --------------------------------------------------------- */
+        const tracerState = {};
+
+        window.selectTracerTab = function(tabIndex) {
+            for (let i = 0; i < traceExamples.length; i++) {
+                const panel = document.getElementById(`trace-panel-${i}`);
+                const btn = document.getElementById(`tracer-tab-${i}`);
+                if (i === tabIndex) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-indigo-600 text-white shadow-md';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            }
+        };
+
+        function buildTraceExample(example) {
+            const root = document.getElementById(example.panelId);
+            if (!root) return;
+
+            tracerState[example.id] = 0;
+            rawCodeStore[example.id] = example.code.join('\n');
+
+            const codeLinesHtml = example.code.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="${example.id}-line-${lineNum}" class="trace-line flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${lineNum}</span>
+                        <pre class="pl-3 pr-4 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `;
+            }).join('');
+
+            const tableRowsHtml = example.steps.map((st, idx) => {
+                const consolePreview = st.console ? st.console.split('\n').join(' ↵ ') : '—';
+                return `
+                    <tr id="${example.id}-trow-${idx}" class="transition-colors hover:bg-slate-50 cursor-pointer" onclick="setTraceStep('${example.id}', ${idx})" title="Кликнете, за да отидете на тази стъпка">
+                        <td class="py-2.5 px-3 font-mono font-bold text-indigo-600 whitespace-nowrap">Стъпка ${st.stepNum}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100">Ред ${st.line}</span></td>
+                        <td class="py-2.5 px-3 text-slate-700">${escapeHtml(st.action)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-700">${escapeHtml(st.memText)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-emerald-700 font-semibold">${escapeHtml(consolePreview)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            root.innerHTML = `
+                <article class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                    <!-- Заглавна част -->
+                    <div class="p-6 border-b border-slate-200 bg-slate-50/70 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${escapeHtml(example.badge)}</span>
+                            <button type="button" onclick="copyCodeById('${example.id}', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                Копирай кода
+                            </button>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(example.title)}</h3>
+                        <p class="text-sm text-slate-600">${escapeHtml(example.goal)}</p>
+                    </div>
+
+                    <!-- Контролна лента на трасировчика -->
+                    <div class="px-4 sm:px-6 py-3.5 bg-indigo-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" id="${example.id}-prevBtn" onclick="changeTraceStep('${example.id}', -1)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                &larr; Предишна стъпка
+                            </button>
+                            <button type="button" id="${example.id}-nextBtn" onclick="changeTraceStep('${example.id}', 1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                Следваща стъпка &rarr;
+                            </button>
+                            <button type="button" onclick="setTraceStep('${example.id}', 0)" class="px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-medium text-slate-700 transition">
+                                &#8634; Нулиране
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 text-xs font-mono">
+                            <span id="${example.id}-stepIndicator" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold text-indigo-700">
+                                Стъпка 1 от ${example.steps.length}
+                            </span>
+                            <span id="${example.id}-lineIndicator" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
+                                Ред: 1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Код вляво + Памет, Вход и Конзола вдясно -->
+                    <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <div class="lg:col-span-6 bg-slate-50/50 overflow-x-auto">
+                            <div class="px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs font-mono text-slate-500">
+                                <span>C++ код</span>
+                                <span class="text-amber-600 font-semibold">&#9679; Активен изпълняван ред</span>
+                            </div>
+                            <div class="py-2.5 overflow-x-auto">${codeLinesHtml}</div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-5 space-y-5 flex flex-col justify-between bg-white">
+                            <div class="space-y-4">
+                                <!-- Текстово обяснение на български -->
+                                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
+                                    <div id="${example.id}-actionTitle" class="text-xs font-mono font-bold uppercase text-amber-800"></div>
+                                    <p id="${example.id}-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+
+                                <!-- Визуален панел на паметта -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2.5">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Памет (обекти pair / tuple и променливи)</h4>
+                                        <span class="text-[11px] text-amber-600 font-medium">Жълт контур = промяна на тази стъпка</span>
+                                    </div>
+                                    <div id="${example.id}-memoryBoxes" class="grid sm:grid-cols-2 gap-3"></div>
+                                </div>
+                            </div>
+
+                            <!-- Вход (cin) и Конзолен изход (cout) -->
+                            <div class="grid sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-5 rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Вход (cin)</span>
+                                        <span class="text-amber-400">stdin</span>
+                                    </div>
+                                    <pre id="${example.id}-stdin" class="whitespace-pre-wrap text-amber-300 pt-1">${escapeHtml(example.stdinText)}</pre>
+                                </div>
+
+                                <div class="sm:col-span-7 rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Конзолен изход (cout)</span>
+                                        <span class="text-emerald-400">stdout</span>
+                                    </div>
+                                    <pre id="${example.id}-console" class="min-h-[3.2rem] whitespace-pre-wrap text-emerald-400 font-semibold pt-1"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Статична трасировъчна таблица -->
+                    <div class="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/40 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900">Пълна трасировъчна таблица</h4>
+                            <span class="text-xs text-slate-500">Кликнете върху произволен ред от таблицата за директен преход към стъпката.</span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-3 px-3 font-bold">Стъпка</th>
+                                        <th class="py-3 px-3 font-bold">Ред</th>
+                                        <th class="py-3 px-3 font-bold">Изпълнено действие</th>
+                                        <th class="py-3 px-3 font-bold">Състояние на паметта</th>
+                                        <th class="py-3 px-3 font-bold">Конзолен изход (cout)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    ${tableRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            updateTraceView(example.id);
+        }
+
+        function updateTraceView(exampleId) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            const stepIdx = tracerState[exampleId];
+            const step = example.steps[stepIdx];
+
+            document.getElementById(`${exampleId}-prevBtn`).disabled = (stepIdx === 0);
+            document.getElementById(`${exampleId}-nextBtn`).disabled = (stepIdx === example.steps.length - 1);
+            document.getElementById(`${exampleId}-stepIndicator`).textContent = `Стъпка ${step.stepNum} от ${example.steps.length}`;
+            document.getElementById(`${exampleId}-lineIndicator`).textContent = `Ред: ${step.line}`;
+
+            for (let i = 1; i <= example.code.length; i++) {
+                const lineEl = document.getElementById(`${exampleId}-line-${i}`);
+                if (lineEl) {
+                    if (i === step.line) {
+                        lineEl.classList.add('active-line');
+                    } else {
+                        lineEl.classList.remove('active-line');
+                    }
+                }
+            }
+
+            document.getElementById(`${exampleId}-actionTitle`).textContent = `Стъпка ${step.stepNum} (Ред ${step.line}): ${step.action}`;
+            document.getElementById(`${exampleId}-explanation`).textContent = step.explanation;
+
+            const stdinEl = document.getElementById(`${exampleId}-stdin`);
+            stdinEl.textContent = step.stdinConsumed ? step.stdinConsumed : example.stdinText;
+
+            const memContainer = document.getElementById(`${exampleId}-memoryBoxes`);
+            memContainer.innerHTML = step.vars.map(v => {
+                const fieldsHtml = v.fields.map(f => `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${f.changed ? 'changed-field bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'}">
+                        <div class="font-mono text-xs">
+                            <span class="text-[10px] text-slate-400 mr-1">${escapeHtml(f.t)}</span>
+                            <span class="font-semibold text-slate-700">${escapeHtml(f.k)}</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold ${f.changed ? 'text-amber-700' : 'text-indigo-600'}">${escapeHtml(f.v)}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="rounded-xl border-2 border-indigo-500/30 bg-white p-3 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 gap-1">
+                            <span class="font-mono text-xs font-bold text-indigo-700">${escapeHtml(v.name)}</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${escapeHtml(v.type)} &bull; ${escapeHtml(v.scope)}</span>
+                        </div>
+                        <div class="space-y-1.5">${fieldsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const consoleEl = document.getElementById(`${exampleId}-console`);
+            consoleEl.textContent = step.console ? step.console : '(empty output)';
+            if (!step.console) {
+                consoleEl.classList.remove('text-emerald-400');
+                consoleEl.classList.add('text-slate-500');
+            } else {
+                consoleEl.classList.remove('text-slate-500');
+                consoleEl.classList.add('text-emerald-400');
+            }
+
+            example.steps.forEach((_, idx) => {
+                const row = document.getElementById(`${exampleId}-trow-${idx}`);
+                if (!row) return;
+                if (idx === stepIdx) {
+                    row.classList.add('bg-amber-50/90');
+                } else {
+                    row.classList.remove('bg-amber-50/90');
+                }
+            });
+        }
+
+        window.changeTraceStep = function(exampleId, delta) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            const next = tracerState[exampleId] + delta;
+            if (next >= 0 && next < example.steps.length) {
+                tracerState[exampleId] = next;
+                updateTraceView(exampleId);
+            }
+        };
+
+        window.setTraceStep = function(exampleId, index) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            if (index >= 0 && index < example.steps.length) {
+                tracerState[exampleId] = index;
+                updateTraceView(exampleId);
+            }
+        };
+
+        traceExamples.forEach(buildTraceExample);
+        selectTracerTab(0);
+
+        /* ---------------------------------------------------------
+           7. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (6 ИНТЕРАКТИВНИ ЗАДАЧИ)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Задача 1: Лексикографско сортиране на масив от pair<int, int>',
+                code: [
+                    'pair<int, int> a[4] = {{3, 5}, {1, 9}, {3, 2}, {2, 8}};',
+                    'sort(a, a + 4);',
+                    'cout << a[0].second << " " << a[1].second << " "',
+                    '     << a[2].second << " " << a[3].second;'
+                ],
+                options: [
+                    '2 5 8 9',
+                    '9 8 2 5',
+                    '9 8 5 2',
+                    '1 2 3 3'
+                ],
+                correctIndex: 1,
+                explanation: 'След sort(a, a + 4) двойките се подреждат по .first нарастващо, а при равни .first (3 == 3) — по .second нарастващо (2 < 5): {1, 9}, {2, 8}, {3, 2}, {3, 5}. Отпечатваме полетата .second и получаваме "9 8 2 5".'
+            },
+            {
+                id: 'q2',
+                title: 'Задача 2: Смесена наредба чрез трика с отрицателния знак {-pts, name}',
+                code: [
+                    'vector<pair<int, string>> v = {',
+                    '    {-100, "Victor"},',
+                    '    {-85,  "Anna"},',
+                    '    {-100, "Boris"}',
+                    '};',
+                    'sort(v.begin(), v.end());',
+                    'cout << v[0].second << " " << v[1].second << " " << v[2].second;'
+                ],
+                options: [
+                    'Victor Boris Anna',
+                    'Anna Boris Victor',
+                    'Boris Victor Anna',
+                    'Boris Anna Victor'
+                ],
+                correctIndex: 2,
+                explanation: 'Тъй като -100 < -85, двойките с -100 минават на първите две места. Между {-100, "Victor"} и {-100, "Boris"} първите полета са равни, затова се сравняват имената с < и "Boris" застава преди "Victor". Редът е: "Boris Victor Anna".'
+            },
+            {
+                id: 'q3',
+                title: 'Задача 3: Защо при алгоритъма на Дейкстра пазим {dist, u}, а НЕ {u, dist}?',
+                code: [
+                    '// В приоритетната опашка за най-къс път (Дейкстра):',
+                    'priority_queue<pair<long long, int>,',
+                    '               vector<pair<long long, int>>,',
+                    '               greater<pair<long long, int>>> pq;'
+                ],
+                options: [
+                    'Няма никакво значение — и двата реда на полетата работят еднакво бързо',
+                    'Защото std::pair не позволява тип long long да стои във второто поле .second',
+                    'Защото greater<pair<...>> сравнява първо .first — ако сложим номера на върха u отпред, ще вадим върха с най-малък номер вместо с най-малко разстояние!',
+                    'За да се сортират върховете по азбучен ред'
+                ],
+                correctIndex: 2,
+                explanation: 'Вграденият оператор за сравнение на pair винаги проверява първо .first. В алгоритъма на Дейкстра на всяка стъпка трябва да извличаме върха с минимално текущо разстояние dist, затова разстоянието задължително стои в .first!'
+            },
+            {
+                id: 'q4',
+                title: 'Задача 4: Достъп до елементи на std::tuple с get<I>(t)',
+                code: [
+                    'tuple<int, string, double> t = {7, "Gold", 9.5};',
+                    'for (int i = 0; i < 3; i++) {',
+                    '    cout << get<i>(t) << " ";',
+                    '}'
+                ],
+                options: [
+                    '7 Gold 9.5 ',
+                    '0 1 2 ',
+                    'Compile Error (индексът в get<I>(t) не може да е променлива i по време на изпълнение)',
+                    'Gold 9.5 7 '
+                ],
+                correctIndex: 2,
+                explanation: 'Шаблонният параметър I в get<I>(t) задължително трябва да бъде константен израз по време на компилация (напр. get<0>(t), get<1>(t)), защото различните елементи на tuple имат различни типове. Променливата i от цикъла предизвиква Compile Error!'
+            },
+            {
+                id: 'q5',
+                title: 'Задача 5: Разлика между auto [x, y] и auto& [x, y] при обхождане',
+                code: [
+                    'vector<pair<int, int>> v = {{2, 3}, {4, 5}};',
+                    'for (auto [x, y] : v) {',
+                    '    x += 10;',
+                    '}',
+                    'for (auto& [x, y] : v) {',
+                    '    y += 10;',
+                    '}',
+                    'cout << v[0].first << "," << v[0].second << " | " << v[1].first << "," << v[1].second;'
+                ],
+                options: [
+                    '12,13 | 14,15',
+                    '2,13 | 4,15',
+                    '12,3 | 14,5',
+                    '2,3 | 4,5'
+                ],
+                correctIndex: 1,
+                explanation: 'Първият цикъл използва auto [x, y] БЕЗ референция (&), затова x += 10 променя само локално копие и .first остават 2 и 4. Вторият цикъл използва auto& [x, y] С референция, затова y += 10 директно увеличава .second на елементите във вектора до 13 и 15!'
+            },
+            {
+                id: 'q6',
+                title: 'Задача 6: Сортиране и разопаковане на tuple<int, int, char>',
+                code: [
+                    'vector<tuple<int, int, char>> a = {',
+                    '    {5, 2, \'C\'},',
+                    '    {3, 9, \'A\'},',
+                    '    {5, 1, \'B\'}',
+                    '};',
+                    'sort(a.begin(), a.end());',
+                    'auto [w, id, ch] = a[1];',
+                    'cout << ch << ":" << w << "-" << id;'
+                ],
+                options: [
+                    'C:5-2',
+                    'A:3-9',
+                    'B:5-1',
+                    'B:1-5'
+                ],
+                correctIndex: 2,
+                explanation: 'След sort() най-отпред (индекс 0) застава {3, 9, \'A\'} (защото 3 < 5). Между {5, 2, \'C\'} и {5, 1, \'B\'} първите елементи са равни (5 == 5), затова вторият елемент (1 < 2) поставя {5, 1, \'B\'} на индекс 1! Разопаковането на a[1] дава w=5, id=1, ch=\'B\' → "B:5-1".'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            if (!container) return;
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const codeHtml = q.code.map((line, lIdx) => `
+                    <div class="flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-8 shrink-0 select-none text-right pr-2.5 text-slate-400 border-r border-slate-200">${lIdx + 1}</span>
+                        <pre class="pl-3 pr-3 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `).join('');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 transition flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span><strong class="font-mono text-indigo-600 mr-2">${letters[optIdx]})</strong><span class="font-mono">${escapeHtml(opt)}</span></span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-sans font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(q.title)}</h3>
+                        <div class="grid md:grid-cols-12 gap-5 items-start">
+                            <div class="md:col-span-7 rounded-xl border border-slate-200 bg-slate-50 py-2.5 overflow-x-auto">
+                                ${codeHtml}
+                            </div>
+                            <div class="md:col-span-5 space-y-2.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Изберете верния отговор:</div>
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            if (!q) return;
+
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-sans font-bold text-emerald-600 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-sans font-bold text-rose-600 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+
+            feedbackEl.innerHTML = `
+                <strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Обяснение на решението:'}</strong>
+                ${escapeHtml(q.explanation)}
+            `;
+
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
