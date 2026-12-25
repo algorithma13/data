@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разбор: Задача D2. МОНИТОРИ (monitors) | Algorithma 13</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-5E409LEYXB');
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 */
+        .alg-top-header {
+            background-color: rgba(11, 17, 32, 0.97);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #3b82f6;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #3b82f6;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.14);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #f59e0b;
+            color: #0b1120;
+            border-color: #f59e0b;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.32);
+        }
+        .alg-footer {
+            background-color: #0b1120;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.85;
+        }
+        @media (max-width: 900px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+        }
+
+        /* Синтактично оцветяване за C++ (Светла академична тема) */
+        .code-kw { color: #7c3aed; font-weight: 600; }
+        .code-type { color: #0284c7; font-weight: 600; }
+        .code-str { color: #16a34a; }
+        .code-num { color: #d97706; font-weight: 500; }
+        .code-com { color: #64748b; font-style: italic; }
+
+        /* Активен ред при трасиране */
+        .trace-line {
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+            border-left: 4px solid transparent;
+        }
+        .trace-line.active-line {
+            background-color: rgba(245, 158, 11, 0.22);
+            border-left-color: #f59e0b;
+        }
+
+        /* Активен линк в страничната навигация */
+        .toc-link.active-toc {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: #4f46e5;
+            font-weight: 700;
+            border-left-color: #4f46e5;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #4f46e5;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(79, 70, 229, 0.08);
+        }
+
+        /* Пулсиращ ефект при променена клетка в паметта */
+        @keyframes pulseHighlight {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .changed-field {
+            animation: pulseHighlight 0.55s ease-out;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 (НАД ВСИЧКО ОСТАНАЛО) -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група D &bull; STL: vector и pair</span>
+        <a href="../../group-d.html" class="alg-back-btn">
+            &larr; Обратно към Група D
+        </a>
+    </header>
+
+    <!-- ВТОРА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА НА УРОКА С GLASSMORPHISM И ПРОГРЕС ИНДИКАТОР -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/85 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Лого и заглавие (без пренасяне на нов ред) -->
+                <a href="#sec-problem" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-mono font-bold text-xs shadow-md shadow-indigo-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        C++
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 block leading-none mb-0.5">ЗСИ 2014 &bull; Задача-урок</span>
+                        <h1 class="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">Задача D2. МОНИТОРИ</h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1100px за гарантиран един ред) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1100px]:flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 gap-0.5 shrink-0 flex-nowrap whitespace-nowrap">
+                    <a href="#sec-problem" data-section="sec-problem" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">1. Условие</a>
+                    <a href="#sec-visual" data-section="sec-visual" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">2. Визуален модел</a>
+                    <a href="#sec-idea" data-section="sec-idea" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">3. Идея с pair</a>
+                    <a href="#sec-code" data-section="sec-code" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">4. Решение (Код)</a>
+                    <a href="#sec-pitfalls" data-section="sec-pitfalls" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">5. Тънкости и капани</a>
+                    <a href="#sec-tracing" data-section="sec-tracing" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">6. Трасиране</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1100px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1100px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1100px) -->
+        <div id="mobileMenu" class="hidden min-[1100px]:hidden border-t border-slate-200 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-problem" data-section="sec-problem" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">1. Условие</a>
+            <a href="#sec-visual" data-section="sec-visual" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">2. Визуален модел</a>
+            <a href="#sec-idea" data-section="sec-idea" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">3. Идея с pair</a>
+            <a href="#sec-code" data-section="sec-code" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">4. Решение (Код)</a>
+            <a href="#sec-pitfalls" data-section="sec-pitfalls" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">5. Тънкости и капани</a>
+            <a href="#sec-tracing" data-section="sec-tracing" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">6. Трасиране</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВОДЕЩ БАНЕР (HERO SECTION)
+    ========================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        Зимни състезания по информатика &bull; Велико Търново, 1–2 март 2014 г. &bull; Група D (6. клас)
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Задача D2. МОНИТОРИ (<code class="font-mono text-indigo-600">monitors</code>)
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Вижте как с елегантния състезателен трик <strong><code class="font-mono">cin &gt;&gt; p.second &gt;&gt; p.first;</code></strong> в контейнер <strong><code class="font-mono">vector&lt;pair&lt;long long, long long&gt;&gt;</code></strong> групираме до <code>100 000</code> монитора по височина без собствена структура и без функция компаратор за <strong><code class="font-mono">O(n log n)</code></strong> време и <strong><code class="font-mono">O(n)</code></strong> памет!
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-problem" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                            <span>Към условието</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-visual" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm transition">
+                            Визуален симулатор
+                        </a>
+                        <a href="#sec-tracing" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-sm transition flex items-center gap-2">
+                            <span>Пълно трасиране</span>
+                            <span class="px-2 py-0.5 text-xs rounded-md bg-amber-200/80 text-amber-900 font-mono">4 симулации</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Визуална карта на трика с размяната в pair -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xl p-5 space-y-3.5">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">Сърцето на алгоритъма</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-100 text-emerald-700 font-semibold">O(n log n) &bull; long long</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-indigo-500/35 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-mono">
+                                <span class="text-slate-500">Входен ред (w<sub>i</sub>, h<sub>i</sub>):</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">1024 &nbsp; 768</span>
+                            </div>
+
+                            <div class="p-2 rounded-lg bg-indigo-950 text-indigo-100 font-mono text-xs text-center font-semibold">
+                                cin &gt;&gt; <span class="text-sky-300">p.second</span> &gt;&gt; <span class="text-emerald-300">p.first</span>;
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5 text-center font-mono">
+                                <div class="p-2.5 rounded-xl bg-white border-2 border-emerald-400">
+                                    <div class="text-[10px] text-slate-400">Височина h<sub>i</sub> (ключ за sort)</div>
+                                    <div class="text-xs font-bold text-slate-700">p.first</div>
+                                    <div class="mt-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-sm font-extrabold">768</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white border-2 border-sky-400">
+                                    <div class="text-[10px] text-slate-400">Ширина w<sub>i</sub> (за сумиране)</div>
+                                    <div class="text-xs font-bold text-slate-700">p.second</div>
+                                    <div class="mt-1 px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-sm font-extrabold">1024</div>
+                                </div>
+                            </div>
+
+                            <!-- Мини визуален екран за група h = 768 -->
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px] font-mono">
+                                    <span class="font-bold text-indigo-700">Група h = 768 след sort():</span>
+                                    <span class="font-extrabold text-emerald-700">mx = 2304 px ★</span>
+                                </div>
+                                <div class="flex gap-1 h-7 font-mono text-[11px] font-bold text-white">
+                                    <div style="width: 44.4%;" class="rounded-l-md bg-indigo-600 flex items-center justify-center">1024</div>
+                                    <div style="width: 55.6%;" class="rounded-r-md bg-blue-600 flex items-center justify-center">+ 1280</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Тъй като <code>std::pair</code> сравнява първо <code>.first</code>, стандартното <code>sort(v.begin(), v.end())</code> подрежда всички монитори с еднаква височина един до друг в непрекъснато „плато“!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ
+    ========================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Sticky Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Съдържание на разбора</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-problem" data-section="sec-problem" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                1. Условие на задачата
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-visual" data-section="sec-visual" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                2. Интерактивен модел
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-idea" data-section="sec-idea" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                3. Идея с vector и pair
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-code" data-section="sec-code" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                4. Решение на C++ (Код)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-pitfalls" data-section="sec-pitfalls" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                5. Тънкости и 4 капана
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tracing" data-section="sec-tracing" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                6. Пълно трасиране
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                7. Мини тест за самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Златно правило -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Състезателен съвет</div>
+                    <p class="text-xs leading-relaxed text-indigo-50">
+                        Винаги когато натрупвате сума на поредни еднакви елементи в цикъл, не забравяйте <strong>проверката след края на цикъла</strong> (<code class="font-mono bg-white/20 px-1 rounded">if(cur &gt; mx) mx = cur;</code>), защото последната група няма следващ различен елемент, който да я затвори!
+                    </p>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА С УЧЕБНИТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: УСЛОВИЕ НА ЗАДАЧАТА
+                ========================================================== -->
+                <section id="sec-problem" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Условие на задачата (Задача D2. МОНИТОРИ)</h2>
+                    </div>
+
+                    <!-- Паспорт и история на задачата -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-mono font-bold border border-indigo-200">monitors.cpp</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">Автор: Кинка Кирилова-Лупанова</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-mono font-semibold border border-emerald-200">Време: O(n log n) &bull; Памет: O(n)</span>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Филип създава уеб сайтове по поръчка и винаги тества внимателно своите HTML шаблони при различна разделителна способност на екрана. Този път клиентът желае сайтът да се изобразява коректно на много широк екран (повече от 2000 пиксела хоризонтално), но Филип не разполага с толкова широк единичен монитор.
+                        </p>
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Все пак той намерил хитро решение: ако свърже няколко монитора към компютъра и ги подреди <strong>хоризонтално един до друг</strong>, ще получи общ виртуален екран, чиято хоризонтална ширина е сборът от ширините на избраните монитори.
+                        </p>
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-sm text-slate-800 leading-relaxed">
+                            <strong>Основно правило за обединяване:</strong> Филип може да обедини само тези монитори, които имат <strong>една и съща вертикална резолюция</strong> (височина <code>h<sub>i</sub></code>), защото в противен случай работата би била твърде неудобна. Той не може и да променя фабричната резолюция на LCD мониторите, тъй като качеството на изображението се влошава.
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Напишете програма <code>monitors</code>, която намира <strong>максималната хоризонтална резолюция</strong>, която може да получи Филип, използвайки наличните монитори.
+                        </p>
+                    </div>
+
+                    <!-- Карти за Вход, Изход и Ограничения -->
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600">Вход</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                От първия ред на стандартния вход се въвежда едно цяло число <code>n</code> — броят на мониторите.
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                От следващите <code>n</code> реда се въвеждат по две цели числа <code>w<sub>i</sub></code> и <code>h<sub>i</sub></code> — хоризонталната (ширина) и вертикалната (височина) резолюция на поредния монитор.
+                            </p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-600">Изход</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                На един ред на стандартния изход програмата трябва да изведе едно цяло число — <strong>максималната хоризонтална резолюция</strong>, която може да получи Филип от група монитори с еднаква височина.
+                            </p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-600">Ограничения</h3>
+                            <ul class="text-xs sm:text-sm font-mono text-slate-700 space-y-1.5 pt-1">
+                                <li>&bull; 1 &le; n &le; 100 000</li>
+                                <li>&bull; 1 &le; w<sub>i</sub>, h<sub>i</sub> &le; 10<sup>9</sup></li>
+                            </ul>
+                            <p class="text-xs text-slate-500 pt-1 leading-relaxed">
+                                Внимание: сборът от ширините <code>w<sub>i</sub></code> може да достигне <code>10<sup>5</sup> &times; 10<sup>9</sup> = 10<sup>14</sup></code> (изисква <code>long long</code>)!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Трите официални примера от условието -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-lg font-bold text-slate-900">Примери от официалното условие</h3>
+                            <span class="text-xs text-slate-500">Можете да копирате входа или да го отворите директно във визуалния симулатор</span>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <!-- Пример 1 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 1</span>
+                                        <button type="button" onclick="copyRawText('sample1', this)" class="text-[11px] font-semibold text-indigo-600 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 font-mono text-xs">
+                                        <div class="col-span-8 rounded-lg bg-slate-900 text-amber-300 p-2.5">
+                                            <div class="text-[10px] text-slate-400 mb-1">Вход (w h)</div>
+                                            <pre>6
+700 1000
+1024 768
+1600 600
+800 1000
+1280 768
+600 1000</pre>
+                                        </div>
+                                        <div class="col-span-4 rounded-lg bg-slate-900 text-emerald-400 p-2.5 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-base font-extrabold">2304</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="jumpToVisualScenario(0)" class="w-full py-2 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition">
+                                    Визуализирай екраните &rarr;
+                                </button>
+                            </div>
+
+                            <!-- Пример 2 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 2</span>
+                                        <button type="button" onclick="copyRawText('sample2', this)" class="text-[11px] font-semibold text-indigo-600 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 font-mono text-xs">
+                                        <div class="col-span-8 rounded-lg bg-slate-900 text-amber-300 p-2.5">
+                                            <div class="text-[10px] text-slate-400 mb-1">Вход (w h)</div>
+                                            <pre>4
+1024 768
+1024 768
+1600 1200
+1600 1200</pre>
+                                        </div>
+                                        <div class="col-span-4 rounded-lg bg-slate-900 text-emerald-400 p-2.5 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-base font-extrabold">3200</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="jumpToVisualScenario(1)" class="w-full py-2 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition">
+                                    Визуализирай екраните &rarr;
+                                </button>
+                            </div>
+
+                            <!-- Пример 3 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 3</span>
+                                        <button type="button" onclick="copyRawText('sample3', this)" class="text-[11px] font-semibold text-indigo-600 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 font-mono text-xs">
+                                        <div class="col-span-8 rounded-lg bg-slate-900 text-amber-300 p-2.5">
+                                            <div class="text-[10px] text-slate-400 mb-1">Вход (w h)</div>
+                                            <pre>3
+400 768
+800 600
+640 480</pre>
+                                        </div>
+                                        <div class="col-span-4 rounded-lg bg-slate-900 text-emerald-400 p-2.5 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-base font-extrabold">800</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="jumpToVisualScenario(2)" class="w-full py-2 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition">
+                                    Визуализирай екраните &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Официално пояснение на Пример 1 -->
+                        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                            <strong>Пояснение на Пример 1:</strong> Ако Филип избере монитора с вертикален размер <code>600</code>, ще получи хоризонтален размер от само <code>1600</code> пиксела. Максималният хоризонтален размер с мониторите с вертикален размер <code>1000</code> е <code>700 + 800 + 600 = 2100</code> пиксела. А най-големия отговор от <strong><code>2304</code></strong> пиксела получаваме, когато обединим двата монитора с височина <code>768</code> (<code>1024 + 1280 = 2304</code>).
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: ИНТЕРАКТИВЕН ВИЗУАЛЕН МОДЕЛ НА МОНИТОРИТЕ
+                ========================================================== -->
+                <section id="sec-visual" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивен визуален модел на виртуалните екрани</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <div class="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">Симулатор: Разбъркани монитори срещу обединени екрани по височина <code>h</code></h3>
+                                    <p class="text-xs sm:text-sm text-slate-600">Превключете между входния ред и сортираните по височина групи, за да видите как се формират виртуалните екрани.</p>
+                                </div>
+                                <div class="inline-flex p-1 rounded-xl bg-slate-200/80 border border-slate-300/80 self-start shrink-0">
+                                    <button type="button" id="visModeRawBtn" onclick="setVisualMode(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                                        1. Входен ред (разбъркани)
+                                    </button>
+                                    <button type="button" id="visModeGroupedBtn" onclick="setVisualMode(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                                        2. След sort() — виртуални екрани
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 4 бутона за сценарии -->
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                <button type="button" id="vis-tab-0" onclick="selectVisualScenario(0)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Пример 1 (n = 6)</span>
+                                    <span class="font-bold text-xs sm:text-sm">3 групи &rarr; 2304 px</span>
+                                </button>
+                                <button type="button" id="vis-tab-1" onclick="selectVisualScenario(1)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Пример 2 (n = 4)</span>
+                                    <span class="font-bold text-xs sm:text-sm">Последна група &rarr; 3200 px</span>
+                                </button>
+                                <button type="button" id="vis-tab-2" onclick="selectVisualScenario(2)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Пример 3 (n = 3)</span>
+                                    <span class="font-bold text-xs sm:text-sm">Различни h &rarr; 800 px</span>
+                                </button>
+                                <button type="button" id="vis-tab-3" onclick="selectVisualScenario(3)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Стрес тест ★ (n = 4)</span>
+                                    <span class="font-bold text-xs sm:text-sm">long long &rarr; 3 000 000 000</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Динамична сцена за мониторите -->
+                        <div id="visualMonitorsStage" class="p-5 sm:p-6 space-y-6"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: АЛГОРИТМИЧНА ИДЕЯ С VECTOR И PAIR
+                ========================================================== -->
+                <section id="sec-idea" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Алгоритмична идея с <code>vector</code> и <code>pair</code></h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <!-- Защо наивните подходи се провалят -->
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900">3.1 Защо директният масив по височини и двойният цикъл не работят за 100 точки?</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                                    <div class="text-xs font-bold uppercase text-rose-700">✕ Подход А: Честотен масив <code>sumWidth[h]</code></div>
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        Ако височините бяха до <code>10 000</code>, щяхме просто да прибавяме <code>sumWidth[h] += w;</code>. По условие обаче <strong><code>h<sub>i</sub> &le; 10<sup>9</sup></code> (1 милиард)</strong>! Масив от 1 милиард <code>long long</code> елемента изисква ~8 GB оперативна памет (<strong>Memory Limit Exceeded</strong>).
+                                    </p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                                    <div class="text-xs font-bold uppercase text-rose-700">✕ Подход Б: Двоен вложен цикъл <code>O(n<sup>2</sup>)</code></div>
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        Ако за всеки монитор търсим с втори цикъл всички останали монитори със същата височина, при <strong><code>n = 100 000</code></strong> правим <code>n<sup>2</sup> = 10<sup>10</sup></code> операции, което отнема над 10 секунди (<strong>Time Limit Exceeded</strong>).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- Стъпка 1: Размяната в cin >> p.second >> p.first -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-indigo-100 text-indigo-800">Стъпка 1</span>
+                                <h3 class="text-lg font-bold text-slate-900">Хитрото разменяне при четене: <code>cin &gt;&gt; p.second &gt;&gt; p.first;</code></h3>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                За да съберем всички монитори с еднаква височина един до друг за <code>O(n log n)</code> време, трябва да ги сортираме <strong>по височина <code>h<sub>i</sub></code></strong>. Във входа обаче първо е подадена ширината <code>w<sub>i</sub></code>, а после височината <code>h<sub>i</sub></code>! Ако ги запишем в <code>pair</code> като <code>{w, h}</code>, стандартното <code>sort()</code> ще ги подреди по ширина (което е безполезно).
+                            </p>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Вместо да пишем собствена структура или функция компаратор, още при четенето записваме първото число от входа (<code>w<sub>i</sub></code>) в <strong><code>p.second</code></strong>, а второто число (<code>h<sub>i</sub></code>) — в <strong><code>p.first</code></strong>!
+                            </p>
+
+                            <div class="grid md:grid-cols-2 gap-4 font-mono text-xs">
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                    <div class="font-sans font-bold text-rose-700">Ако прочетем <code>cin &gt;&gt; p.first &gt;&gt; p.second;</code></div>
+                                    <div class="p-2.5 rounded-lg bg-white border border-slate-200">
+                                        p = {first: <strong>w<sub>i</sub></strong>, second: <strong>h<sub>i</sub></strong>}
+                                    </div>
+                                    <div class="font-sans text-slate-600"><code>sort()</code> групира еднаквите <em>ширини</em> — височините остават разпръснати!</div>
+                                </div>
+                                <div class="p-4 rounded-xl bg-emerald-50/70 border-2 border-emerald-400 space-y-2">
+                                    <div class="font-sans font-bold text-emerald-800">&#10003; Авторски трик: <code>cin &gt;&gt; p.second &gt;&gt; p.first;</code></div>
+                                    <div class="p-2.5 rounded-lg bg-white border border-emerald-300">
+                                        p = {first: <strong class="text-emerald-700">h<sub>i</sub> (височина)</strong>, second: <strong class="text-sky-700">w<sub>i</sub> (ширина)</strong>}
+                                    </div>
+                                    <div class="font-sans text-emerald-900"><code>sort(v.begin(), v.end())</code> автоматично събира еднаквите <strong>височини</strong> една до друга!</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- Стъпка 2: Метод на платата (Групи от съседни еднакви елементи) -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-100 text-emerald-800">Стъпка 2</span>
+                                <h3 class="text-lg font-bold text-slate-900">Линейно сканиране на „платата“ (групите с еднаква височина) за <code>O(n)</code></h3>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                След извикването на <code>sort(v.begin(), v.end())</code> за Пример 1 векторът <code>v</code> изглежда точно като редица от цветни плата — всяка височина образува <strong>непрекъснат блок</strong>. Обхождаме вектора само веднъж отляво надясно с две променливи: <code>cur</code> (текуща сума на ширините в активната група) и <code>mx</code> (рекорд за най-широк екран до момента):
+                            </p>
+
+                            <!-- Диаграма на платата за Пример 1 -->
+                            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                                <div class="text-xs font-mono font-bold uppercase text-slate-500">Векторът <code>v[0..5]</code> след <code>sort(v.begin(), v.end())</code> върху Пример 1:</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center font-mono text-xs">
+                                    <div class="p-2.5 rounded-xl bg-amber-50 border-2 border-amber-400 space-y-1">
+                                        <div class="text-[10px] text-amber-800 font-bold">v[0] &bull; Плато 1</div>
+                                        <div class="font-extrabold text-slate-900">h = 600</div>
+                                        <div class="text-amber-700 font-semibold">w = 1600</div>
+                                        <div class="text-[10px] font-sans bg-white rounded py-0.5 text-slate-600">cur = 1600</div>
+                                    </div>
+
+                                    <div class="p-2.5 rounded-xl bg-indigo-50 border-2 border-indigo-500 space-y-1 relative">
+                                        <div class="text-[10px] text-indigo-800 font-bold">v[1] &bull; Граница!</div>
+                                        <div class="font-extrabold text-slate-900">h = 768</div>
+                                        <div class="text-indigo-700 font-semibold">w = 1024</div>
+                                        <div class="text-[10px] font-sans bg-white rounded py-0.5 text-indigo-800 font-bold">mx=1600, cur=1024</div>
+                                    </div>
+
+                                    <div class="p-2.5 rounded-xl bg-indigo-50 border-2 border-indigo-500 space-y-1">
+                                        <div class="text-[10px] text-indigo-800 font-bold">v[2] &bull; Плато 2 ★</div>
+                                        <div class="font-extrabold text-slate-900">h = 768</div>
+                                        <div class="text-indigo-700 font-semibold">w = 1280</div>
+                                        <div class="text-[10px] font-sans bg-white rounded py-0.5 text-indigo-800 font-bold">cur = 2304 ★</div>
+                                    </div>
+
+                                    <div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 space-y-1">
+                                        <div class="text-[10px] text-emerald-800 font-bold">v[3] &bull; Граница!</div>
+                                        <div class="font-extrabold text-slate-900">h = 1000</div>
+                                        <div class="text-emerald-700 font-semibold">w = 600</div>
+                                        <div class="text-[10px] font-sans bg-white rounded py-0.5 text-emerald-800 font-bold">mx=2304, cur=600</div>
+                                    </div>
+
+                                    <div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 space-y-1">
+                                        <div class="text-[10px] text-emerald-800 font-bold">v[4] &bull; Плато 3</div>
+                                        <div class="font-extrabold text-slate-900">h = 1000</div>
+                                        <div class="text-emerald-700 font-semibold">w = 700</div>
+                                        <div class="text-[10px] font-sans bg-white rounded py-0.5 text-slate-600">cur = 1300</div>
+                                    </div>
+
+                                    <div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 space-y-1">
+                                        <div class="text-[10px] text-emerald-800 font-bold">v[5] &bull; Плато 3</div>
+                                        <div class="font-extrabold text-slate-900">h = 1000</div>
+                                        <div class="text-emerald-700 font-semibold">w = 800</div>
+                                        <div class="text-[10px] font-sans bg-white rounded py-0.5 text-slate-600">cur = 2100</div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Всеки път когато срещнем граница между две различни височини (<code>v[i].first != v[i - 1].first</code>), сравняваме натрупаното <code>cur</code> с рекорда <code>mx</code>, нулираме <code>cur = 0</code> и веднага прибавяме ширината <code>v[i].second</code> на първия монитор от новата група. След цикъла правим още една последна проверка <code>if(cur &gt; mx) mx = cur;</code> за най-дясното плато!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: ПЪЛНО РЕШЕНИЕ НА C++ (monitors_mm.cpp)
+                ========================================================== -->
+                <section id="sec-code" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Решение на C++ (<code class="font-mono text-indigo-600">monitors_mm.cpp</code>)</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            По-долу е пълното модулно решение за <strong>100 точки</strong>, разделено чисто на две функции — <code>load()</code> за прочитане и опаковане на данните във вектора от двойки и <code>solve()</code> за сортиране и намиране на най-широката група.
+                        </p>
+
+                        <!-- Контейнер за точния 38-редов код -->
+                        <div id="code-author-monitors" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+
+                        <!-- Подробна разбивка по блокове -->
+                        <div class="grid sm:grid-cols-2 gap-4 pt-1">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-indigo-600">Редове 4 – 5: Глобални променливи</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    <code>long long n;</code> и <code>vector&lt;pair&lt;long long, long long&gt;&gt; v;</code> са видими както в <code>load()</code>, така и в <code>solve()</code>. Използването на <code>long long</code> навсякъде предпазва от препълване.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-indigo-600">Редове 7 – 16: Функция <code>load()</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Ред 13 <code>cin &gt;&gt; p.second &gt;&gt; p.first;</code> поставя ширината <code>w</code> във второто поле, а височината <code>h</code> в първото поле, след което <code>v.push_back(p);</code> добавя двойката във вектора.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-indigo-600">Редове 17 – 32: Функция <code>solve()</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    След <code>sort(v.begin(), v.end());</code> на ред 19, цикълът на редове 21–29 засича смяна на височината на ред 23, обновява <code>mx</code>, нулира <code>cur</code> и добавя <code>v[i].second</code> на ред 28. Ред 30 обработва последната група!
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-emerald-800">Редове 34 – 38 и Сложност</div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Функцията <code>main()</code> извиква последователно <code>load();</code> и <code>solve();</code>. Времевата сложност се доминира от сортирането — <strong><code>O(n log n)</code></strong>, а паметта за вектора е <strong><code>O(n)</code></strong> (~1.6 MB за 100 000 двойки).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: ТЪНКОСТИ И 4 КРИТИЧНИ КАПАНА
+                ========================================================== -->
+                <section id="sec-pitfalls" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Тънкости и 4 критични състезателни капана</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-rose-50/90 border-2 border-rose-300 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-rose-900">Четирите детайла, от които зависят пълните 100 точки</h3>
+                                <p class="text-xs text-rose-700">Всеки от тези четири реда в <code>solve()</code> има точна причина да е написан именно по този начин!</p>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <!-- Капан 1 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">1. Забравена проверка след цикъла (Ред 30)</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Вътре в цикъла обновяваме <code>mx</code> само когато срещнем <em>нова, различна</em> височина. За <strong>последната група</strong> в края на вектора обаче цикълът просто свършва! В <strong>Пример 2</strong> групите са <code>h=768</code> (сума 2048) и <code>h=1200</code> (сума 3200) — без ред 30 програмата ще изведе грешно <code>2048</code> (а ако всички монитори са с еднаква височина — ще изведе <strong><code>0</code></strong>!).
+                                </p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">if(cur &gt; mx) mx = cur; // След for цикъла!</code>
+                            </div>
+
+                            <!-- Капан 2 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">2. Поставяне на ред 28 в <code>else</code> блок</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Някои ученици пишат <code>if (...) { ... cur = 0; } else { cur = cur + v[i].second; }</code>. Това е <strong>фатална грешка</strong>: когато при <code>i</code> започне нова височина, влизаме в <code>if</code>, нулираме <code>cur = 0</code> и ако събирането е в <code>else</code>, ширината на <strong>първия монитор от новата група никога не се прибавя</strong>! Ред 28 трябва да се изпълнява безусловно за всяко <code>i</code>.
+                                </p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">cur = cur + v[i].second; // Извън if блока!</code>
+                            </div>
+
+                            <!-- Капан 3 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">3. Препълване на 32-битов <code>int</code> за <code>cur</code> и <code>mx</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    При <code>n = 100 000</code> монитора, всички с височина <code>1080</code> и ширина <code>10<sup>9</sup></code>, общата хоризонтална резолюция става <strong><code>10<sup>14</sup></code> (100 трилиона)</strong>. Типът <code>int</code> побира едва до ~<code>2.14 &times; 10<sup>9</sup></code> и веднага препълва още при третия такъв монитор!
+                                </p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">long long mx = 0, cur = 0;</code>
+                            </div>
+
+                            <!-- Капан 4 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">4. Защитата <code>i &gt; 0</code> преди <code>v[i - 1]</code> (Ред 23)</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    На първата итерация <code>i = 0</code> няма предходен елемент — опит за достъп до <code>v[-1].first</code> чете невалидна памет преди началото на вектора (<strong>Undefined Behavior / Runtime Error</strong>). Благодарение на <em>късото съединение</em> при оператора <code>&amp;&amp;</code>, при <code>i == 0</code> дясната част изобщо не се изчислява!
+                                </p>
+                                <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">if(i &gt; 0 &amp;&amp; v[i].first != v[i - 1].first)</code>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ПЪЛНО ИНТЕРАКТИВНО ТРАСИРАНЕ НА КОДА (4 СИМУЛАЦИИ)
+                ========================================================== -->
+                <section id="sec-tracing" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Секция 6 &bull; Интерактивна лаборатория</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Пълно постъпково трасиране на <code class="font-mono">monitors_mm.cpp</code></h2>
+                        <p class="text-sm text-indigo-100 max-w-3xl leading-relaxed">
+                            Изберете един от четирите теста по-долу и проследете изпълнението на оригиналния 38-редов C++ код стъпка по стъпка — от извикването на <code>load()</code> в <code>main()</code>, през обръщането в <code>pair p</code> и сортирането на вектора <code>v</code>, до всяка отделна итерация на цикъла в <code>solve()</code>. Можете да използвате и бутона <strong>Авто-трасиране</strong> или да кликате директно върху ред от таблицата отдолу!
+                        </p>
+                    </div>
+
+                    <!-- 4 Таба за трасировчика -->
+                    <div id="tracerTabs" class="flex flex-wrap gap-2 p-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                        <button type="button" onclick="selectTracerTab(0)" id="tracer-tab-0" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 1 &bull; Пример 1</span>
+                            n = 6 &rarr; Изход: 2304
+                        </button>
+                        <button type="button" onclick="selectTracerTab(1)" id="tracer-tab-1" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 2 ★ &bull; Пример 2</span>
+                            Ред 30 спасява: 3200
+                        </button>
+                        <button type="button" onclick="selectTracerTab(2)" id="tracer-tab-2" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 3 &bull; Пример 3</span>
+                            Различни h &rarr; Изход: 800
+                        </button>
+                        <button type="button" onclick="selectTracerTab(3)" id="tracer-tab-3" class="tracer-tab-btn flex-1 min-w-[175px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 4 ★ &bull; long long</span>
+                            Големи w<sub>i</sub> &rarr; 3000000000
+                        </button>
+                    </div>
+
+                    <!-- Панели за 4-те симулации -->
+                    <div id="trace-panel-0" class="trace-panel"></div>
+                    <div id="trace-panel-1" class="trace-panel hidden"></div>
+                    <div id="trace-panel-2" class="trace-panel hidden"></div>
+                    <div id="trace-panel-3" class="trace-panel hidden"></div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (6 ВЪПРОСА)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Мини тест за самопроверка (6 задачи)</h2>
+                                <p class="text-sm text-slate-500">Проверете дали сте усвоили всички детайли на алгоритъма и работата с <code>vector&lt;pair&gt;</code>.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-bold text-indigo-700">
+                                Резултат: 0 / 6 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                                &#8634; Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-6"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: НАВИГАЦИЯ, ВИЗУАЛЕН МОДЕЛ, 4 ПЪЛНИ ТРАСИРОВЧИКА И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ДЕТЕРМИНИСТИЧЕН SCROLLSPY
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-problem';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 165) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                } else {
+                    link.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('DOMContentLoaded', handleScroll);
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           2. ТОЧНИЯТ 38-РЕДОВ КОД ОТ monitors_mm.cpp И СИНТАКТИЧНО ОЦВЕТЯВАНЕ
+        --------------------------------------------------------- */
+        const MONITORS_CPP_LINES = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'long long n;',
+            'vector<pair<long long, long long>> v;',
+            '',
+            'void load()',
+            '{',
+            '    pair<long long, long long> p;',
+            '    cin >> n;',
+            '    for(int i = 0; i < n; i++)',
+            '    {',
+            '        cin >> p.second >> p.first;',
+            '        v.push_back(p);',
+            '    }',
+            '}',
+            'void solve()',
+            '{',
+            '    sort(v.begin(), v.end());',
+            '    long long mx = 0, cur = 0;',
+            '    for(long long i = 0; i < n; i++)',
+            '    {',
+            '        if(i > 0 && v[i].first != v[i - 1].first)',
+            '        {',
+            '            if(cur > mx) mx = cur;',
+            '            cur = 0;',
+            '        }',
+            '        cur = cur + v[i].second;',
+            '    }',
+            '    if(cur > mx) mx= cur;',
+            '    cout << mx << \'\\n\';',
+            '}',
+            '',
+            'int main()',
+            '{',
+            '    load();',
+            '    solve();',
+            '}'
+        ];
+
+        const rawCodeStore = {
+            sample1: '6\n700 1000\n1024 768\n1600 600\n800 1000\n1280 768\n600 1000',
+            sample2: '4\n1024 768\n1024 768\n1600 1200\n1600 1200',
+            sample3: '3\n400 768\n800 600\n640 480'
+        };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function highlightCppLine(rawLine) {
+            let codePart = rawLine;
+            let commentPart = '';
+            let inQuotes = false;
+            let quoteChar = '';
+            for (let i = 0; i < rawLine.length; i++) {
+                const ch = rawLine[i];
+                if ((ch === '"' || ch === "'") && (i === 0 || rawLine[i - 1] !== '\\')) {
+                    if (!inQuotes) {
+                        inQuotes = true;
+                        quoteChar = ch;
+                    } else if (ch === quoteChar) {
+                        inQuotes = false;
+                    }
+                }
+                if (!inQuotes && ch === '/' && rawLine[i + 1] === '/') {
+                    codePart = rawLine.slice(0, i);
+                    commentPart = rawLine.slice(i);
+                    break;
+                }
+            }
+
+            const literals = [];
+            codePart = codePart.replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g, (match) => {
+                literals.push(escapeHtml(match));
+                return `___LIT_${literals.length - 1}___`;
+            });
+
+            if (/^\s*#/.test(codePart)) {
+                let escapedDir = escapeHtml(codePart);
+                escapedDir = escapedDir.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+                const comHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+                return `<span class="code-kw">${escapedDir}</span>${comHtml}`;
+            }
+
+            let html = escapeHtml(codePart);
+
+            html = html.replace(/\b(int|long|void|bool|const|return|if|else|for|while|using|namespace|std)\b/g, '<span class="code-kw">$1</span>');
+            html = html.replace(/\b(vector|pair|cin|cout|sort)\b/g, '<span class="code-type">$1</span>');
+            html = html.replace(/\b(\d+)\b/g, '<span class="code-num">$1</span>');
+            html = html.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+
+            const commentHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+            return html + commentHtml;
+        }
+
+        window.copyRawText = function(key, btnEl) {
+            const text = rawCodeStore[key];
+            if (!text) return;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '<span class="text-emerald-600 font-bold">&#10003; Копирано!</span>';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1500);
+            } catch (e) {}
+            document.body.removeChild(tempArea);
+        };
+
+        function renderStaticCodeBlock(containerId, title, lines) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            rawCodeStore[containerId] = lines.join('\n');
+
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="flex font-mono text-xs sm:text-[13px] leading-6 hover:bg-slate-100/80">
+                    <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${idx + 1}</span>
+                    <pre class="pl-3 pr-4 overflow-x-auto whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between px-3.5 py-2 bg-slate-100 border-b border-slate-200 gap-2">
+                    <span class="text-xs font-mono font-semibold text-slate-600 truncate">${escapeHtml(title)}</span>
+                    <button type="button" onclick="copyRawText('${containerId}', this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-sans font-semibold text-slate-600 transition">
+                        Копирай кода
+                    </button>
+                </div>
+                <div class="py-2 overflow-x-auto">${rowsHtml}</div>
+            `;
+        }
+
+        renderStaticCodeBlock('code-author-monitors', 'monitors_mm.cpp (Решение — 38 реда, 100 точки)', MONITORS_CPP_LINES);
+
+        /* ---------------------------------------------------------
+           3. СЕКЦИЯ 2: ИНТЕРАКТИВЕН ВИЗУАЛЕН СИМУЛАТОР НА МОНИТОРИТЕ
+        --------------------------------------------------------- */
+        const heightPalette = [
+            { bg: 'bg-indigo-100', border: 'border-indigo-500', screen: 'from-indigo-600 to-blue-600', text: 'text-indigo-900', badge: 'bg-indigo-600 text-white' },
+            { bg: 'bg-emerald-100', border: 'border-emerald-500', screen: 'from-emerald-600 to-teal-600', text: 'text-emerald-900', badge: 'bg-emerald-600 text-white' },
+            { bg: 'bg-amber-100', border: 'border-amber-500', screen: 'from-amber-500 to-orange-500', text: 'text-amber-900', badge: 'bg-amber-600 text-white' },
+            { bg: 'bg-purple-100', border: 'border-purple-500', screen: 'from-purple-600 to-fuchsia-600', text: 'text-purple-900', badge: 'bg-purple-600 text-white' }
+        ];
+
+        const visualScenarios = [
+            {
+                title: 'Пример 1: 6 монитора от 3 различни височини (600, 768 и 1000)',
+                monitors: [
+                    { w: 700, h: 1000, idx: 1 },
+                    { w: 1024, h: 768, idx: 2 },
+                    { w: 1600, h: 600, idx: 3 },
+                    { w: 800, h: 1000, idx: 4 },
+                    { w: 1280, h: 768, idx: 5 },
+                    { w: 600, h: 1000, idx: 6 }
+                ],
+                ans: 2304,
+                note: 'Макар групата с височина h = 1000 да има най-много монитори (3 броя: 600 + 700 + 800 = 2100 px), двата широки монитора с височина h = 768 дават по-голяма обща хоризонтална резолюция: 1024 + 1280 = 2304 px!'
+            },
+            {
+                title: 'Пример 2: 4 монитора — най-широкият екран е в ПОСЛЕДНАТА група (h = 1200)',
+                monitors: [
+                    { w: 1024, h: 768, idx: 1 },
+                    { w: 1024, h: 768, idx: 2 },
+                    { w: 1600, h: 1200, idx: 3 },
+                    { w: 1600, h: 1200, idx: 4 }
+                ],
+                ans: 3200,
+                note: 'Първата група (h = 768) дава 1024 + 1024 = 2048 px. Втората и последна група (h = 1200) дава 1600 + 1600 = 3200 px. Този пример показва защо проверката if(cur > mx) mx = cur; след края на цикъла (ред 30) е критично важна!'
+            },
+            {
+                title: 'Пример 3: 3 монитора, всеки с различна височина (480, 600 и 768)',
+                monitors: [
+                    { w: 400, h: 768, idx: 1 },
+                    { w: 800, h: 600, idx: 2 },
+                    { w: 640, h: 480, idx: 3 }
+                ],
+                ans: 800,
+                note: 'Когато никои два монитора нямат еднаква вертикална резолюция, Филип не може да обедини нищо и всяка „група“ се състои от точно 1 монитор. Максималната ширина е просто най-широкият единичен монитор: 800 px (при h = 600).'
+            },
+            {
+                title: 'Стрес тест за long long: 3 огромни екрана с височина 1080',
+                monitors: [
+                    { w: 1000000000, h: 1080, idx: 1 },
+                    { w: 900000000, h: 1440, idx: 2 },
+                    { w: 1000000000, h: 1080, idx: 3 },
+                    { w: 1000000000, h: 1080, idx: 4 }
+                ],
+                ans: 3000000000,
+                note: 'Трите монитора с височина h = 1080 образуват виртуален екран с ширина 3 000 000 000 пиксела! Тъй като 32-битовият тип int побира максимум 2 147 483 647, решение с int би препълнило до отрицателно число и би върнало грешен отговор.'
+            }
+        ];
+
+        let currentVisScenario = 0;
+        let isVisGrouped = true;
+
+        window.jumpToVisualScenario = function(idx) {
+            currentVisScenario = idx;
+            isVisGrouped = true;
+            renderVisualMonitors();
+            const sec = document.getElementById('sec-visual');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.selectVisualScenario = function(idx) {
+            currentVisScenario = idx;
+            renderVisualMonitors();
+        };
+
+        window.setVisualMode = function(groupedFlag) {
+            isVisGrouped = groupedFlag;
+            renderVisualMonitors();
+        };
+
+        function renderVisualMonitors() {
+            const sc = visualScenarios[currentVisScenario];
+            const stage = document.getElementById('visualMonitorsStage');
+
+            for (let i = 0; i < visualScenarios.length; i++) {
+                const btn = document.getElementById(`vis-tab-${i}`);
+                if (i === currentVisScenario) {
+                    btn.className = 'p-3 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left shadow-sm transition';
+                } else {
+                    btn.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-left transition';
+                }
+            }
+
+            const rawBtn = document.getElementById('visModeRawBtn');
+            const grpBtn = document.getElementById('visModeGroupedBtn');
+            if (!isVisGrouped) {
+                rawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition';
+                grpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                rawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                grpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+            }
+
+            // Определяме уникалните височини за постоянен цвят на всяка височина h
+            const uniqueHeights = [...new Set(sc.monitors.map(m => m.h))].sort((a, b) => a - b);
+            const colorMap = {};
+            uniqueHeights.forEach((hVal, idx) => {
+                colorMap[hVal] = heightPalette[idx % heightPalette.length];
+            });
+
+            const maxH = Math.max(...uniqueHeights);
+
+            if (!isVisGrouped) {
+                // Режим 1: Входен разбъркан ред — рисуваме монитори на стойки с различна височина
+                const cardsHtml = sc.monitors.map((m, i) => {
+                    const pal = colorMap[m.h];
+                    const screenHeightPx = Math.max(46, Math.round((m.h / maxH) * 86));
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-end space-y-1.5">
+                            <span class="text-[11px] font-mono text-slate-500">Вход #${m.idx} (v[${i}])</span>
+                            <!-- Екран с рамка -->
+                            <div style="height: ${screenHeightPx}px;" class="w-full max-w-[145px] rounded-lg border-4 border-slate-800 bg-gradient-to-br ${pal.screen} text-white flex flex-col items-center justify-center px-2 shadow-md">
+                                <span class="font-mono text-xs font-extrabold">${m.w} &times; ${m.h}</span>
+                                <span class="text-[10px] font-mono opacity-90">h = ${m.h}</span>
+                            </div>
+                            <!-- Стойка на монитора -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-3 h-3 bg-slate-700"></div>
+                                <div class="w-12 h-1.5 rounded-full bg-slate-700"></div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${pal.bg} ${pal.text}">pair {${m.h}, ${m.w}}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                stage.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900">${escapeHtml(sc.title)} — Разбъркан входен ред в <code>load()</code></h4>
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Преди ред 19: sort(v.begin(), v.end());</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 items-end">
+                            ${cardsHtml}
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span>Вижте как мониторите с еднакъв цвят (еднаква вертикална резолюция <code>h</code>) са разпръснати на различни позиции във входа. Нека ги сортираме по <code>p.first = h</code>!</span>
+                            <button type="button" onclick="setVisualMode(true)" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition">
+                                Групирай със sort() &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Режим 2: След sort(v.begin(), v.end()) — групирани виртуални екрани по височина h
+            const sortedPairs = sc.monitors
+                .map(m => ({ first: m.h, second: m.w }))
+                .sort((a, b) => (a.first !== b.first ? a.first - b.first : a.second - b.second));
+
+            const groups = [];
+            sortedPairs.forEach(p => {
+                if (groups.length === 0 || groups[groups.length - 1].h !== p.first) {
+                    groups.push({ h: p.first, widths: [p.second], totalW: p.second });
+                } else {
+                    const last = groups[groups.length - 1];
+                    last.widths.push(p.second);
+                    last.totalW += p.second;
+                }
+            });
+
+            const maxTotalW = Math.max(...groups.map(g => g.totalW));
+
+            const groupsHtml = groups.map(g => {
+                const pal = colorMap[g.h];
+                const isWinner = g.totalW === sc.ans;
+                const rowWidthPct = Math.max(26, Math.round((g.totalW / maxTotalW) * 100));
+                const screenHeightPx = Math.max(46, Math.round((g.h / maxH) * 74));
+
+                const segmentsHtml = g.widths.map((wVal, sIdx) => {
+                    const segPct = (wVal / g.totalW) * 100;
+                    return `
+                        <div style="width: ${segPct}%; height: ${screenHeightPx}px;" class="border-4 border-slate-800 ${sIdx > 0 ? '-ml-1' : ''} bg-gradient-to-br ${pal.screen} text-white flex flex-col items-center justify-center px-1.5 overflow-hidden shadow-sm">
+                            <span class="font-mono text-xs font-extrabold truncate">${wVal}</span>
+                            <span class="text-[9px] font-mono opacity-85 truncate">&times; ${g.h}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const sumExpr = g.widths.length > 1
+                    ? `${g.widths.join(' + ')} = ${g.totalW} px`
+                    : `${g.totalW} px (1 монитор)`;
+
+                return `
+                    <div class="p-4 rounded-2xl border-2 transition ${isWinner ? 'border-emerald-500 bg-emerald-50/50 shadow-sm' : 'border-slate-200 bg-slate-50/70'} space-y-2.5">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md font-mono text-xs font-bold ${pal.badge}">Височина h = ${g.h}</span>
+                                <span class="text-xs text-slate-500">(${g.widths.length} ${g.widths.length === 1 ? 'монитор' : 'монитора'})</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(sumExpr)}</span>
+                                ${isWinner ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">★ Максимална ширина (mx)</span>' : ''}
+                            </div>
+                        </div>
+
+                        <!-- Обединен хоризонтален виртуален екран -->
+                        <div style="width: ${rowWidthPct}%;" class="flex items-center">
+                            ${segmentsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            stage.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h4 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(sc.title)}</h4>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-mono text-xs sm:text-sm font-bold">
+                            Изход на програмата: mx = ${sc.ans}
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${groupsHtml}
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                        <strong>Разбор на сценария:</strong> ${escapeHtml(sc.note)}
+                    </div>
+                </div>
+            `;
+        }
+
+        renderVisualMonitors();
+
+        /* ---------------------------------------------------------
+           4. СЕКЦИЯ 6: 4 ПЪЛНИ ИНТЕРАКТИВНИ ТРАСИРОВЧИКА ВЪРХУ 38-РЕДОВИЯ КОД
+        --------------------------------------------------------- */
+        const traceExamples = [
+            // =====================================================
+            // ТРАСИРАНЕ 1: Пример 1 — Пълен цикъл main() -> load() -> solve()
+            // =====================================================
+            {
+                id: 'tr1',
+                panelId: 'trace-panel-0',
+                badge: 'Трасиране 1 • Пример 1 от условието (Пълен цикъл)',
+                title: 'Пълно трасиране на Пример 1: main() → load() → sort() → solve() (Изход: 2304)',
+                goal: 'Проследяваме всяко стъпало на 38-редовия код: прочитането на n = 6, обръщането на (w, h) в {h, w} при пълненето на вектора v, сортирането на 6-те двойки и обхождането на трите плата (h = 600, h = 768 и h = 1000) за всяко i от 0 до 5!',
+                stdinText: '6\n700 1000\n1024 768\n1600 600\n800 1000\n1280 768\n600 1000',
+                code: MONITORS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 36,
+                        action: 'Старт в main(): извиква се функцията load();',
+                        explanation: 'Програмата започва от main() на ред 34 и предава управлението на функцията load() за въвеждане на данните.',
+                        scalars: [{ k: 'n', v: '0' }, { k: 'v.size()', v: '0' }],
+                        items: [],
+                        memText: 'Старт в main() → извикване на load()',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 10,
+                        action: 'В load(): cin >> n; прочита броя на мониторите n = 6.',
+                        explanation: 'От първия ред на входа се прочита n = 6. Предстои цикълът да прочете 6 двойки числа.',
+                        scalars: [{ k: 'n', v: '6', changed: true }, { k: 'p', v: '{?, ?}' }, { k: 'v.size()', v: '0' }],
+                        items: [],
+                        memText: 'n = 6, векторът v е празен',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 14,
+                        action: 'load() при i = 0: прочита w=700 в p.second и h=1000 в p.first → v.push_back({1000, 700}).',
+                        explanation: 'Ред 13 (cin >> p.second >> p.first;) обръща реда: височината 1000 застава в p.first, а ширината 700 — в p.second!',
+                        scalars: [{ k: 'n', v: '6' }, { k: 'i (load)', v: '0', changed: true }, { k: 'p', v: '{1000, 700}', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '1000', w: '700', status: 'current', badge: 'нов' }
+                        ],
+                        memText: 'p = {1000, 700} → v = [{1000, 700}]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 14,
+                        action: 'load() при i = 1..5: прочитат се и останалите 5 монитора с разменени места {h, w}.',
+                        explanation: 'След края на цикъла в load() векторът v съдържа 6 двойки {височина, ширина} в реда от входа.',
+                        scalars: [{ k: 'n', v: '6' }, { k: 'i (load)', v: '1..5', changed: true }, { k: 'v.size()', v: '6', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'changed' },
+                            { label: 'v[2]', h: '600', w: '1600', status: 'changed' },
+                            { label: 'v[3]', h: '1000', w: '800', status: 'changed' },
+                            { label: 'v[4]', h: '768', w: '1280', status: 'changed' },
+                            { label: 'v[5]', h: '1000', w: '600', status: 'changed' }
+                        ],
+                        memText: 'v запълнен с 6 двойки {h, w}',
+                        console: ''
+                    },
+                    {
+                        stepNum: 5, line: 37,
+                        action: 'Връщане в main() и извикване на функцията solve();',
+                        explanation: 'Данните са заредени в паметта; преминаваме към обработката във функцията solve().',
+                        scalars: [{ k: 'n', v: '6' }, { k: 'v.size()', v: '6' }],
+                        items: [
+                            { label: 'v[0]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'normal' },
+                            { label: 'v[2]', h: '600', w: '1600', status: 'normal' },
+                            { label: 'v[3]', h: '1000', w: '800', status: 'normal' },
+                            { label: 'v[4]', h: '768', w: '1280', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '600', status: 'normal' }
+                        ],
+                        memText: 'Вход в solve()',
+                        console: ''
+                    },
+                    {
+                        stepNum: 6, line: 19,
+                        action: 'В solve(): sort(v.begin(), v.end()); групира мониторите по височина .first!',
+                        explanation: 'Образуват се три непрекъснати плата по височина: h=600 (1 бр.), h=768 (2 бр.) и h=1000 (3 бр.).',
+                        scalars: [{ k: 'n', v: '6' }, { k: 'mx', v: '—' }, { k: 'cur', v: '—' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'changed', badge: 'h=600' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'changed', badge: 'h=768' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'changed', badge: 'h=768' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'changed', badge: 'h=1000' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'changed', badge: 'h=1000' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'changed', badge: 'h=1000' }
+                        ],
+                        memText: 'Сортирани: [{600,1600}, {768,1024}, {768,1280}, {1000,600}, {1000,700}, {1000,800}]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 7, line: 20,
+                        action: 'Инициализация: long long mx = 0, cur = 0;',
+                        explanation: 'Зануляваме рекорда mx и текущата сума на активната група cur.',
+                        scalars: [{ k: 'mx', v: '0', changed: true }, { k: 'cur', v: '0', changed: true }, { k: 'i', v: '—' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'normal' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'normal' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'normal' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'normal' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'mx = 0, cur = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 8, line: 28,
+                        action: 'i = 0 (v[0]={600, 1600}): i > 0 е false → ред 28 добавя cur = 0 + 1600 = 1600.',
+                        explanation: 'На първия елемент защитата i > 0 пропуска проверката v[i - 1] и започваме първото плато (h=600) с cur = 1600.',
+                        scalars: [{ k: 'i', v: '0', changed: true }, { k: 'cur', v: '1600', changed: true }, { k: 'mx', v: '0' }],
+                        items: [
+                            { label: 'v[0] ← i=0', h: '600', w: '1600', status: 'current', badge: '+1600' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'normal' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'normal' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'normal' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 0: cur = 1600, mx = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 9, line: 25,
+                        action: 'i = 1 (v[1]={768, 1024}): 768 != 600 е TRUE! Приключва група h=600 → mx = 1600, cur = 0.',
+                        explanation: 'Височината се сменя от 600 на 768! Тъй като cur (1600) > mx (0), обновяваме mx = 1600 и на ред 26 нулираме cur = 0.',
+                        scalars: [{ k: 'i', v: '1', changed: true }, { k: '768 != 600', v: 'true ★', changed: true }, { k: 'cur', v: '0', changed: true }, { k: 'mx', v: '1600', changed: true }],
+                        items: [
+                            { label: 'v[0] (i-1)', h: '600', w: '1600', status: 'done', badge: 'затворена' },
+                            { label: 'v[1] ← i=1', h: '768', w: '1024', status: 'current', badge: 'нова h=768!' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'normal' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'normal' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 1 (граница): mx става 1600, cur става 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 10, line: 28,
+                        action: 'i = 1 (продължение на ред 28): cur = 0 + 1024 = 1024.',
+                        explanation: 'Веднага след излизане от if блока прибавяме ширината на първия монитор от новата група h=768!',
+                        scalars: [{ k: 'i', v: '1' }, { k: 'cur', v: '1024', changed: true }, { k: 'mx', v: '1600' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1] ← i=1', h: '768', w: '1024', status: 'selected', badge: '+1024' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'normal' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'normal' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 1 (ред 28): cur = 1024, mx = 1600',
+                        console: ''
+                    },
+                    {
+                        stepNum: 11, line: 28,
+                        action: 'i = 2 (v[2]={768, 1280}): 768 != 768 е FALSE → cur = 1024 + 1280 = 2304!',
+                        explanation: 'Същата височина 768! Обединяваме двата монитора хоризонтално и cur нараства до 2304.',
+                        scalars: [{ k: 'i', v: '2', changed: true }, { k: '768 != 768', v: 'false' }, { k: 'cur', v: '2304', changed: true }, { k: 'mx', v: '1600' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1] (i-1)', h: '768', w: '1024', status: 'selected', badge: '1024' },
+                            { label: 'v[2] ← i=2', h: '768', w: '1280', status: 'current', badge: '+1280 = 2304' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'normal' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 2: cur = 2304, mx = 1600',
+                        console: ''
+                    },
+                    {
+                        stepNum: 12, line: 25,
+                        action: 'i = 3 (v[3]={1000, 600}): 1000 != 768 е TRUE! Нов рекорд mx = 2304 ★, cur = 0.',
+                        explanation: 'Приключва групата h=768. Тъй като 2304 > 1600, записваме новия рекорд mx = 2304 и нулираме cur = 0.',
+                        scalars: [{ k: 'i', v: '3', changed: true }, { k: '1000 != 768', v: 'true ★', changed: true }, { k: 'cur', v: '0', changed: true }, { k: 'mx', v: '2304', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done', badge: 'mx = 2304 ★' },
+                            { label: 'v[2] (i-1)', h: '768', w: '1280', status: 'done', badge: 'mx = 2304 ★' },
+                            { label: 'v[3] ← i=3', h: '1000', w: '600', status: 'current', badge: 'нова h=1000!' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 3 (граница): mx става 2304, cur става 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 13, line: 28,
+                        action: 'i = 3 (ред 28): добавяме първия монитор за h=1000 → cur = 600.',
+                        explanation: 'Започва натрупването на третото плато (h = 1000) с cur = 600.',
+                        scalars: [{ k: 'i', v: '3' }, { k: 'cur', v: '600', changed: true }, { k: 'mx', v: '2304' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'done' },
+                            { label: 'v[3] ← i=3', h: '1000', w: '600', status: 'selected', badge: '+600' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'normal' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 3 (ред 28): cur = 600, mx = 2304',
+                        console: ''
+                    },
+                    {
+                        stepNum: 14, line: 28,
+                        action: 'i = 4 (v[4]={1000, 700}): 1000 != 1000 е false → cur = 600 + 700 = 1300.',
+                        explanation: 'Вторият монитор с височина 1000 увеличава cur на 1300.',
+                        scalars: [{ k: 'i', v: '4', changed: true }, { k: 'cur', v: '1300', changed: true }, { k: 'mx', v: '2304' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'done' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'selected' },
+                            { label: 'v[4] ← i=4', h: '1000', w: '700', status: 'current', badge: '+700 = 1300' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'normal' }
+                        ],
+                        memText: 'i = 4: cur = 1300, mx = 2304',
+                        console: ''
+                    },
+                    {
+                        stepNum: 15, line: 28,
+                        action: 'i = 5 (v[5]={1000, 800}): 1000 != 1000 е false → cur = 1300 + 800 = 2100.',
+                        explanation: 'Третият монитор с височина 1000 увеличава cur на 2100. С това for цикълът завършва!',
+                        scalars: [{ k: 'i', v: '5', changed: true }, { k: 'cur', v: '2100', changed: true }, { k: 'mx', v: '2304' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'done' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'selected' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'selected' },
+                            { label: 'v[5] ← i=5', h: '1000', w: '800', status: 'current', badge: '+800 = 2100' }
+                        ],
+                        memText: 'i = 5 (край на for): cur = 2100, mx = 2304',
+                        console: ''
+                    },
+                    {
+                        stepNum: 16, line: 30,
+                        action: 'Финална проверка след цикъла: if(cur > mx) → 2100 > 2304 е FALSE (mx остава 2304).',
+                        explanation: 'Последната група h=1000 (2100 px) е по-тясна от рекорда на h=768 (2304 px).',
+                        scalars: [{ k: 'cur > mx', v: '2100 > 2304 (false)', changed: true }, { k: 'cur', v: '2100' }, { k: 'mx', v: '2304' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'selected', badge: 'Победител ★' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'selected', badge: 'Победител ★' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'done' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'done' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'done' }
+                        ],
+                        memText: 'Ред 30: 2100 <= 2304 → mx = 2304',
+                        console: ''
+                    },
+                    {
+                        stepNum: 17, line: 31,
+                        action: 'Отпечатва се крайният отговор: cout << mx << \'\\n\'; → 2304.',
+                        explanation: 'На стандартния изход се извежда 2304 и програмата приключва успешно.',
+                        scalars: [{ k: 'mx', v: '2304' }],
+                        items: [
+                            { label: 'v[0]', h: '600', w: '1600', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'selected', badge: '2304 px ★' },
+                            { label: 'v[2]', h: '768', w: '1280', status: 'selected', badge: '2304 px ★' },
+                            { label: 'v[3]', h: '1000', w: '600', status: 'done' },
+                            { label: 'v[4]', h: '1000', w: '700', status: 'done' },
+                            { label: 'v[5]', h: '1000', w: '800', status: 'done' }
+                        ],
+                        memText: 'Финал: изведено 2304',
+                        console: '2304'
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ТРАСИРАНЕ 2: Пример 2 — Защо Ред 30 след цикъла е решаващ!
+            // =====================================================
+            {
+                id: 'tr2',
+                panelId: 'trace-panel-1',
+                badge: 'Трасиране 2 ★ • Пример 2 (Спасителният ред 30)',
+                title: 'Пример 2: Когато най-широкият екран е в последната група (Изход: 3200)',
+                goal: 'Проследяваме 4-те монитора от Пример 2. Когато for цикълът завърши, mx все още е 2048, а истинският максимум 3200 се намира в cur — точно ред 30 (if(cur > mx) mx= cur;) спасява решението!',
+                stdinText: '4\n1024 768\n1024 768\n1600 1200\n1600 1200',
+                code: MONITORS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 14,
+                        action: 'В load(): прочитат се n = 4 и четирите двойки {h, w} във вектора v.',
+                        explanation: 'v[0]={768, 1024}, v[1]={768, 1024}, v[2]={1200, 1600}, v[3]={1200, 1600}.',
+                        scalars: [{ k: 'n', v: '4', changed: true }, { k: 'v.size()', v: '4', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'changed' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'changed' },
+                            { label: 'v[2]', h: '1200', w: '1600', status: 'changed' },
+                            { label: 'v[3]', h: '1200', w: '1600', status: 'changed' }
+                        ],
+                        memText: 'load(): заредени 4 двойки {h, w}',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 19,
+                        action: 'В solve(): sort(v.begin(), v.end()); и mx = 0, cur = 0.',
+                        explanation: 'Двете височини вече са подредени нарастващо: 768, 768, 1200, 1200.',
+                        scalars: [{ k: 'mx', v: '0', changed: true }, { k: 'cur', v: '0', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'normal' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'normal' },
+                            { label: 'v[2]', h: '1200', w: '1600', status: 'normal' },
+                            { label: 'v[3]', h: '1200', w: '1600', status: 'normal' }
+                        ],
+                        memText: 'След sort: mx = 0, cur = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 28,
+                        action: 'i = 0 и i = 1 (група h = 768): cur нараства на 1024, а след това на 2048.',
+                        explanation: 'Двата монитора с височина 768 се сумират в cur = 1024 + 1024 = 2048 (mx все още е 0).',
+                        scalars: [{ k: 'i', v: '0..1', changed: true }, { k: 'cur', v: '2048', changed: true }, { k: 'mx', v: '0' }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'selected', badge: '1024' },
+                            { label: 'v[1] ← i=1', h: '768', w: '1024', status: 'current', badge: '+1024 = 2048' },
+                            { label: 'v[2]', h: '1200', w: '1600', status: 'normal' },
+                            { label: 'v[3]', h: '1200', w: '1600', status: 'normal' }
+                        ],
+                        memText: 'След i = 1: cur = 2048, mx = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 25,
+                        action: 'i = 2 (v[2]={1200, 1600}): 1200 != 768 е TRUE → mx става 2048, cur се нулира на 0.',
+                        explanation: 'Смяна на височината! Записваме сумата на първата група в mx = 2048 и нулираме cur.',
+                        scalars: [{ k: 'i', v: '2', changed: true }, { k: '1200 != 768', v: 'true ★', changed: true }, { k: 'cur', v: '0', changed: true }, { k: 'mx', v: '2048', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[1] (i-1)', h: '768', w: '1024', status: 'done', badge: 'mx = 2048' },
+                            { label: 'v[2] ← i=2', h: '1200', w: '1600', status: 'current', badge: 'нова h=1200!' },
+                            { label: 'v[3]', h: '1200', w: '1600', status: 'normal' }
+                        ],
+                        memText: 'i = 2 (граница): mx = 2048, cur = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 5, line: 28,
+                        action: 'i = 2 (ред 28) и i = 3 (v[3]={1200, 1600}): cur нараства на 1600, после на 3200!',
+                        explanation: 'Цикълът завършва при i = 3 с cur = 3200, но вижте mx — вътре в цикъла mx все още е 2048!',
+                        scalars: [{ k: 'i', v: '3 (край на for)', changed: true }, { k: 'cur', v: '3200', changed: true }, { k: 'mx', v: '2048' }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[2]', h: '1200', w: '1600', status: 'selected', badge: '1600' },
+                            { label: 'v[3] ← i=3', h: '1200', w: '1600', status: 'current', badge: '+1600 = 3200' }
+                        ],
+                        memText: 'Край на for: cur = 3200, но mx все още е 2048!',
+                        console: ''
+                    },
+                    {
+                        stepNum: 6, line: 30,
+                        action: 'СПАСИТЕЛНИЯТ РЕД 30: if(cur > mx) mx= cur; → 3200 > 2048 е TRUE → mx става 3200 ★!',
+                        explanation: 'Точно този ред след края на цикъла улавя последната група и обновява mx до верния максимум 3200!',
+                        scalars: [{ k: '3200 > 2048', v: 'true ★', changed: true }, { k: 'cur', v: '3200' }, { k: 'mx', v: '3200', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[2]', h: '1200', w: '1600', status: 'selected', badge: 'Победител ★' },
+                            { label: 'v[3]', h: '1200', w: '1600', status: 'selected', badge: 'Победител ★' }
+                        ],
+                        memText: 'Ред 30: mx става 3200!',
+                        console: ''
+                    },
+                    {
+                        stepNum: 7, line: 31,
+                        action: 'Извежда се mx = 3200 на стандартния изход.',
+                        explanation: 'Конзолата отпечатва 3200.',
+                        scalars: [{ k: 'mx', v: '3200' }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[1]', h: '768', w: '1024', status: 'done' },
+                            { label: 'v[2]', h: '1200', w: '1600', status: 'selected', badge: '3200 px ★' },
+                            { label: 'v[3]', h: '1200', w: '1600', status: 'selected', badge: '3200 px ★' }
+                        ],
+                        memText: 'Финал: изведено 3200',
+                        console: '3200'
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ТРАСИРАНЕ 3: Пример 3 — Всички височини са различни
+            // =====================================================
+            {
+                id: 'tr3',
+                panelId: 'trace-panel-2',
+                badge: 'Трасиране 3 • Пример 3 (Всички височини различни)',
+                title: 'Пример 3: Три монитора с различни височини 768, 600 и 480 (Изход: 800)',
+                goal: 'Проследяваме случая, когато никои два монитора не могат да се обединят — условието v[i].first != v[i - 1].first е вярно на всяка стъпка след i = 0.',
+                stdinText: '3\n400 768\n800 600\n640 480',
+                code: MONITORS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 14,
+                        action: 'В load(): прочитат се n = 3 и двойките {768, 400}, {600, 800}, {480, 640}.',
+                        explanation: 'Височините са в намаляващ ред: 768, 600, 480.',
+                        scalars: [{ k: 'n', v: '3', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '768', w: '400', status: 'changed' },
+                            { label: 'v[1]', h: '600', w: '800', status: 'changed' },
+                            { label: 'v[2]', h: '480', w: '640', status: 'changed' }
+                        ],
+                        memText: 'v = [{768,400}, {600,800}, {480,640}]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 19,
+                        action: 'sort(v.begin(), v.end()) обръща вектора по нарастваща височина: 480, 600, 768.',
+                        explanation: 'След сортирането имаме: v[0]={480, 640}, v[1]={600, 800}, v[2]={768, 400}.',
+                        scalars: [{ k: 'mx', v: '0' }, { k: 'cur', v: '0' }],
+                        items: [
+                            { label: 'v[0]', h: '480', w: '640', status: 'changed' },
+                            { label: 'v[1]', h: '600', w: '800', status: 'changed' },
+                            { label: 'v[2]', h: '768', w: '400', status: 'changed' }
+                        ],
+                        memText: 'След sort: [{480,640}, {600,800}, {768,400}]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 28,
+                        action: 'i = 0 (v[0]={480, 640}): cur приема 640.',
+                        explanation: 'Първият монитор образува самостоятелна група с cur = 640.',
+                        scalars: [{ k: 'i', v: '0', changed: true }, { k: 'cur', v: '640', changed: true }, { k: 'mx', v: '0' }],
+                        items: [
+                            { label: 'v[0] ← i=0', h: '480', w: '640', status: 'current', badge: 'cur = 640' },
+                            { label: 'v[1]', h: '600', w: '800', status: 'normal' },
+                            { label: 'v[2]', h: '768', w: '400', status: 'normal' }
+                        ],
+                        memText: 'i = 0: cur = 640, mx = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 28,
+                        action: 'i = 1 (v[1]={600, 800}): 600 != 480 (true) → mx става 640, cur се нулира и приема 800.',
+                        explanation: 'На ред 25 mx приема 640, на ред 26 cur става 0, а на ред 28 cur приема ширината на втория монитор: 800.',
+                        scalars: [{ k: 'i', v: '1', changed: true }, { k: 'cur', v: '800', changed: true }, { k: 'mx', v: '640', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '480', w: '640', status: 'done' },
+                            { label: 'v[1] ← i=1', h: '600', w: '800', status: 'current', badge: 'cur = 800' },
+                            { label: 'v[2]', h: '768', w: '400', status: 'normal' }
+                        ],
+                        memText: 'i = 1: mx = 640, ново cur = 800',
+                        console: ''
+                    },
+                    {
+                        stepNum: 5, line: 28,
+                        action: 'i = 2 (v[2]={768, 400}): 768 != 600 (true) → mx става 800 ★, cur се нулира и приема 400.',
+                        explanation: 'Тъй като 800 > 640, рекордът mx става 800, а третият монитор записва cur = 400.',
+                        scalars: [{ k: 'i', v: '2', changed: true }, { k: 'cur', v: '400', changed: true }, { k: 'mx', v: '800', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '480', w: '640', status: 'done' },
+                            { label: 'v[1]', h: '600', w: '800', status: 'selected', badge: 'mx = 800 ★' },
+                            { label: 'v[2] ← i=2', h: '768', w: '400', status: 'current', badge: 'cur = 400' }
+                        ],
+                        memText: 'i = 2: mx = 800, ново cur = 400',
+                        console: ''
+                    },
+                    {
+                        stepNum: 6, line: 31,
+                        action: 'Ред 30: 400 > 800 е false; ред 31 отпечатва mx = 800.',
+                        explanation: 'Извежда се 800.',
+                        scalars: [{ k: 'cur', v: '400' }, { k: 'mx', v: '800' }],
+                        items: [
+                            { label: 'v[0]', h: '480', w: '640', status: 'done' },
+                            { label: 'v[1]', h: '600', w: '800', status: 'selected', badge: '800 px ★' },
+                            { label: 'v[2]', h: '768', w: '400', status: 'done' }
+                        ],
+                        memText: 'Финал: изведено 800',
+                        console: '800'
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ТРАСИРАНЕ 4: Стрес тест за long long (3 000 000 000)
+            // =====================================================
+            {
+                id: 'tr4',
+                panelId: 'trace-panel-3',
+                badge: 'Трасиране 4 ★ • Стрес тест за long long',
+                title: 'Три монитора с еднаква височина 1080 и ширина 10^9 (Изход: 3000000000)',
+                goal: 'Виждаме едновременно две неща: 1) при третия монитор cur преминава границата на 32-битовия int (2 147 483 647) и достига 3 000 000 000; 2) когато всички монитори са с еднаква височина, mx остава 0 през целия цикъл и се записва чак на ред 30!',
+                stdinText: '3\n1000000000 1080\n1000000000 1080\n1000000000 1080',
+                code: MONITORS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 19,
+                        action: 'Прочитат се и се сортират трите еднакви двойки {1080, 1000000000}.',
+                        explanation: 'Всички монитори имат височина h = 1080 и максимална ширина w = 1 000 000 000.',
+                        scalars: [{ k: 'n', v: '3', changed: true }, { k: 'mx', v: '0' }, { k: 'cur', v: '0' }],
+                        items: [
+                            { label: 'v[0]', h: '1080', w: '1000000000', status: 'changed' },
+                            { label: 'v[1]', h: '1080', w: '1000000000', status: 'changed' },
+                            { label: 'v[2]', h: '1080', w: '1000000000', status: 'changed' }
+                        ],
+                        memText: '3 монитора с {1080, 10^9}',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 28,
+                        action: 'i = 0 и i = 1: височините са равни (1080 == 1080) → cur достига 2000000000.',
+                        explanation: 'При два монитора сумата 2 000 000 000 все още е точно под тавана на 32-битов int (~2.14 млрд.).',
+                        scalars: [{ k: 'i', v: '1', changed: true }, { k: 'cur', v: '2000000000', changed: true }, { k: 'mx', v: '0' }],
+                        items: [
+                            { label: 'v[0]', h: '1080', w: '1000000000', status: 'selected' },
+                            { label: 'v[1] ← i=1', h: '1080', w: '1000000000', status: 'current', badge: 'cur = 2*10^9' },
+                            { label: 'v[2]', h: '1080', w: '1000000000', status: 'normal' }
+                        ],
+                        memText: 'i = 1: cur = 2000000000, mx = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 28,
+                        action: 'i = 2: 1080 != 1080 е false → cur става 3000000000 (надхвърля INT_MAX)!',
+                        explanation: 'С тип int тук би настъпило препълване до отрицателното число -1294967296! С long long сумата е абсолютно точна: 3 000 000 000. Забележете и че mx все още е 0!',
+                        scalars: [{ k: 'i', v: '2', changed: true }, { k: 'cur (long long)', v: '3000000000 ★', changed: true }, { k: 'mx', v: '0' }],
+                        items: [
+                            { label: 'v[0]', h: '1080', w: '1000000000', status: 'selected' },
+                            { label: 'v[1]', h: '1080', w: '1000000000', status: 'selected' },
+                            { label: 'v[2] ← i=2', h: '1080', w: '1000000000', status: 'current', badge: '3*10^9 > INT_MAX!' }
+                        ],
+                        memText: 'i = 2: cur = 3000000000, mx все още е 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 30,
+                        action: 'Ред 30: if(cur > mx) mx= cur; → 3000000000 > 0 (true) → mx = 3000000000!',
+                        explanation: 'Без ред 30 при вход с еднакви височини програмата би извела 0! След това ред 31 отпечатва 3000000000.',
+                        scalars: [{ k: 'cur', v: '3000000000' }, { k: 'mx', v: '3000000000', changed: true }],
+                        items: [
+                            { label: 'v[0]', h: '1080', w: '1000000000', status: 'selected', badge: '3*10^9 ★' },
+                            { label: 'v[1]', h: '1080', w: '1000000000', status: 'selected', badge: '3*10^9 ★' },
+                            { label: 'v[2]', h: '1080', w: '1000000000', status: 'selected', badge: '3*10^9 ★' }
+                        ],
+                        memText: 'Финал: mx = 3000000000',
+                        console: '3000000000'
+                    }
+                ]
+            }
+        ];
+
+        const tracerState = {};
+        const tracerTimers = {};
+
+        function stopAutoPlay(exampleId) {
+            if (tracerTimers[exampleId]) {
+                clearInterval(tracerTimers[exampleId]);
+                tracerTimers[exampleId] = null;
+            }
+            const playBtn = document.getElementById(`${exampleId}-playBtn`);
+            if (playBtn) {
+                playBtn.innerHTML = '&#9654; Авто-трасиране';
+                playBtn.classList.remove('bg-amber-600', 'text-white');
+                playBtn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+            }
+        }
+
+        window.toggleAutoPlay = function(exampleId) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            if (tracerTimers[exampleId]) {
+                stopAutoPlay(exampleId);
+                return;
+            }
+
+            if (tracerState[exampleId] >= example.steps.length - 1) {
+                tracerState[exampleId] = 0;
+                updateTraceView(exampleId);
+            }
+
+            const playBtn = document.getElementById(`${exampleId}-playBtn`);
+            if (playBtn) {
+                playBtn.innerHTML = '&#9208; Пауза';
+                playBtn.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+                playBtn.classList.add('bg-amber-600', 'text-white');
+            }
+
+            tracerTimers[exampleId] = setInterval(() => {
+                if (tracerState[exampleId] < example.steps.length - 1) {
+                    tracerState[exampleId]++;
+                    updateTraceView(exampleId);
+                } else {
+                    stopAutoPlay(exampleId);
+                }
+            }, 1250);
+        };
+
+        window.selectTracerTab = function(tabIndex) {
+            traceExamples.forEach(ex => stopAutoPlay(ex.id));
+            for (let i = 0; i < traceExamples.length; i++) {
+                const panel = document.getElementById(`trace-panel-${i}`);
+                const btn = document.getElementById(`tracer-tab-${i}`);
+                if (i === tabIndex) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-indigo-600 text-white shadow-md';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            }
+        };
+
+        function getStatusClasses(status) {
+            if (status === 'selected') {
+                return 'border-emerald-500 bg-emerald-50/85 text-emerald-900';
+            }
+            if (status === 'done') {
+                return 'border-slate-300 bg-slate-100/80 text-slate-500';
+            }
+            if (status === 'current') {
+                return 'changed-field border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-400/40';
+            }
+            if (status === 'changed') {
+                return 'changed-field border-indigo-400 bg-indigo-50/75 text-slate-900';
+            }
+            return 'border-slate-200 bg-slate-50 text-slate-700';
+        }
+
+        function buildTraceExample(example) {
+            const root = document.getElementById(example.panelId);
+            if (!root) return;
+
+            tracerState[example.id] = 0;
+            rawCodeStore[example.id] = example.code.join('\n');
+
+            const codeLinesHtml = example.code.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="${example.id}-line-${lineNum}" class="trace-line flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${lineNum}</span>
+                        <pre class="pl-3 pr-4 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `;
+            }).join('');
+
+            const tableRowsHtml = example.steps.map((st, idx) => {
+                const outPreview = st.console ? st.console : '—';
+                return `
+                    <tr id="${example.id}-trow-${idx}" class="transition-colors hover:bg-slate-50 cursor-pointer" onclick="setTraceStep('${example.id}', ${idx})" title="Кликнете за директен преход към тази стъпка">
+                        <td class="py-2.5 px-3 font-mono font-bold text-indigo-600 whitespace-nowrap">Стъпка ${st.stepNum}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100">Ред ${st.line}</span></td>
+                        <td class="py-2.5 px-3 text-slate-700">${escapeHtml(st.action)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-700">${escapeHtml(st.memText)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs font-bold text-emerald-700">${escapeHtml(outPreview)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            root.innerHTML = `
+                <article class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                    <!-- Заглавна част -->
+                    <div class="p-6 border-b border-slate-200 bg-slate-50/70 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${escapeHtml(example.badge)}</span>
+                            <button type="button" onclick="copyRawText('${example.id}', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                Копирай кода
+                            </button>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(example.title)}</h3>
+                        <p class="text-sm text-slate-600">${escapeHtml(example.goal)}</p>
+                    </div>
+
+                    <!-- Контролна лента -->
+                    <div class="px-4 sm:px-6 py-3.5 bg-indigo-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" id="${example.id}-prevBtn" onclick="changeTraceStep('${example.id}', -1)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                &larr; Предишна стъпка
+                            </button>
+                            <button type="button" id="${example.id}-nextBtn" onclick="changeTraceStep('${example.id}', 1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                Следваща стъпка &rarr;
+                            </button>
+                            <button type="button" id="${example.id}-playBtn" onclick="toggleAutoPlay('${example.id}')" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold hover:opacity-90 transition">
+                                &#9654; Авто-трасиране
+                            </button>
+                            <button type="button" onclick="setTraceStep('${example.id}', 0)" class="px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-medium text-slate-700 transition">
+                                &#8634; Нулиране
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 text-xs font-mono">
+                            <span id="${example.id}-stepIndicator" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold text-indigo-700">
+                                Стъпка 1 / ${example.steps.length}
+                            </span>
+                            <span id="${example.id}-lineIndicator" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
+                                Ред: 1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ляво: 38-редов C++ код | Дясно: Обяснение, Памет и Конзоли -->
+                    <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <div class="lg:col-span-6 bg-slate-50/50 overflow-x-auto">
+                            <div class="px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs font-mono text-slate-500">
+                                <span>monitors_mm.cpp (38 реда)</span>
+                                <span class="text-amber-600 font-semibold">&#9679; Активен изпълняван ред</span>
+                            </div>
+                            <div class="py-2.5 overflow-x-auto">${codeLinesHtml}</div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-5 space-y-5 flex flex-col justify-between bg-white">
+                            <div class="space-y-4">
+                                <!-- Обяснение на стъпката -->
+                                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
+                                    <div id="${example.id}-actionTitle" class="text-xs font-mono font-bold uppercase text-amber-800"></div>
+                                    <p id="${example.id}-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+
+                                <!-- Скаларни променливи -->
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Променливи в паметта (n, p, i, cur, mx)</div>
+                                    <div id="${example.id}-scalars" class="flex flex-wrap gap-2"></div>
+                                </div>
+
+                                <!-- Вектор vector<pair<long long, long long>> v -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Вектор <code>v</code> от <code>pair {first: h, second: w}</code></h4>
+                                        <span class="text-[11px] text-slate-400">жълто = текущ &bull; зелено = активна сума</span>
+                                    </div>
+                                    <div id="${example.id}-arrayBoxes" class="grid sm:grid-cols-2 gap-2.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- Вход (cin) и Изход (cout) -->
+                            <div class="grid sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-6 rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Вход (cin)</span>
+                                        <span class="text-amber-300">stdin</span>
+                                    </div>
+                                    <pre class="whitespace-pre-wrap text-amber-300 pt-1 leading-5">${escapeHtml(example.stdinText)}</pre>
+                                </div>
+
+                                <div class="sm:col-span-6 rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Изход (cout)</span>
+                                        <span class="text-emerald-400">stdout</span>
+                                    </div>
+                                    <pre id="${example.id}-console" class="min-h-[3.2rem] whitespace-pre-wrap text-emerald-400 text-base font-bold pt-1"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Пълна трасировъчна таблица -->
+                    <div class="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/40 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900">Пълна трасировъчна таблица</h4>
+                            <span class="text-xs text-slate-500">Кликнете върху произволен ред за скок към съответната стъпка.</span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-3 px-3 font-bold">Стъпка</th>
+                                        <th class="py-3 px-3 font-bold">Ред</th>
+                                        <th class="py-3 px-3 font-bold">Изпълнено действие</th>
+                                        <th class="py-3 px-3 font-bold">Състояние на паметта</th>
+                                        <th class="py-3 px-3 font-bold">Изход (cout)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    ${tableRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            updateTraceView(example.id);
+        }
+
+        function updateTraceView(exampleId) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            const stepIdx = tracerState[exampleId];
+            const step = example.steps[stepIdx];
+
+            document.getElementById(`${exampleId}-prevBtn`).disabled = (stepIdx === 0);
+            document.getElementById(`${exampleId}-nextBtn`).disabled = (stepIdx === example.steps.length - 1);
+            document.getElementById(`${exampleId}-stepIndicator`).textContent = `Стъпка ${step.stepNum} / ${example.steps.length}`;
+            document.getElementById(`${exampleId}-lineIndicator`).textContent = `Ред: ${step.line}`;
+
+            for (let i = 1; i <= example.code.length; i++) {
+                const lineEl = document.getElementById(`${exampleId}-line-${i}`);
+                if (lineEl) {
+                    if (i === step.line) {
+                        lineEl.classList.add('active-line');
+                    } else {
+                        lineEl.classList.remove('active-line');
+                    }
+                }
+            }
+
+            document.getElementById(`${exampleId}-actionTitle`).textContent = `Стъпка ${step.stepNum} (Ред ${step.line}): ${step.action}`;
+            document.getElementById(`${exampleId}-explanation`).textContent = step.explanation;
+
+            // Скалари
+            const scalarsEl = document.getElementById(`${exampleId}-scalars`);
+            scalarsEl.innerHTML = step.scalars.map(sc => `
+                <div class="px-3 py-1.5 rounded-xl border font-mono text-xs flex items-center gap-2 ${sc.changed ? 'changed-field bg-amber-50 border-amber-400 text-amber-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                    <span class="text-slate-400">${escapeHtml(sc.k)} =</span>
+                    <span class="font-bold text-indigo-600">${escapeHtml(sc.v)}</span>
+                </div>
+            `).join('');
+
+            // Вектор v
+            const arrayEl = document.getElementById(`${exampleId}-arrayBoxes`);
+            if (!step.items || step.items.length === 0) {
+                arrayEl.innerHTML = `<div class="sm:col-span-2 p-3.5 rounded-xl border border-dashed border-slate-300 text-xs text-slate-400 font-mono text-center">Векторът v все още е празен (v.size() == 0)</div>`;
+            } else {
+                arrayEl.innerHTML = step.items.map(item => `
+                    <div class="p-2.5 rounded-xl border-2 transition space-y-1.5 ${getStatusClasses(item.status)}">
+                        <div class="flex items-center justify-between gap-1 border-b border-black/5 pb-1">
+                            <span class="font-mono text-xs font-bold">${escapeHtml(item.label)}</span>
+                            ${item.badge ? `<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-white/90">${escapeHtml(item.badge)}</span>` : ''}
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+                            <div class="px-2 py-1 rounded bg-white/85 border border-black/5 flex justify-between">
+                                <span class="text-slate-400">.first(h)</span>
+                                <span class="font-bold">${escapeHtml(item.h)}</span>
+                            </div>
+                            <div class="px-2 py-1 rounded bg-white/85 border border-black/5 flex justify-between">
+                                <span class="text-slate-400">.second(w)</span>
+                                <span class="font-bold text-indigo-700">${escapeHtml(item.w)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Конзола
+            const consoleEl = document.getElementById(`${exampleId}-console`);
+            consoleEl.textContent = step.console ? step.console : '(все още няма изход)';
+            if (!step.console) {
+                consoleEl.classList.remove('text-emerald-400', 'text-base');
+                consoleEl.classList.add('text-slate-500', 'text-xs');
+            } else {
+                consoleEl.classList.remove('text-slate-500', 'text-xs');
+                consoleEl.classList.add('text-emerald-400', 'text-base');
+            }
+
+            // Активен ред в таблицата
+            example.steps.forEach((_, idx) => {
+                const row = document.getElementById(`${exampleId}-trow-${idx}`);
+                if (!row) return;
+                if (idx === stepIdx) {
+                    row.classList.add('bg-amber-50/90');
+                } else {
+                    row.classList.remove('bg-amber-50/90');
+                }
+            });
+        }
+
+        window.changeTraceStep = function(exampleId, delta) {
+            stopAutoPlay(exampleId);
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            const next = tracerState[exampleId] + delta;
+            if (next >= 0 && next < example.steps.length) {
+                tracerState[exampleId] = next;
+                updateTraceView(exampleId);
+            }
+        };
+
+        window.setTraceStep = function(exampleId, index) {
+            stopAutoPlay(exampleId);
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            if (index >= 0 && index < example.steps.length) {
+                tracerState[exampleId] = index;
+                updateTraceView(exampleId);
+            }
+        };
+
+        traceExamples.forEach(buildTraceExample);
+        selectTracerTab(0);
+
+        /* ---------------------------------------------------------
+           5. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (6 ЗАДАЧИ)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Въпрос 1: Защо на ред 13 в load() пишем cin >> p.second >> p.first;?',
+                code: [
+                    'void load() {',
+                    '    pair<long long, long long> p;',
+                    '    cin >> n;',
+                    '    for(int i = 0; i < n; i++) {',
+                    '        cin >> p.second >> p.first;',
+                    '        v.push_back(p);',
+                    '    }',
+                    '}'
+                ],
+                options: [
+                    'Защото std::pair изисква по-малкото число винаги да стои в p.first',
+                    'За да запишем височината h в p.first и стандартното sort(v.begin(), v.end()) да групира мониторите с еднаква височина един до друг без функция cmp',
+                    'За да се сортират мониторите в намаляващ ред на техните ширини',
+                    'Няма никакво значение — cin >> p.first >> p.second; ще даде същия отговор'
+                ],
+                correctIndex: 1,
+                explanation: 'Във входа първо е ширината w, а после височината h. Тъй като вграденият operator< на std::pair сравнява първо .first, поставянето на височината h в p.first кара sort() автоматично да събере всички монитори с еднаква височина в съседни елементи!'
+            },
+            {
+                id: 'q2',
+                title: 'Въпрос 2: Какво ще изведе програмата, ако ИЗТРИЕМ ред 30 след цикъла?',
+                code: [
+                    '// Вход (всички 3 монитора са с една и съща височина 900):',
+                    '// 3',
+                    '// 1440 900',
+                    '// 1600 900',
+                    '// 1280 900',
+                    '// Какво ще отпечата solve(), ако липсва ред 30: if(cur > mx) mx= cur; ?'
+                ],
+                options: [
+                    '4320',
+                    '1600',
+                    '0',
+                    '3040'
+                ],
+                correctIndex: 2,
+                explanation: 'Когато всички монитори имат една и съща височина (900), условието v[i].first != v[i - 1].first на ред 23 НИКОГА не става вярно! Така cur натрупва 4320, но mx остава с началната си стойност 0 до края на цикъла. Без ред 30 програмата ще отпечата 0!'
+            },
+            {
+                id: 'q3',
+                title: 'Въпрос 3: Открийте бъга при добавяне на else около ред 28',
+                code: [
+                    'for(long long i = 0; i < n; i++) {',
+                    '    if(i > 0 && v[i].first != v[i - 1].first) {',
+                    '        if(cur > mx) mx = cur;',
+                    '        cur = 0;',
+                    '    } else {',
+                    '        cur = cur + v[i].second; // <-- Поставено в else!',
+                    '    }',
+                    '}'
+                ],
+                options: [
+                    'Кодът е напълно еквивалентен и дава 100 точки',
+                    'Първият монитор от всяка нова група (след първата) НЕ се прибавя към cur, защото след cur = 0; else блокът се прескача!',
+                    'Възниква излизане извън границите на вектора при i = 0',
+                    'Променя се времевата сложност от O(n log n) на O(n^2)'
+                ],
+                correctIndex: 1,
+                explanation: 'При граница между две групи (v[i].first != v[i - 1].first) програмата влиза в if блока и занулява cur = 0. Ако прибавянето на v[i].second е в else, ширината на монитор i се губи напълно и новата група започва от 0 вместо от v[i].second!'
+            },
+            {
+                id: 'q4',
+                title: 'Въпрос 4: Защо използваме long long вместо int?',
+                code: [
+                    '// Ограничения от условието:',
+                    '// 1 <= n <= 100 000',
+                    '// 1 <= w_i, h_i <= 10^9',
+                    'long long mx = 0, cur = 0;'
+                ],
+                options: [
+                    'Защото std::vector не работи с pair<int, int>',
+                    'Защото броят на мониторите n достига 10^14',
+                    'Защото сборът от ширините на до 100 000 монитора по 10^9 достига 10^14 и препълва 32-битовия int (~2.14 * 10^9)',
+                    'За да работи програмата с отрицателни резолюции'
+                ],
+                correctIndex: 2,
+                explanation: 'Дори само 3 монитора с еднаква височина и ширина 10^9 имат обща ширина 3 * 10^9, което надхвърля максимума на 32-битовия тип int (2 147 483 647). В най-тежкия тест сумата достига 10^14, което се побира без проблем в 64-битов long long.'
+            },
+            {
+                id: 'q5',
+                title: 'Въпрос 5: Ръчно трасиране на нов вход',
+                code: [
+                    '// Какво ще изведе решението за следния вход:',
+                    '// 5',
+                    '// 1200 800',
+                    '// 1920 1080',
+                    '// 1000 800',
+                    '// 1920 1080',
+                    '// 1800 800'
+                ],
+                options: [
+                    '3840',
+                    '4000',
+                    '7840',
+                    '1920'
+                ],
+                correctIndex: 1,
+                explanation: 'Имаме две групи по височина: 1) за h = 800 имаме три монитора с обща ширина 1200 + 1000 + 1800 = 4000 px; 2) за h = 1080 имаме два монитора с обща ширина 1920 + 1920 = 3840 px. По-голямата от двете суми е 4000!'
+            },
+            {
+                id: 'q6',
+                title: 'Въпрос 6: Времева и паметова сложност на решението',
+                code: [
+                    '// n <= 100 000, w_i, h_i <= 10^9',
+                    '// load()  -> n пъти push_back',
+                    '// solve() -> sort(v.begin(), v.end()) + един линеен цикъл до n'
+                ],
+                options: [
+                    'Време O(n log n) и Памет O(n)',
+                    'Време O(n^2) и Памет O(1)',
+                    'Време O(n) и Памет O(max(h_i))',
+                    'Време O(h_i log n) и Памет O(n^2)'
+                ],
+                correctIndex: 0,
+                explanation: 'Четенето и линейното обхождане на платата отнемат O(n) време, а std::sort върху n елемента работи за O(n log n) време. В паметта пазим само вектора v с n двойки — O(n) памет, напълно независимо от това, че h_i достига 10^9!'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            if (!container) return;
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const codeHtml = q.code.map((line, lIdx) => `
+                    <div class="flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-8 shrink-0 select-none text-right pr-2.5 text-slate-400 border-r border-slate-200">${lIdx + 1}</span>
+                        <pre class="pl-3 pr-3 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `).join('');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 transition flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span><strong class="font-mono text-indigo-600 mr-2">${letters[optIdx]})</strong><span>${escapeHtml(opt)}</span></span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-sans font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(q.title)}</h3>
+                        <div class="grid md:grid-cols-12 gap-5 items-start">
+                            <div class="md:col-span-6 rounded-xl border border-slate-200 bg-slate-50 py-2.5 overflow-x-auto">
+                                ${codeHtml}
+                            </div>
+                            <div class="md:col-span-6 space-y-2.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Изберете верния отговор:</div>
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            if (!q) return;
+
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-sans font-bold text-emerald-600 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-sans font-bold text-rose-600 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+
+            feedbackEl.innerHTML = `
+                <strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Обяснение на решението:'}</strong>
+                ${escapeHtml(q.explanation)}
+            `;
+
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
