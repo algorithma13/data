@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгоритмичен пътеводител: Задача D2. КЛАСИРАНЕ | Algorithma 13</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-5E409LEYXB');
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 */
+        .alg-top-header {
+            background-color: rgba(11, 17, 32, 0.97);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #3b82f6;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #3b82f6;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.14);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #f59e0b;
+            color: #0b1120;
+            border-color: #f59e0b;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.32);
+        }
+        .alg-footer {
+            background-color: #0b1120;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.85;
+        }
+        @media (max-width: 900px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        /* Активен линк в страничната навигация */
+        .toc-link.active-toc {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: #4f46e5;
+            font-weight: 700;
+            border-left-color: #4f46e5;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #4f46e5;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(79, 70, 229, 0.08);
+        }
+
+        /* Пулсиращ ефект при визуална промяна на картонче */
+        @keyframes pulseCard {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .pulse-card {
+            animation: pulseCard 0.55s ease-out;
+        }
+
+        /* Персонализиран плъзгач */
+        input[type="range"] {
+            accent-color: #4f46e5;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 (НАД ВСИЧКО ОСТАНАЛО) -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група D &bull; Раздел VII: Тип Структура</span>
+        <a href="../../group-d.html" class="alg-back-btn">
+            &larr; Обратно към Група D
+        </a>
+    </header>
+
+    <!-- ВТОРА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА С КАПСУЛОВИДНО МЕНЮ БЕЗ ПРЕНАСЯНЕ -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/85 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Икона с хронометър и заглавие -->
+                <a href="#sec-problem" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="13" r="8"></circle>
+                            <path d="M12 9v4l2.5 1.5"></path>
+                            <path d="M10 2h4"></path>
+                            <path d="M12 2v3"></path>
+                        </svg>
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 block leading-none mb-0.5">Алгоритмичен пътеводител без код</span>
+                        <h1 class="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">Задача D2. Класиране</h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1180px, гарантиран един ред) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1180px]:flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 gap-0.5 shrink-0 flex-nowrap whitespace-nowrap">
+                    <a href="#sec-problem" data-section="sec-problem" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">1. Условие</a>
+                    <a href="#sec-track" data-section="sec-track" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">2. Писта и време</a>
+                    <a href="#sec-logic" data-section="sec-logic" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">3. Логика в 4 стъпки</a>
+                    <a href="#sec-tracing" data-section="sec-tracing" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">4. Визуално трасиране</a>
+                    <a href="#sec-hints" data-section="sec-hints" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">5. Подсказки</a>
+                    <a href="#sec-workbench" data-section="sec-workbench" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">6. Подреди сам</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1180px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1180px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1180px) -->
+        <div id="mobileMenu" class="hidden min-[1180px]:hidden border-t border-slate-200 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-problem" data-section="sec-problem" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">1. Условие</a>
+            <a href="#sec-track" data-section="sec-track" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">2. Писта и време</a>
+            <a href="#sec-logic" data-section="sec-logic" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">3. Логика в 4 стъпки</a>
+            <a href="#sec-tracing" data-section="sec-tracing" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">4. Визуално трасиране</a>
+            <a href="#sec-hints" data-section="sec-hints" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">5. Подсказки</a>
+            <a href="#sec-workbench" data-section="sec-workbench" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">6. Подреди сам</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВОДЕЩ БАНЕР (HERO SECTION)
+    ========================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        НОИ &bull; Общински кръг 2014 &bull; Група D (6. клас)
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Задача D2. КЛАСИРАНЕ
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Този интерактивен урок <strong>умишлено не съдържа нито един ред готов програмен код</strong>! Вместо това ще преминем през визуален експеримент на лекоатлетическата писта, ще разкрием тайната на хронометрите с картинки и ще подредим мисловните стъпки така, че <strong>сам да напишеш своето 100-точково решение</strong>.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-problem" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                            <span>Разгледай условието</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-tracing" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-sm transition flex items-center gap-2">
+                            <span>Визуално трасиране</span>
+                            <span class="px-2 py-0.5 text-xs rounded-md bg-amber-200/80 text-amber-900 font-semibold">7 етапа</span>
+                        </a>
+                        <a href="#sec-hints" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm transition">
+                            Поетапни подсказки
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Дясна илюстрирана карта: От финалната лента до почетната стълбичка -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xl p-5 space-y-4">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Визуална загадка на състезанието</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">4 бегачи &bull; През 1 секунда</span>
+                        </div>
+
+                        <!-- Пристигане на финала -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="text-xs font-bold text-slate-600 flex items-center justify-between">
+                                <span>1. Ред на пристигане на финала:</span>
+                                <span class="text-[11px] text-slate-400">през 1 сек.</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <div class="p-2 rounded-xl bg-blue-50 border-2 border-blue-400">
+                                    <div class="text-[10px] font-semibold text-blue-700">1-ви пристига</div>
+                                    <div class="text-base font-extrabold text-blue-900 font-mono">№1</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-emerald-50 border-2 border-emerald-400">
+                                    <div class="text-[10px] font-semibold text-emerald-700">2-ри пристига</div>
+                                    <div class="text-base font-extrabold text-emerald-900 font-mono">№2</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-rose-50 border-2 border-rose-400">
+                                    <div class="text-[10px] font-semibold text-rose-700">3-ти пристига</div>
+                                    <div class="text-base font-extrabold text-rose-900 font-mono">№4</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-amber-50 border-2 border-amber-400">
+                                    <div class="text-[10px] font-semibold text-amber-700">4-ти пристига</div>
+                                    <div class="text-base font-extrabold text-amber-900 font-mono">№3</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Стрелка с хронометър -->
+                        <div class="flex items-center justify-center gap-2 text-xs font-bold text-indigo-600">
+                            <span>&darr;</span>
+                            <span>Изчисляване на чистото време на бягане</span>
+                            <span>&darr;</span>
+                        </div>
+
+                        <!-- Почетна стълбичка -->
+                        <div class="p-3.5 rounded-xl bg-indigo-50/70 border-2 border-indigo-200 space-y-2.5">
+                            <div class="text-xs font-bold text-indigo-900 flex items-center justify-between">
+                                <span>2. Реално класиране по бързина:</span>
+                                <span class="text-[11px] text-indigo-600">№4 е шампион!</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <div class="p-2 rounded-xl bg-rose-600 text-white shadow-sm">
+                                    <div class="text-[10px] font-bold uppercase text-rose-100">1-во място</div>
+                                    <div class="text-base font-extrabold font-mono">№4</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border-2 border-blue-400">
+                                    <div class="text-[10px] font-bold text-slate-500">2-ро място</div>
+                                    <div class="text-base font-extrabold text-blue-800 font-mono">№1</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border-2 border-emerald-400">
+                                    <div class="text-[10px] font-bold text-slate-500">3-то място</div>
+                                    <div class="text-base font-extrabold text-emerald-800 font-mono">№2</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border-2 border-amber-400">
+                                    <div class="text-[10px] font-bold text-slate-500">4-то място</div>
+                                    <div class="text-base font-extrabold text-amber-800 font-mono">№3</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Защо бегач <strong>№4</strong> печели златния медал, макар да пресича финалната линия чак трети? Отговорът се крие в момента на неговия старт!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ
+    ========================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Sticky Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Пътят към решението</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-problem" data-section="sec-problem" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                1. Условие и правила
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-track" data-section="sec-track" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                2. Писта и хронометър
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-logic" data-section="sec-logic" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                3. Логика в 4 стъпки
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tracing" data-section="sec-tracing" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                4. Визуално трасиране
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-hints" data-section="sec-hints" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                5. Поетапни подсказки
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-workbench" data-section="sec-workbench" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                6. Тренажор: Подреди сам
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                7. Мини тест за самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Златен съвет за състезателя -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Златен съвет за състезателя</div>
+                    <p class="text-xs leading-relaxed text-indigo-50">
+                        Когато подреждаш обекти по техния резултат, винаги записвай <strong>номера на участника</strong> и <strong>неговия резултат</strong> върху едно общо „картонче“ (съставен тип). Така при всяко разместване номерът пътува неразделно заедно с времето!
+                    </p>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА СЪС СЕДЕМТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: ОФИЦИАЛНО УСЛОВИЕ И ПРАВИЛА НА СЪСТЕЗАНИЕТО
+                ========================================================== -->
+                <section id="sec-problem" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Официално условие и правила на състезанието</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">Задача D2. КЛАСИРАНЕ &bull; Автор: Емил Келеведжиев</span>
+                            <span class="text-xs font-medium text-slate-500">Общински кръг, 5 януари 2014 г. &bull; Група D, 6. клас</span>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            В състезание по дълго бягане участват четирима състезатели с номера <strong>1, 2, 3 и 4</strong>. От стартовата линия съдията пуска бегачите по реда на техните номера точно <strong>през 1 секунда</strong> (първи тръгва №1, една секунда по-късно тръгва №2, след още една секунда — №3, и след още една секунда — №4).
+                        </p>
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            На финала друг съдия записва номерата им по реда на пристигането. Бегачите пристигат <strong>точно през интервал от 1 секунда</strong>, но не непременно по реда на тръгването си. Никои двама не пристигат едновременно.
+                        </p>
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-sm text-slate-800 leading-relaxed">
+                            <strong>Как се определя победителят?</strong> Трябва да се изведат номерата на четиримата състезатели по реда на класирането им: на първо място е бегачът, който е пробягал разстоянието за <strong>най-кратко време</strong>, на второ място — следващият по време и т.н. Ако има състезатели с <strong>равни времена</strong>, те се подреждат по <strong>нарастващ ред на номерата си</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Вход, Изход и Илюстриран пример -->
+                    <div class="grid md:grid-cols-12 gap-4">
+                        <div class="md:col-span-5 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Входни данни</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    От единствения ред на стандартния вход се въвеждат четирите номера на състезателите по реда на пристигането им на финала, разделени с интервал.
+                                </p>
+                            </div>
+                            <hr class="border-slate-100">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Изходни данни</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    На един ред на стандартния изход се извеждат четирите номера по реда на класирането им, разделени с <strong>по един интервал</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-slate-900">Официален пример от условието</h3>
+                                <span class="text-xs text-slate-400">Всеки номер се среща точно веднъж</span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2">
+                                    <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Вход (Ред на финала)</div>
+                                    <div class="font-mono text-xl font-extrabold text-amber-300 tracking-widest">1 2 4 3</div>
+                                    <div class="text-[11px] text-slate-300">1-ви: №1 &bull; 2-ри: №2 &bull; 3-ти: №4 &bull; 4-ти: №3</div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2">
+                                    <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Изход (Крайно класиране)</div>
+                                    <div class="font-mono text-xl font-extrabold text-emerald-400 tracking-widest">4 1 2 3</div>
+                                    <div class="text-[11px] text-slate-300">Злато: №4 &bull; Сребро: №1 &bull; Бронз: №2 &bull; 4-ти: №3</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: ИНТЕРАКТИВЕН ЕКСПЕРИМЕНТ С ПИСТА И ХРОНОМЕТЪР
+                ========================================================== -->
+                <section id="sec-track" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивен експеримент: „Защо дължината на трасето няма значение?“</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <div class="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Първият въпрос, който си задава всеки шестокласник, когато прочете задачата, е: <em>„Но в условието не е казано колко секунди е продължило бягането — дали първият на финала е пристигнал на 20-ата секунда, или на 150-ата секунда?!“</em> Нека проверим с плъзгача по-долу какво се случва с времената на четиримата бегачи, когато променяме дължината на състезанието!
+                            </p>
+
+                            <!-- Контроли за ред на пристигане и базово време -->
+                            <div class="grid md:grid-cols-12 gap-4 items-center pt-1">
+                                <div class="md:col-span-6 space-y-1.5">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Избери ред на пристигане на финала:</span>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" onclick="setTrackArrival([1,2,4,3], 0)" id="track-btn-0" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">1 2 4 3</button>
+                                        <button type="button" onclick="setTrackArrival([4,3,2,1], 1)" id="track-btn-1" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">4 3 2 1</button>
+                                        <button type="button" onclick="setTrackArrival([1,2,3,4], 2)" id="track-btn-2" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">1 2 3 4</button>
+                                        <button type="button" onclick="setTrackArrival([3,1,4,2], 3)" id="track-btn-3" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">3 1 4 2</button>
+                                    </div>
+                                </div>
+
+                                <div class="md:col-span-6 p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <label for="baseTimeSlider" class="font-bold text-slate-700">Базово време на трасето:</label>
+                                        <span id="baseTimeLabel" class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-mono font-bold">50 сек.</span>
+                                    </div>
+                                    <input id="baseTimeSlider" type="range" min="10" max="200" step="10" value="50" class="w-full cursor-pointer">
+                                    <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                        <span>Късо трасе (10 сек.)</span>
+                                        <span>Дълго трасе (200 сек.)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SVG Времева диаграма на четиримата бегачи -->
+                        <div class="p-5 sm:p-6 space-y-5">
+                            <div id="trackSvgContainer" class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/60 p-3"></div>
+
+                            <!-- Откритие "Еврика!" -->
+                            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold uppercase">Еврика! Ключовото откритие</span>
+                                    <span class="text-xs font-semibold text-amber-900">Премести плъзгача наляво-надясно и наблюдавай колоната „Отклонение“!</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                                    Когато увеличиш базовото време от <strong>50 секунди</strong> на <strong>150 секунди</strong>, чистото време на <em>всеки един от четиримата бегачи</em> нараства с точно 100 секунди! Общата част (базовото време) е напълно еднаква за всички, затова класирането зависи <strong>единствено от индивидуалното времево отклонение</strong>:
+                                </p>
+                                <div class="p-3 rounded-xl bg-white border border-amber-300 text-center font-bold text-xs sm:text-sm text-indigo-900">
+                                    Времево отклонение на бегач = Поредно място на финала (1, 2, 3 или 4) &minus; Стартов номер (1, 2, 3 или 4)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: АЛГОРИТМИЧНАТА ЛОГИКА В 4 ИЛЮСТРИРАНИ СТЪПКИ
+                ========================================================== -->
+                <section id="sec-logic" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Алгоритмичната логика в 4 илюстрирани стъпки</h2>
+                    </div>
+
+                    <!-- СТЪПКА 1: Картончето на бегача -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700">Стъпка 1 от 4</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Идеята за „Картонче на бегача“ (Съставен обект с две полета)</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Представи си, че си съдия на финала и държиш в ръцете си <strong>четири празни картончета</strong> — по едно за всеки пристигнал бегач. Когато поредният състезател пресече финалната лента, не записваш номера и времето му на отделни хвърчащи листчета (защото при разместването лесно ще объркаш кое време на кого принадлежи!), а записваш <strong>и двете числа заедно върху неговото лично картонче</strong>.
+                        </p>
+
+                        <!-- SVG Илюстрация на Картонче на бегача -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="grid md:grid-cols-12 gap-5 items-center">
+                                <div class="md:col-span-6 flex justify-center">
+                                    <svg viewBox="0 0 320 175" class="w-full max-w-[320px] h-auto drop-shadow-sm">
+                                        <!-- Външна рамка на картончето -->
+                                        <rect x="10" y="12" width="300" height="150" rx="18" fill="#ffffff" stroke="#4f46e5" stroke-width="3" />
+                                        <rect x="10" y="12" width="300" height="36" rx="16" fill="#4f46e5" />
+                                        <rect x="10" y="34" width="300" height="14" fill="#4f46e5" />
+                                        <circle cx="160" cy="25" r="5" fill="#e0e7ff" />
+                                        <text x="160" y="41" text-anchor="middle" fill="#ffffff" font-size="11" font-family="Inter, sans-serif" font-weight="700">КАРТОНЧЕ НА БЕГАЧА (ЕДИН ОБЩ ОБЕКТ)</text>
+
+                                        <!-- Поле 1: Състезателен номер -->
+                                        <rect x="26" y="62" width="126" height="84" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="2" />
+                                        <text x="89" y="82" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-family="Inter, sans-serif" font-weight="700">Поле 1: Номер</text>
+                                        <text x="89" y="116" text-anchor="middle" fill="#1e3a8a" font-size="26" font-family="JetBrains Mono, monospace" font-weight="800">№ 4</text>
+                                        <text x="89" y="136" text-anchor="middle" fill="#3b82f6" font-size="9.5" font-family="Inter, sans-serif">кой е бегачът</text>
+
+                                        <!-- Поле 2: Времево отклонение -->
+                                        <rect x="168" y="62" width="126" height="84" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2" />
+                                        <text x="231" y="82" text-anchor="middle" fill="#047857" font-size="10.5" font-family="Inter, sans-serif" font-weight="700">Поле 2: Отклонение</text>
+                                        <text x="231" y="116" text-anchor="middle" fill="#065f46" font-size="26" font-family="JetBrains Mono, monospace" font-weight="800">&minus;1 сек.</text>
+                                        <text x="231" y="136" text-anchor="middle" fill="#059669" font-size="9.5" font-family="Inter, sans-serif">място &minus; номер</text>
+                                    </svg>
+                                </div>
+
+                                <div class="md:col-span-6 space-y-3 text-xs sm:text-sm text-slate-700">
+                                    <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                                        <strong class="text-indigo-700 block mb-1">Какво печелим от това обединение?</strong>
+                                        Когато по-късно наредим четирите картончета по бързина, всяко картонче се премества цялото — заедно със състезателния номер върху него!
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                                        <strong class="text-emerald-700 block mb-1">Колко такива картончета са ни нужни?</strong>
+                                        Точно <strong>четири</strong> — подредени в малка редица за четиримата участници в състезанието.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- СТЪПКА 2: Числовата ос на времевото отклонение -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">Стъпка 2 от 4</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Пресмятане на отклонението и неговият смисъл върху числовата ос</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Още при пристигането на всеки бегач знаем две неща: <strong>кой по ред пресича финала</strong> (1-ви, 2-ри, 3-ти или 4-ти) и <strong>какъв е неговият номер на фланелката</strong>. Изваждаме от поредното място на финала неговия номер:
+                        </p>
+
+                        <!-- Числова ос от -3 до +3 (SVG) -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center">Числова ос на времевото отклонение (по-наляво = по-малко число = ПО-БЪРЗ бегач!)</div>
+                            <div class="overflow-x-auto">
+                                <svg viewBox="0 0 760 125" class="w-full min-w-[580px] h-auto">
+                                    <!-- Фон зони -->
+                                    <rect x="20" y="16" width="310" height="88" rx="12" fill="#ecfdf5" stroke="#a7f3d0" />
+                                    <rect x="338" y="16" width="84" height="88" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+                                    <rect x="430" y="16" width="310" height="88" rx="12" fill="#fff1f2" stroke="#fecdd3" />
+
+                                    <!-- Надписи на зоните -->
+                                    <text x="175" y="34" text-anchor="middle" fill="#047857" font-size="11.5" font-family="Inter, sans-serif" font-weight="700">СПЕСТЕНИ СЕКУНДИ (Наваксал е места — ПО-БЪРЗ!)</text>
+                                    <text x="380" y="34" text-anchor="middle" fill="#1d4ed8" font-size="11" font-family="Inter, sans-serif" font-weight="700">БАЗОВО ТЕМПО</text>
+                                    <text x="585" y="34" text-anchor="middle" fill="#be123c" font-size="11.5" font-family="Inter, sans-serif" font-weight="700">ЗАГУБЕНИ СЕКУНДИ (Изостанал е — ПО-БАВЕН!)</text>
+
+                                    <!-- Главна ос -->
+                                    <line x1="55" y1="68" x2="705" y2="68" stroke="#334155" stroke-width="3" />
+                                    <polygon points="50,68 62,62 62,74" fill="#059669" />
+                                    <polygon points="710,68 698,62 698,74" fill="#e11d48" />
+
+                                    <!-- Точки -3, -2, -1, 0, +1, +2, +3 -->
+                                    <g font-family="JetBrains Mono, monospace" font-weight="700" font-size="13">
+                                        <circle cx="95" cy="68" r="7" fill="#059669" />
+                                        <text x="95" y="94" text-anchor="middle" fill="#065f46">-3</text>
+
+                                        <circle cx="190" cy="68" r="7" fill="#059669" />
+                                        <text x="190" y="94" text-anchor="middle" fill="#065f46">-2</text>
+
+                                        <circle cx="285" cy="68" r="7" fill="#059669" />
+                                        <text x="285" y="94" text-anchor="middle" fill="#065f46">-1</text>
+
+                                        <circle cx="380" cy="68" r="8" fill="#2563eb" />
+                                        <text x="380" y="94" text-anchor="middle" fill="#1e40af">0</text>
+
+                                        <circle cx="475" cy="68" r="7" fill="#e11d48" />
+                                        <text x="475" y="94" text-anchor="middle" fill="#9f1239">+1</text>
+
+                                        <circle cx="570" cy="68" r="7" fill="#e11d48" />
+                                        <text x="570" y="94" text-anchor="middle" fill="#9f1239">+2</text>
+
+                                        <circle cx="665" cy="68" r="7" fill="#e11d48" />
+                                        <text x="665" y="94" text-anchor="middle" fill="#9f1239">+3</text>
+                                    </g>
+                                </svg>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed text-center">
+                                Внимание при отрицателните числа: <strong>&minus;3 е по-малко от &minus;1</strong>, а <strong>&minus;1 е по-малко от 0</strong>! Например ако бегач <strong>№4</strong> тръгне последен, но финишира <strong>1-ви</strong>, отклонението му е <strong>1 &minus; 4 = &minus;3</strong> (спестил е цели 3 секунди и е най-бърз от всички).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- СТЪПКА 3: Двустъпковото правило на Главния съдия -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800">Стъпка 3 от 4</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Двустъпковото правило на Главния съдия (Как сравняваме две картончета?)</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            За да подредим четирите картончета от 1-во до 4-то място, трябва да дадем на съдията (или на алгоритъма за подреждане) кристално ясно правило: <strong>кога Картонче А трябва да застане ПРЕДИ Картонче Б?</strong>
+                        </p>
+
+                        <!-- Визуална блок-схема на сравнението без код -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="grid md:grid-cols-11 gap-3 items-center text-center text-xs">
+                                <div class="md:col-span-2 p-3.5 rounded-xl bg-indigo-600 text-white font-bold shadow-sm">
+                                    Вземаме две картончета
+                                    <div class="text-[11px] font-normal text-indigo-100 mt-1">Бегач А и Бегач Б</div>
+                                </div>
+
+                                <div class="md:col-span-1 text-slate-400 font-bold text-xl">&rarr;</div>
+
+                                <div class="md:col-span-3 p-3.5 rounded-xl bg-white border-2 border-amber-400 shadow-sm space-y-1">
+                                    <div class="text-[10px] font-bold uppercase text-amber-700">Първи въпрос на съдията</div>
+                                    <div class="font-bold text-slate-900 text-sm">Различни ли са времевите им отклонения?</div>
+                                </div>
+
+                                <div class="md:col-span-5 grid sm:grid-cols-2 gap-3 text-left">
+                                    <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-300 space-y-1.5">
+                                        <div class="font-extrabold text-emerald-800">ДА (различни времена)</div>
+                                        <p class="text-slate-700 leading-relaxed">
+                                            Отпред застава бегачът с <strong>по-малкото число за отклонение</strong> (защото е пробягал трасето за по-малко секунди!).
+                                        </p>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-sky-50 border-2 border-sky-300 space-y-1.5">
+                                        <div class="font-extrabold text-sky-800">НЕ (равни времена!)</div>
+                                        <div class="text-[10px] uppercase font-bold text-sky-700">Втори въпрос (При равенство)</div>
+                                        <p class="text-slate-700 leading-relaxed">
+                                            Отпред застава бегачът с <strong>по-малкия състезателен номер</strong> (напр. №1 застава преди №2).
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- СТЪПКА 4: Чисто извеждане на класирането -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800">Стъпка 4 от 4</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Обявяване на победителите (Само номерата и точните интервали)</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            След като четирите картончета са подредени според правилото от Стъпка 3, ги прочитаме отляво надясно (от 1-во към 4-то място) и записваме на изхода <strong>само полето „Състезателен номер“</strong> от всяко картонче. Между четирите номера поставяме <strong>точно три единични интервала</strong>:
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2 p-4 rounded-xl bg-slate-900 text-white font-mono">
+                            <span class="px-3.5 py-2 rounded-lg bg-rose-600 font-extrabold text-base">4</span>
+                            <span class="px-2 py-1 rounded bg-slate-800 text-amber-300 text-xs" title="Единичен интервал">&blank;</span>
+                            <span class="px-3.5 py-2 rounded-lg bg-blue-600 font-extrabold text-base">1</span>
+                            <span class="px-2 py-1 rounded bg-slate-800 text-amber-300 text-xs" title="Единичен интервал">&blank;</span>
+                            <span class="px-3.5 py-2 rounded-lg bg-emerald-600 font-extrabold text-base">2</span>
+                            <span class="px-2 py-1 rounded bg-slate-800 text-amber-300 text-xs" title="Единичен интервал">&blank;</span>
+                            <span class="px-3.5 py-2 rounded-lg bg-amber-600 font-extrabold text-base">3</span>
+                            <span class="ml-2 text-xs font-sans text-emerald-400 font-semibold">&larr; край на реда (без излишен интервал след последното число!)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: ИНТЕРАКТИВНО ВИЗУАЛНО ТРАСИРАНЕ С КАРТИНКИ
+                ========================================================== -->
+                <section id="sec-tracing" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Секция 4 &bull; Визуален симулатор без код</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Постъпково визуално трасиране на логиката</h2>
+                        <p class="text-sm text-indigo-100 max-w-3xl leading-relaxed">
+                            Избери примерен финал (или произволна от всички 24 възможни подредби на финала!) и премини през 7-те логически етапа с бутоните за трасиране. Наблюдавай как се попълват четирите картончета, как везната на съдията решава равенствата и как се подрежда почетната стълбичка.
+                        </p>
+                    </div>
+
+                    <!-- Избор на сценарий за трасиране -->
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="loadTracePreset([1,2,4,3], 0)" id="tr-preset-0" class="px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                    Пример 1: 1 2 4 3 (Официален)
+                                </button>
+                                <button type="button" onclick="loadTracePreset([4,3,2,1], 1)" id="tr-preset-1" class="px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                    Пример 2: 4 3 2 1 (Пълен обрат)
+                                </button>
+                                <button type="button" onclick="loadTracePreset([1,2,3,4], 2)" id="tr-preset-2" class="px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                    Пример 3: 1 2 3 4 (4 равни времена!)
+                                </button>
+                                <button type="button" onclick="loadTracePreset([3,1,4,2], 3)" id="tr-preset-3" class="px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                    Пример 4: 3 1 4 2 (Двойни равенства)
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <label for="permSelect" class="text-xs font-semibold text-slate-500">Всички 24 входа:</label>
+                                <select id="permSelect" onchange="onSelectPermutation(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 font-mono text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Основна карта на визуалния трасировчик -->
+                    <article class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <!-- Контролна лента -->
+                        <div class="px-4 sm:px-6 py-3.5 bg-indigo-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" id="tracePrevBtn" onclick="stepVisualTrace(-1)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                    &larr; Предишна стъпка
+                                </button>
+                                <button type="button" id="traceNextBtn" onclick="stepVisualTrace(1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                    Следваща стъпка &rarr;
+                                </button>
+                                <button type="button" onclick="setVisualTracePhase(0)" class="px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-medium text-slate-700 transition">
+                                    &#8634; Отначало
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2 text-xs font-bold">
+                                <span id="tracePhaseBadge" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-indigo-700">
+                                    Етап 1 от 7
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Ляво: 7 логически етапа | Дясно: Илюстрирана сцена с картончета и стълбичка -->
+                        <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <div class="lg:col-span-4 p-4 sm:p-5 bg-slate-50/60 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Етапи на алгоритмичната мисъл</div>
+                                <div id="tracePhasesList" class="space-y-1.5"></div>
+                            </div>
+
+                            <div id="traceVisualCanvas" class="lg:col-span-8 p-5 sm:p-6 bg-white space-y-5"></div>
+                        </div>
+
+                        <!-- Визуална таблица на четиримата бегачи -->
+                        <div class="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/40 space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <h4 class="text-base font-bold text-slate-900">Обобщена съдийска таблица за избрания вход</h4>
+                                <span class="text-xs text-slate-500">Кликни върху ред от таблицата, за да видиш момента на финиширане на съответния бегач.</span>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                            <th class="py-3 px-3 font-bold">Пристигнал на финала</th>
+                                            <th class="py-3 px-3 font-bold">Бегач</th>
+                                            <th class="py-3 px-3 font-bold">Тръгнал на</th>
+                                            <th class="py-3 px-3 font-bold">Пресмятане (Място &minus; Номер)</th>
+                                            <th class="py-3 px-3 font-bold">Отклонение</th>
+                                            <th class="py-3 px-3 font-bold">Крайно място</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="traceSummaryTableBody" class="divide-y divide-slate-200"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: ПОЕТАПНИ ПОДСКАЗКИ ЗА САМОСТОЯТЕЛНО РЕШАВАНЕ
+                ========================================================== -->
+                <section id="sec-hints" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Поетапни подсказки за твоята програма</h2>
+                                <p class="text-sm text-slate-500">Отваряй подсказките една по една само ако се затрудниш, докато пишеш решението си!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <!-- Подсказка 1 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHint(1)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-extrabold">Подсказка 1</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Как да организирам данните за четиримата бегачи в паметта?</span>
+                                </div>
+                                <svg id="hint-arrow-1" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-body-1" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 space-y-4 text-sm text-slate-700">
+                                <p class="leading-relaxed">
+                                    Създай си собствен съставен тип (структура) за един бегач, който съдържа <strong>две целочислени полета</strong>: първото поле пази <em>състезателния номер</em> на бегача, а второто поле пази <em>времевото му отклонение</em>. След това задели малка редица (масив) от точно <strong>4 такива обекта</strong>.
+                                </p>
+                                <!-- Схема на 4 кутийки в паметта -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                                    <div class="p-3 rounded-xl bg-white border-2 border-indigo-300 space-y-1">
+                                        <div class="text-[11px] font-bold text-indigo-600">Елемент 1</div>
+                                        <div class="text-xs bg-blue-50 py-1 rounded font-semibold text-blue-900">Номер</div>
+                                        <div class="text-xs bg-emerald-50 py-1 rounded font-semibold text-emerald-900">Отклонение</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white border-2 border-indigo-300 space-y-1">
+                                        <div class="text-[11px] font-bold text-indigo-600">Елемент 2</div>
+                                        <div class="text-xs bg-blue-50 py-1 rounded font-semibold text-blue-900">Номер</div>
+                                        <div class="text-xs bg-emerald-50 py-1 rounded font-semibold text-emerald-900">Отклонение</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white border-2 border-indigo-300 space-y-1">
+                                        <div class="text-[11px] font-bold text-indigo-600">Елемент 3</div>
+                                        <div class="text-xs bg-blue-50 py-1 rounded font-semibold text-blue-900">Номер</div>
+                                        <div class="text-xs bg-emerald-50 py-1 rounded font-semibold text-emerald-900">Отклонение</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white border-2 border-indigo-300 space-y-1">
+                                        <div class="text-[11px] font-bold text-indigo-600">Елемент 4</div>
+                                        <div class="text-xs bg-blue-50 py-1 rounded font-semibold text-blue-900">Номер</div>
+                                        <div class="text-xs bg-emerald-50 py-1 rounded font-semibold text-emerald-900">Отклонение</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 2 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHint(2)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">Подсказка 2</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Внимавай откъде започва броенето на позициите при четене!</span>
+                                </div>
+                                <svg id="hint-arrow-2" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-body-2" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 space-y-4 text-sm text-slate-700">
+                                <p class="leading-relaxed">
+                                    Когато в програмата си обхождаш четирите елемента на редицата с брояч, който върви през позициите <strong>0, 1, 2 и 3</strong>, не забравяй, че състезателните номера са от <strong>1 до 4</strong>! Затова реалното поредно място на финала е <strong>(позицията в редицата, увеличена с 1)</strong>, и от него изваждаш прочетения номер на бегача.
+                                </p>
+                                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-slate-700 leading-relaxed">
+                                    <strong>Любопитен математически факт:</strong> Дори ако някой извади директно 0-базираната позиция без да прибави единица, тогава отклонението на <em>всеки един от четиримата бегачи</em> просто ще намалее с 1, така че разликите помежду им и крайното класиране пак ще останат същите! Въпреки това прибавянето на 1 е по-ясно, защото дава точното физическо отклонение в секунди.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 3 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHint(3)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">Подсказка 3</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Как точно да опиша правилото за сравнение при сортирането?</span>
+                                </div>
+                                <svg id="hint-arrow-3" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-body-3" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 space-y-3 text-sm text-slate-700">
+                                <p class="leading-relaxed">
+                                    Помощното правило (функцията за сравняване на първи бегач срещу втори бегач) трябва да отговаря на въпроса: <em>„Вярно ли е, че първият бегач трябва да стои преди втория?“</em>
+                                </p>
+                                <ul class="space-y-2 text-xs sm:text-sm list-disc pl-5">
+                                    <li>Първо провери дали <strong>отклоненията им се различават</strong>. Ако са различни, върни дали отклонението на първия е <strong>строго по-малко</strong> от отклонението на втория.</li>
+                                    <li>Ако отклоненията им са равни, премигни към втория критерий и върни дали номерът на първия бегач е <strong>строго по-малък</strong> от номера на втория.</li>
+                                    <li>Винаги използвай <strong>строго сравнение</strong> („по-малко“, а никога „по-малко или равно“)!</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 4 -->
+                        <div class="rounded-2xl bg-white border border-rose-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHint(4)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-rose-50/40 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">Подсказка 4 ★ Важно!</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Скритият капан с излишния интервал в края на изходния ред!</span>
+                                </div>
+                                <svg id="hint-arrow-4" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-body-4" class="hidden px-5 pb-5 pt-2 border-t border-rose-100 space-y-4 text-sm text-slate-700">
+                                <p class="leading-relaxed">
+                                    В по-стари състезателни задачи за общински кръг някои автоматични проверяващи системи сравняват изхода на твоята програма с авторския отговор <strong>символ по символ</strong>. В условието е казано: <em>„номерата на състезателите по реда на класирането им, разделени с по един интервал“</em>.
+                                </p>
+                                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                                    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-300 space-y-1.5">
+                                        <div class="font-bold text-rose-800">✕ Опасно (Интервал след ВСЕКИ номер):</div>
+                                        <div class="font-mono text-sm bg-white px-3 py-1.5 rounded border border-rose-200">
+                                            4<span class="text-rose-500">&blank;</span>1<span class="text-rose-500">&blank;</span>2<span class="text-rose-500">&blank;</span>3<span class="bg-rose-200 text-rose-900 px-1 rounded font-bold" title="Излишен интервал в края!">&blank;</span>
+                                        </div>
+                                        <p class="text-rose-700">Оставя невидим четвърти интервал след последното число преди новия ред!</p>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 space-y-1.5">
+                                        <div class="font-bold text-emerald-800">&#10003; Безупречно (Интервал САМО между числата):</div>
+                                        <div class="font-mono text-sm bg-white px-3 py-1.5 rounded border border-emerald-200">
+                                            4<span class="text-emerald-600">&blank;</span>1<span class="text-emerald-600">&blank;</span>2<span class="text-emerald-600">&blank;</span>3
+                                        </div>
+                                        <p class="text-emerald-800">Отпечатвай интервал само преди второто, третото и четвъртото число (или само след първите три)!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ИНТЕРАКТИВЕН ТРЕНАЖОР „ПОДРЕДИ СТЪЛБИЧКАТА САМ“
+                ========================================================== -->
+                <section id="sec-workbench" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">6</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивен тренажор: „Влез в ролята на Главния съдия“</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-md space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Пресметни наум отклоненията и подреди медалистите!</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Кликни върху четиримата пристигнали бегачи по реда на тяхното <strong>реално класиране</strong> (от 1-во към 4-то място).</p>
+                            </div>
+                            <button type="button" onclick="generateNewChallenge()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+                                &#127922; Ново състезание
+                            </button>
+                        </div>
+
+                        <!-- Пристигнали на финала (бутони за избор) -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Ред на пристигане на финала (кликни ги от най-бързия към най-бавния):</div>
+                            <div id="wbArrivalButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                        </div>
+
+                        <!-- Почетна стълбичка (4 слота) -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Твоята почетна стълбичка:</div>
+                            <div id="wbPodiumSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                        </div>
+
+                        <!-- Контроли за проверка -->
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button type="button" onclick="checkWorkbenchAnswer()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                &#10003; Провери класирането
+                            </button>
+                            <button type="button" onclick="clearWorkbenchPodium()" class="px-4 py-2.5 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition">
+                                &#8634; Изчисти стълбичката
+                            </button>
+                        </div>
+
+                        <!-- Обратна връзка с разкрити картончета -->
+                        <div id="wbFeedbackBox" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА НА ЛОГИКАТА (5 ВЪПРОСА БЕЗ КОД)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Мини тест за самопроверка на логиката</h2>
+                                <p class="text-sm text-slate-500">Провери дали си готов да напишеш програмата самостоятелно без нито една грешка!</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-bold text-indigo-700">
+                                Резултат: 0 / 5 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                                &#8634; Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-5"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: НАВИГАЦИЯ, ПИСТА, ВИЗУАЛНО ТРАСИРАНЕ, ТРЕНАЖОР И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ДЕТЕРМИНИСТИЧЕН SCROLLSPY
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-problem';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 165) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                } else {
+                    link.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('DOMContentLoaded', handleScroll);
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           ПОМОЩНИ ДАННИ И ФУНКЦИИ ЗА БЕГАЧИТЕ (ЦВЕТОВЕ И ИЗЧИСЛЕНИЯ)
+        --------------------------------------------------------- */
+        const runnerStyles = {
+            1: { name: 'Бегач №1', hex: '#2563eb', lightHex: '#dbeafe', bg: 'bg-blue-50', border: 'border-blue-400', text: 'text-blue-900', pill: 'bg-blue-600 text-white' },
+            2: { name: 'Бегач №2', hex: '#059669', lightHex: '#d1fae5', bg: 'bg-emerald-50', border: 'border-emerald-400', text: 'text-emerald-900', pill: 'bg-emerald-600 text-white' },
+            3: { name: 'Бегач №3', hex: '#d97706', lightHex: '#fef3c7', bg: 'bg-amber-50', border: 'border-amber-400', text: 'text-amber-900', pill: 'bg-amber-600 text-white' },
+            4: { name: 'Бегач №4', hex: '#e11d48', lightHex: '#ffe4e6', bg: 'bg-rose-50', border: 'border-rose-400', text: 'text-rose-900', pill: 'bg-rose-600 text-white' }
+        };
+
+        function formatSigned(val) {
+            if (val > 0) return '+' + val;
+            if (val < 0) return '−' + Math.abs(val);
+            return '0';
+        }
+
+        function computeRaceData(arrivalOrder) {
+            const cards = arrivalOrder.map((bib, idx) => {
+                const finishPos = idx + 1;
+                const diff = finishPos - bib;
+                return {
+                    bib: bib,
+                    startSec: bib,
+                    finishPos: finishPos,
+                    diff: diff
+                };
+            });
+
+            const sorted = [...cards].sort((a, b) => {
+                if (a.diff !== b.diff) return a.diff - b.diff;
+                return a.bib - b.bib;
+            });
+
+            sorted.forEach((card, rankIdx) => {
+                card.finalPlace = rankIdx + 1;
+            });
+
+            const placeByBib = {};
+            sorted.forEach(c => { placeByBib[c.bib] = c.finalPlace; });
+            cards.forEach(c => { c.finalPlace = placeByBib[c.bib]; });
+
+            return { cards, sorted };
+        }
+
+        /* ---------------------------------------------------------
+           2. СЕКЦИЯ 2: ИНТЕРАКТИВНА ПИСТА И ХРОНОМЕТЪР (SVG)
+        --------------------------------------------------------- */
+        let trackArrival = [1, 2, 4, 3];
+        let trackActiveBtn = 0;
+        let trackBaseTime = 50;
+
+        window.setTrackArrival = function(arr, btnIdx) {
+            trackArrival = arr;
+            trackActiveBtn = btnIdx;
+            renderTrackExperiment();
+        };
+
+        document.getElementById('baseTimeSlider').addEventListener('input', (e) => {
+            trackBaseTime = Number(e.target.value);
+            document.getElementById('baseTimeLabel').textContent = trackBaseTime + ' сек.';
+            renderTrackExperiment();
+        });
+
+        function renderTrackExperiment() {
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`track-btn-${i}`);
+                if (i === trackActiveBtn) {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-indigo-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+                }
+            }
+
+            const { cards, sorted } = computeRaceData(trackArrival);
+            // Подреждаме редовете на SVG диаграмата по стартов номер 1..4 за нагледност на старта
+            const byBib = [...cards].sort((a, b) => a.bib - b.bib);
+
+            const svgW = 780;
+            const svgH = 265;
+            const startBaseX = 125;
+            const stepSecPx = 28; // визуален мащаб за 1 секунда разлика в старта/финала
+            const finishBaseX = 475;
+
+            let rowsSvg = '';
+            byBib.forEach((runner, idx) => {
+                const y = 56 + idx * 48;
+                const st = runnerStyles[runner.bib];
+                const x1 = startBaseX + (runner.startSec - 1) * stepSecPx;
+                const x2 = finishBaseX + (runner.finishPos - 1) * stepSecPx;
+                const finishSec = trackBaseTime + runner.finishPos;
+                const pureTime = finishSec - runner.startSec;
+                const diffStr = formatSigned(runner.diff);
+
+                rowsSvg += `
+                    <g>
+                        <!-- Фланелка с номер вляво -->
+                        <rect x="14" y="${y - 16}" width="88" height="32" rx="9" fill="${st.lightHex}" stroke="${st.hex}" stroke-width="2" />
+                        <text x="58" y="${y + 4}" text-anchor="middle" fill="${st.hex}" font-size="12.5" font-family="Inter, sans-serif" font-weight="800">Бегач №${runner.bib}</text>
+
+                        <!-- Фонова пътека -->
+                        <line x1="${startBaseX}" y1="${y}" x2="${finishBaseX + 3 * stepSecPx}" y2="${y}" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+
+                        <!-- Активна лента на чистото време на бягане -->
+                        <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${st.hex}" stroke-width="10" stroke-linecap="round" opacity="0.88" />
+
+                        <!-- Точка на старта -->
+                        <circle cx="${x1}" cy="${y}" r="6" fill="#ffffff" stroke="${st.hex}" stroke-width="3" />
+                        <text x="${x1}" y="${y - 12}" text-anchor="middle" fill="#475569" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">старт: ${runner.startSec}с</text>
+
+                        <!-- Точка на финала -->
+                        <circle cx="${x2}" cy="${y}" r="6" fill="${st.hex}" />
+                        <text x="${x2}" y="${y - 12}" text-anchor="middle" fill="${st.hex}" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">финал: ${finishSec}с</text>
+
+                        <!-- Надпис за чисто време по средата -->
+                        <rect x="${(x1 + x2) / 2 - 46}" y="${y - 9}" width="92" height="18" rx="5" fill="#ffffff" stroke="${st.hex}" stroke-width="1.2" />
+                        <text x="${(x1 + x2) / 2}" y="${y + 4}" text-anchor="middle" fill="#0f172a" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700">чисто: ${pureTime} сек.</text>
+
+                        <!-- Бадж с отклонение и крайно място вдясно -->
+                        <rect x="600" y="${y - 16}" width="166" height="32" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                        <text x="683" y="${y + 4}" text-anchor="middle" fill="#1e293b" font-size="11" font-family="Inter, sans-serif" font-weight="700">Откл: ${diffStr}с &rarr; ${runner.finalPlace}-о място</text>
+                    </g>
+                `;
+            });
+
+            const rankingStr = sorted.map(c => '№' + c.bib).join(' → ');
+
+            document.getElementById('trackSvgContainer').innerHTML = `
+                <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[660px] h-auto">
+                    <text x="${startBaseX + 40}" y="22" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter, sans-serif" font-weight="700">СТАРТОВ ИНТЕРВАЛ (1..4 сек.)</text>
+                    <text x="335" y="22" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Inter, sans-serif">&larr; Трасе с базово време ${trackBaseTime} сек. &rarr;</text>
+                    <text x="${finishBaseX + 42}" y="22" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter, sans-serif" font-weight="700">ФИНАЛЕН ИНТЕРВАЛ (${trackBaseTime + 1}..${trackBaseTime + 4} сек.)</text>
+                    ${rowsSvg}
+                    <text x="390" y="254" text-anchor="middle" fill="#4f46e5" font-size="12" font-family="Inter, sans-serif" font-weight="800">Независимо от плъзгача (${trackBaseTime} сек.), класирането винаги е: ${rankingStr}</text>
+                </svg>
+            `;
+        }
+
+        renderTrackExperiment();
+
+        /* ---------------------------------------------------------
+           3. СЕКЦИЯ 4: ИНТЕРАКТИВЕН ВИЗУАЛЕН ТРАСИРОВЧИК (7 ЕТАПА БЕЗ КОД)
+        --------------------------------------------------------- */
+        function generateAllPermutations(arr) {
+            if (arr.length <= 1) return [arr];
+            const res = [];
+            for (let i = 0; i < arr.length; i++) {
+                const first = arr[i];
+                const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+                for (const p of generateAllPermutations(rest)) {
+                    res.push([first, ...p]);
+                }
+            }
+            return res;
+        }
+
+        const all24Perms = generateAllPermutations([1, 2, 3, 4]);
+        const permSelectEl = document.getElementById('permSelect');
+        all24Perms.forEach(p => {
+            const val = p.join(' ');
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            permSelectEl.appendChild(opt);
+        });
+
+        let traceArrival = [1, 2, 4, 3];
+        let tracePresetIdx = 0;
+        let tracePhase = 0; // 0..6 (7 етапа)
+
+        const phaseTitles = [
+            '1. Стартова линия (пускане през 1 сек.)',
+            '2. Първи на финала → Попълваме Картонче 1',
+            '3. Втори на финала → Попълваме Картонче 2',
+            '4. Трети на финала → Попълваме Картонче 3',
+            '5. Четвърти на финала → Попълваме Картонче 4',
+            '6. Везната на съдията (Сравнение и равенства)',
+            '7. Почетна стълбичка и изходен ред'
+        ];
+
+        window.loadTracePreset = function(arr, presetIdx) {
+            traceArrival = [...arr];
+            tracePresetIdx = presetIdx;
+            permSelectEl.value = arr.join(' ');
+            tracePhase = 0;
+            renderVisualTracer();
+        };
+
+        window.onSelectPermutation = function(valStr) {
+            const parts = valStr.split(' ').map(Number);
+            traceArrival = parts;
+            const presets = ['1 2 4 3', '4 3 2 1', '1 2 3 4', '3 1 4 2'];
+            tracePresetIdx = presets.indexOf(valStr);
+            tracePhase = 0;
+            renderVisualTracer();
+        };
+
+        window.stepVisualTrace = function(delta) {
+            const next = tracePhase + delta;
+            if (next >= 0 && next < 7) {
+                tracePhase = next;
+                renderVisualTracer();
+            }
+        };
+
+        window.setVisualTracePhase = function(pIdx) {
+            if (pIdx >= 0 && pIdx < 7) {
+                tracePhase = pIdx;
+                renderVisualTracer();
+            }
+        };
+
+        function buildTieExplanations(sorted) {
+            const notes = [];
+            for (let i = 0; i < sorted.length - 1; i++) {
+                if (sorted[i].diff === sorted[i + 1].diff) {
+                    notes.push(`Бегач №${sorted[i].bib} и Бегач №${sorted[i + 1].bib} имат равно времево отклонение (${formatSigned(sorted[i].diff)} сек.), затова по второто правило по-малкият номер №${sorted[i].bib} се класира преди №${sorted[i + 1].bib}.`);
+                }
+            }
+            if (notes.length === 0) {
+                notes.push('В този пример всички четирима бегачи имат различни времеви отклонения — подреждат се директно от най-малкото към най-голямото число за отклонение!');
+            }
+            return notes;
+        }
+
+        function renderVisualTracer() {
+            // Стил на бутоните за пресети
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`tr-preset-${i}`);
+                if (i === tracePresetIdx) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            }
+
+            document.getElementById('tracePrevBtn').disabled = (tracePhase === 0);
+            document.getElementById('traceNextBtn').disabled = (tracePhase === 6);
+            document.getElementById('tracePhaseBadge').textContent = `Етап ${tracePhase + 1} от 7`;
+
+            // Ляв списък с етапите
+            const phasesListEl = document.getElementById('tracePhasesList');
+            phasesListEl.innerHTML = phaseTitles.map((title, idx) => {
+                const isActive = idx === tracePhase;
+                const isDone = idx < tracePhase;
+                return `
+                    <button type="button" onclick="setVisualTracePhase(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-[13px] transition flex items-center justify-between gap-2 ${isActive ? 'bg-amber-50 border-amber-400 text-amber-900 font-bold shadow-sm' : (isDone ? 'bg-white border-emerald-200 text-slate-700 font-medium hover:bg-slate-50' : 'bg-white/60 border-slate-200/80 text-slate-500 hover:bg-white')}">
+                        <span>${title}</span>
+                        <span class="shrink-0 text-xs">${isActive ? '●' : (isDone ? '✓' : '')}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const { cards, sorted } = computeRaceData(traceArrival);
+            const canvasEl = document.getElementById('traceVisualCanvas');
+
+            // Генериране на обяснението за текущия етап
+            let stageHeading = '';
+            let stageDesc = '';
+
+            if (tracePhase === 0) {
+                stageHeading = 'Етап 1: Начало на състезанието на стартовата линия';
+                stageDesc = 'Съдията на старта пуска бегачите по реда на номерата им през 1 секунда: Бегач №1 тръгва в 1-вата секунда, №2 — във 2-рата, №3 — в 3-тата и №4 — в 4-тата секунда. Четирите картончета на финала все още са празни.';
+            } else if (tracePhase >= 1 && tracePhase <= 4) {
+                const c = cards[tracePhase - 1];
+                const diffExplain = c.diff < 0
+                    ? `спестил е ${Math.abs(c.diff)} сек. спрямо базовото темпо (наваксал е!)`
+                    : (c.diff > 0 ? `загубил е ${c.diff} сек. спрямо базовото темпо (изостанал е)` : 'бягал е точно с базовото темпо (0 сек. отклонение)');
+                stageHeading = `Етап ${tracePhase + 1}: На финала ${c.finishPos}-ви пристига Бегач №${c.bib}`;
+                stageDesc = `Записваме в Картонче ${c.finishPos} състезателен номер №${c.bib} и пресмятаме отклонението: Поредно място (${c.finishPos}) − Стартов номер (${c.bib}) = ${formatSigned(c.diff)} сек. (${diffExplain}).`;
+            } else if (tracePhase === 5) {
+                stageHeading = 'Етап 6: Везната на Главния съдия подрежда четирите картончета';
+                const tieNotes = buildTieExplanations(sorted);
+                stageDesc = 'Подреждаме четирите попълнени картончета от най-малкото към най-голямото времево отклонение. ' + tieNotes.join(' ');
+            } else {
+                const outNums = sorted.map(c => c.bib).join(' ');
+                stageHeading = 'Етап 7: Почетна стълбичка и чисто извеждане на резултата';
+                stageDesc = `Четем само състезателните номера от подредените картончета за 1-во, 2-ро, 3-то и 4-то място и ги извеждаме с точно три интервала помежду им: "${outNums}".`;
+            }
+
+            // Визуални картончета за етапи 0..5 или Сортирани картончета за етапи 5..6
+            const displayedCards = tracePhase >= 5 ? sorted : cards;
+            const cardsGridHtml = displayedCards.map((c, idx) => {
+                const revealed = tracePhase >= 5 || (tracePhase >= idx + 1);
+                const isJustUpdated = (tracePhase >= 1 && tracePhase <= 4 && idx === tracePhase - 1) || tracePhase === 5;
+                const st = runnerStyles[c.bib];
+
+                if (!revealed) {
+                    return `
+                        <div class="p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 text-center space-y-2 flex flex-col justify-center min-h-[142px]">
+                            <div class="text-xs font-bold text-slate-400">Картонче за ${idx + 1}-ви на финала</div>
+                            <div class="text-sm font-semibold text-slate-400">Очаква финиширащ бегач...</div>
+                        </div>
+                    `;
+                }
+
+                const headerLabel = tracePhase >= 5
+                    ? `${idx + 1}-во място в класирането`
+                    : `${c.finishPos}-ви пристигнал на финала`;
+
+                return `
+                    <div class="p-3.5 rounded-2xl border-2 ${st.border} ${st.bg} ${isJustUpdated ? 'pulse-card ring-2 ring-amber-400/50' : ''} space-y-2 shadow-sm transition">
+                        <div class="flex items-center justify-between border-b border-black/10 pb-1.5">
+                            <span class="text-[11px] font-bold ${st.text}">${headerLabel}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-extrabold ${st.pill}">№${c.bib}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-center">
+                            <div class="p-1.5 rounded-lg bg-white/90 border border-black/5">
+                                <div class="text-[10px] text-slate-500">Номер</div>
+                                <div class="font-mono text-sm font-extrabold text-slate-900">№${c.bib}</div>
+                            </div>
+                            <div class="p-1.5 rounded-lg bg-white/90 border border-black/5">
+                                <div class="text-[10px] text-slate-500">Отклонение</div>
+                                <div class="font-mono text-sm font-extrabold ${c.diff < 0 ? 'text-emerald-700' : (c.diff > 0 ? 'text-rose-700' : 'text-indigo-700')}">${formatSigned(c.diff)} сек.</div>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-center font-medium text-slate-600 bg-white/70 py-1 rounded-lg">
+                            Място (${c.finishPos}) &minus; Номер (${c.bib}) = <strong>${formatSigned(c.diff)}</strong>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Допълнителен визуален блок за Подиума и Изхода на Етап 6 и 7
+            let podiumHtml = '';
+            if (tracePhase === 6) {
+                const medals = ['Злато (1-во)', 'Сребро (2-ро)', 'Бронз (3-то)', '4-то място'];
+                const heights = ['h-24 bg-amber-400/90', 'h-20 bg-slate-300', 'h-16 bg-orange-300', 'h-12 bg-slate-200'];
+
+                const podiumCols = sorted.map((c, idx) => {
+                    const st = runnerStyles[c.bib];
+                    return `
+                        <div class="flex flex-col items-center justify-end space-y-1.5">
+                            <span class="px-3 py-1 rounded-full text-xs font-mono font-extrabold ${st.pill} shadow-sm">№${c.bib} (${formatSigned(c.diff)}с)</span>
+                            <div class="w-full ${heights[idx]} rounded-t-xl flex flex-col items-center justify-center border border-black/10 px-2 text-center">
+                                <span class="text-xs font-extrabold text-slate-900">${medals[idx]}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const spacedOutput = sorted.map(c => `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-extrabold text-base">${c.bib}</span>`).join('<span class="text-amber-300 text-xs px-1">&blank;</span>');
+
+                podiumHtml = `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                        <div class="grid grid-cols-4 gap-2.5 items-end pt-2 px-2">
+                            ${podiumCols}
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-400 font-semibold">Финален изходен ред (3 интервала между числата):</span>
+                            <div class="font-mono flex items-center">${spacedOutput}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            canvasEl.innerHTML = `
+                <!-- Обяснително каре -->
+                <div class="p-4 rounded-xl bg-amber-50/85 border border-amber-200 space-y-1">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-800">${stageHeading}</div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${stageDesc}</p>
+                </div>
+
+                <!-- Лента на входа (пристигане на финала) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-600">Ред на пристигане на финала (Вход):</span>
+                    <div class="flex items-center gap-1.5 font-mono font-bold">
+                        ${cards.map((c, idx) => `<span class="px-2.5 py-1 rounded-lg ${tracePhase === idx + 1 ? 'bg-amber-500 text-white shadow' : 'bg-white border border-slate-300 text-slate-800'}">${idx + 1}-ви: №${c.bib}</span>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Четирите картончета -->
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                        ${tracePhase >= 5 ? 'Подредени картончета според двустъпковото правило на съдията:' : 'Попълване на четирите картончета на финала:'}
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        ${cardsGridHtml}
+                    </div>
+                </div>
+
+                ${podiumHtml}
+            `;
+
+            // Попълване на обобщената таблица долу
+            const tbody = document.getElementById('traceSummaryTableBody');
+            tbody.innerHTML = cards.map((c, idx) => {
+                const st = runnerStyles[c.bib];
+                const isRowActive = tracePhase === idx + 1;
+                return `
+                    <tr onclick="setVisualTracePhase(${idx + 1})" class="cursor-pointer transition ${isRowActive ? 'bg-amber-50/90 font-semibold' : 'hover:bg-slate-50'}">
+                        <td class="py-2.5 px-3 font-mono">${c.finishPos}-ви на финала</td>
+                        <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold ${st.pill}">Бегач №${c.bib}</span></td>
+                        <td class="py-2.5 px-3 font-mono text-slate-600">${c.startSec}-ва сек.</td>
+                        <td class="py-2.5 px-3 font-mono">${c.finishPos} &minus; ${c.bib}</td>
+                        <td class="py-2.5 px-3 font-mono font-bold ${c.diff < 0 ? 'text-emerald-700' : (c.diff > 0 ? 'text-rose-700' : 'text-indigo-700')}">${formatSigned(c.diff)} сек.</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${c.finalPlace}-о място</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        renderVisualTracer();
+
+        /* ---------------------------------------------------------
+           4. СЕКЦИЯ 5: СГЪВАЕМИ ПОДСКАЗКИ (ВСИЧКИ ЗАТВОРЕНИ ПО ПОДРАЗБИРАНЕ)
+        --------------------------------------------------------- */
+        window.toggleHint = function(num) {
+            const body = document.getElementById(`hint-body-${num}`);
+            const arrow = document.getElementById(`hint-arrow-${num}`);
+            const isHidden = body.classList.contains('hidden');
+            if (isHidden) {
+                body.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+            } else {
+                body.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
+        };
+
+        /* ---------------------------------------------------------
+           5. СЕКЦИЯ 6: ИНТЕРАКТИВЕН ТРЕНАЖОР „ПОДРЕДИ СТЪЛБИЧКАТА САМ“
+        --------------------------------------------------------- */
+        let wbArrival = [2, 4, 1, 3];
+        let wbSelectedPodium = [];
+
+        window.generateNewChallenge = function() {
+            let nextPerm = all24Perms[Math.floor(Math.random() * all24Perms.length)];
+            if (nextPerm.join(' ') === wbArrival.join(' ')) {
+                nextPerm = all24Perms[(all24Perms.indexOf(nextPerm) + 5) % all24Perms.length];
+            }
+            wbArrival = [...nextPerm];
+            wbSelectedPodium = [];
+            document.getElementById('wbFeedbackBox').classList.add('hidden');
+            renderWorkbench();
+        };
+
+        window.pickRunnerForPodium = function(bib) {
+            if (wbSelectedPodium.includes(bib) || wbSelectedPodium.length >= 4) return;
+            wbSelectedPodium.push(bib);
+            document.getElementById('wbFeedbackBox').classList.add('hidden');
+            renderWorkbench();
+        };
+
+        window.removeRunnerFromPodium = function(slotIdx) {
+            if (slotIdx < wbSelectedPodium.length) {
+                wbSelectedPodium.splice(slotIdx, 1);
+                document.getElementById('wbFeedbackBox').classList.add('hidden');
+                renderWorkbench();
+            }
+        };
+
+        window.clearWorkbenchPodium = function() {
+            wbSelectedPodium = [];
+            document.getElementById('wbFeedbackBox').classList.add('hidden');
+            renderWorkbench();
+        };
+
+        function renderWorkbench() {
+            const arrContainer = document.getElementById('wbArrivalButtons');
+            arrContainer.innerHTML = wbArrival.map((bib, idx) => {
+                const st = runnerStyles[bib];
+                const alreadyPicked = wbSelectedPodium.includes(bib);
+                return `
+                    <button type="button" onclick="pickRunnerForPodium(${bib})" ${alreadyPicked ? 'disabled' : ''} class="p-3.5 rounded-2xl border-2 text-center transition ${alreadyPicked ? 'border-slate-200 bg-slate-100 opacity-45 cursor-not-allowed' : `${st.border} ${st.bg} hover:scale-[1.02] shadow-sm cursor-pointer`}">
+                        <div class="text-[11px] font-bold text-slate-500">${idx + 1}-ви на финала</div>
+                        <div class="text-lg font-mono font-extrabold ${st.text} mt-0.5">Бегач №${bib}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">(тръгнал на ${bib}-а сек.)</div>
+                    </button>
+                `;
+            }).join('');
+
+            const placeLabels = ['1-во място (Злато)', '2-ро място (Сребро)', '3-то място (Бронз)', '4-то място'];
+            const slotsContainer = document.getElementById('wbPodiumSlots');
+            slotsContainer.innerHTML = [0, 1, 2, 3].map(slotIdx => {
+                const pickedBib = wbSelectedPodium[slotIdx];
+                if (!pickedBib) {
+                    return `
+                        <div class="p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center flex flex-col justify-center min-h-[96px]">
+                            <div class="text-xs font-bold text-slate-500">${placeLabels[slotIdx]}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Избери бегач отгоре</div>
+                        </div>
+                    `;
+                }
+                const st = runnerStyles[pickedBib];
+                return `
+                    <button type="button" onclick="removeRunnerFromPodium(${slotIdx})" title="Кликни за премахване" class="p-4 rounded-2xl border-2 ${st.border} ${st.bg} text-center shadow-sm hover:opacity-90 transition min-h-[96px]">
+                        <div class="text-xs font-bold text-slate-600">${placeLabels[slotIdx]}</div>
+                        <div class="text-lg font-mono font-extrabold ${st.text} mt-1">Бегач №${pickedBib}</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">(кликни за промяна)</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.checkWorkbenchAnswer = function() {
+            const fb = document.getElementById('wbFeedbackBox');
+            if (wbSelectedPodium.length < 4) {
+                fb.className = 'p-4 rounded-xl text-sm bg-amber-50 border border-amber-300 text-amber-900';
+                fb.textContent = 'Постави и четиримата бегачи върху почетната стълбичка преди проверка!';
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            const { sorted } = computeRaceData(wbArrival);
+            const expectedOrder = sorted.map(c => c.bib);
+            const isCorrect = expectedOrder.every((bib, idx) => bib === wbSelectedPodium[idx]);
+
+            const breakdownHtml = sorted.map((c, idx) => {
+                return `<span class="inline-block px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-xs mr-1.5 mb-1"><strong>${idx + 1}-во: №${c.bib}</strong> (място ${c.finishPos} &minus; номер ${c.bib} = ${formatSigned(c.diff)}с)</span>`;
+            }).join('');
+
+            if (isCorrect) {
+                fb.className = 'p-4 rounded-xl text-sm bg-emerald-50 border-2 border-emerald-400 text-emerald-950 space-y-2';
+                fb.innerHTML = `
+                    <div class="font-extrabold text-emerald-800">&#10003; Браво! Точно това е вярното класиране: ${expectedOrder.join(' ')}</div>
+                    <div class="text-xs text-slate-700">Проверка на картончетата:</div>
+                    <div>${breakdownHtml}</div>
+                `;
+            } else {
+                fb.className = 'p-4 rounded-xl text-sm bg-rose-50 border-2 border-rose-300 text-rose-950 space-y-2';
+                fb.innerHTML = `
+                    <div class="font-extrabold text-rose-800">✕ Има разминаване! Вярното класиране за вход "${wbArrival.join(' ')}" е: ${expectedOrder.join(' ')}</div>
+                    <div class="text-xs text-slate-700">Виж отклоненията (Място на финала &minus; Стартов номер) от най-малкото към най-голямото:</div>
+                    <div>${breakdownHtml}</div>
+                `;
+            }
+            fb.classList.remove('hidden');
+        };
+
+        renderWorkbench();
+
+        /* ---------------------------------------------------------
+           6. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ВЪПРОСА БЕЗ КОД)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Въпрос 1: Кой от двамата бегачи е пробягал трасето по-бързо?',
+                scenario: 'Бегач №2 пресича финалната линия 1-ви, а Бегач №4 пресича финалната линия 2-ри (само една секунда след него). Кой от двамата има по-кратко чисто време на бягане?',
+                options: [
+                    'Бегач №2, защото е пресякъл финала преди №4',
+                    'Бегач №4, защото е тръгнал 2 секунди след №2, а е пристигнал само 1 секунда след него',
+                    'Двамата имат напълно еднакво време на бягане',
+                    'Не може да се определи, без да знаем дължината на пистата в метри'
+                ],
+                correctIndex: 1,
+                explanation: 'Отклонението на Бегач №2 е 1 − 2 = −1 сек., а отклонението на Бегач №4 е 2 − 4 = −2 сек. Тъй като −2 е по-малко от −1, Бегач №4 е пробягал дистанцията с 1 секунда по-бързо!'
+            },
+            {
+                id: 'q2',
+                title: 'Въпрос 2: Какво става, ако финишират в стартовия ред „1 2 3 4“?',
+                scenario: 'Състезателите пресичат финала в същия ред, в който са стартирали: първи е №1, втори е №2, трети е №3 и четвърти е №4. Какво трябва да изведе програмата?',
+                options: [
+                    '4 3 2 1',
+                    '1 2 3 4',
+                    '2 1 4 3',
+                    '0 0 0 0'
+                ],
+                correctIndex: 1,
+                explanation: 'Отклоненията на четиримата са: 1−1 = 0, 2−2 = 0, 3−3 = 0 и 4−4 = 0. Всички са пробягали трасето за абсолютно еднакво време! По условие при равни времена бегачите се подреждат по нарастващ ред на номерата си: 1 2 3 4.'
+            },
+            {
+                id: 'q3',
+                title: 'Въпрос 3: Смисъл на отрицателното времево отклонение',
+                scenario: 'За даден състезател изчисляваме (Поредно място на финала − Стартов номер) и получаваме числото −3. Какво означава този резултат?',
+                options: [
+                    'Че в пресмятането има грешка, защото времето не може да е отрицателно',
+                    'Че състезателят е закъснял с 3 секунди и ще бъде на последно място',
+                    'Че това е Бегач №4, който е тръгнал последен, но е изпреварил всички и е пристигнал 1-ви (спестил е 3 сек. спрямо базовото темпо)',
+                    'Че Бегач №1 е пристигнал 4-ти на финала'
+                ],
+                correctIndex: 2,
+                explanation: 'Единственият начин (Място − Номер) да даде −3 при числа от 1 до 4 е Място = 1 и Номер = 4 (1 − 4 = −3). Самото време на бягане е положително (База − 3 сек.), а числото −3 показва, че бегачът е с 3 секунди по-бърз от базовото темпо.'
+            },
+            {
+                id: 'q4',
+                title: 'Въпрос 4: Защо използваме общо „картонче“ (структура) за всеки бегач?',
+                scenario: 'Коя е основната причина да обединим състезателния номер и времевото отклонение в един общ съставен обект?',
+                options: [
+                    'За да не се разкъса връзката между номера на бегача и неговото време, когато алгоритъмът за сортиране размества елементите',
+                    'Защото без съставен обект компютърът не може да изважда цели числа',
+                    'За да отпечатаме на екрана само отклоненията вместо номерата',
+                    'За да променим интервала на стартиране от 1 секунда на 4 секунди'
+                ],
+                correctIndex: 0,
+                explanation: 'Ако сортираме само списък с четирите отклонения, ще получим например −1, 0, 0, +1, но ще изгубим кой бегач стои зад всяко число. В съставния обект номерът и отклонението се движат заедно като едно цяло!'
+            },
+            {
+                id: 'q5',
+                title: 'Въпрос 5: Ръчно трасиране на входа „3 1 4 2“',
+                scenario: 'На финала бегачите пристигат в реда: 1-ви е №3, 2-ри е №1, 3-ти е №4, 4-ти е №2. Кое е вярното крайно класиране?',
+                options: [
+                    '3 4 1 2',
+                    '4 3 1 2',
+                    '3 1 4 2',
+                    '1 2 3 4'
+                ],
+                correctIndex: 0,
+                explanation: 'Пресмятаме отклоненията (Място − Номер): за №3 (1-ви) → 1−3 = −2; за №1 (2-ри) → 2−1 = +1; за №4 (3-ти) → 3−4 = −1; за №2 (4-ти) → 4−2 = +2. Подреждаме отклоненията нарастващо (−2 < −1 < +1 < +2) и получаваме номерата: 3 4 1 2!'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            const letters = ['А', 'Б', 'В', 'Г'];
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 transition flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span><strong class="text-indigo-600 mr-2">${letters[optIdx]})</strong><span>${opt}</span></span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">${q.title}</h3>
+                        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200/80 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                            ${q.scenario}
+                        </div>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-bold text-emerald-600 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-bold text-rose-600 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+
+            feedbackEl.innerHTML = `<strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Обяснение на логиката:'}</strong> ${q.explanation}`;
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
