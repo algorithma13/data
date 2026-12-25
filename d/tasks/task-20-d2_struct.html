@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разбор: Задача D2. ЦИФРИ (digits) | Algorithma 13</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-5E409LEYXB');
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 */
+        .alg-top-header {
+            background-color: rgba(11, 17, 32, 0.97);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #3b82f6;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #3b82f6;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.14);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #f59e0b;
+            color: #0b1120;
+            border-color: #f59e0b;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.32);
+        }
+        .alg-footer {
+            background-color: #0b1120;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.85;
+        }
+        @media (max-width: 900px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+        }
+
+        /* Синтактично оцветяване за C++ (Светла академична тема) */
+        .code-kw { color: #7c3aed; font-weight: 600; }
+        .code-type { color: #0284c7; font-weight: 600; }
+        .code-str { color: #16a34a; }
+        .code-num { color: #d97706; font-weight: 500; }
+        .code-com { color: #64748b; font-style: italic; }
+
+        /* Активен ред при трасиране */
+        .trace-line {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+        .trace-line.active-line {
+            background-color: rgba(245, 158, 11, 0.22);
+            border-left-color: #f59e0b;
+        }
+
+        /* Активен линк в страничната навигация */
+        .toc-link.active-toc {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: #4f46e5;
+            font-weight: 700;
+            border-left-color: #4f46e5;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #4f46e5;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(79, 70, 229, 0.08);
+        }
+
+        /* Пулсиращ ефект за променена клетка в паметта */
+        @keyframes pulseHighlight {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .changed-field {
+            animation: pulseHighlight 0.55s ease-out;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 (НАД ВСИЧКО ОСТАНАЛО) -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група D &bull; Раздел VII: Тип Структура</span>
+        <a href="../../group-d.html" class="alg-back-btn">
+            &larr; Обратно към Група D
+        </a>
+    </header>
+
+    <!-- ВТОРА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА НА УРОКА С GLASSMORPHISM И ПРОГРЕС ИНДИКАТОР -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/85 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Лого и заглавие (без пренасяне на нов ред) -->
+                <a href="#sec-problem" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-mono font-bold text-xs shadow-md shadow-indigo-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        C++
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 block leading-none mb-0.5">Задача-урок &bull; ЗМП Варна 2009</span>
+                        <h1 class="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">Задача D2. ЦИФРИ (<code class="font-mono text-indigo-600">digits</code>)</h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1100px, за да няма никакво пренасяне) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1100px]:flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 gap-0.5 shrink-0 flex-nowrap whitespace-nowrap">
+                    <a href="#sec-problem" data-section="sec-problem" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">1. Условие</a>
+                    <a href="#sec-visual" data-section="sec-visual" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">2. Визуален модел</a>
+                    <a href="#sec-algorithm" data-section="sec-algorithm" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">3. Алгоритъм</a>
+                    <a href="#sec-solution" data-section="sec-solution" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">4. Решение на C++</a>
+                    <a href="#sec-traps" data-section="sec-traps" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">5. Скрити капани</a>
+                    <a href="#sec-tracing" data-section="sec-tracing" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">6. Трасиране</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1100px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1100px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1100px) -->
+        <div id="mobileMenu" class="hidden min-[1100px]:hidden border-t border-slate-200 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-problem" data-section="sec-problem" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">1. Условие</a>
+            <a href="#sec-visual" data-section="sec-visual" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">2. Визуален модел</a>
+            <a href="#sec-algorithm" data-section="sec-algorithm" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">3. Алгоритъм</a>
+            <a href="#sec-solution" data-section="sec-solution" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">4. Решение на C++</a>
+            <a href="#sec-traps" data-section="sec-traps" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">5. Скрити капани</a>
+            <a href="#sec-tracing" data-section="sec-tracing" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">6. Трасиране</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВОДЕЩ БАНЕР (HERO SECTION)
+    ========================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        Зимни математически празници – Варна 2009 &bull; Група D (6. клас)
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Задача D2. ЦИФРИ (<code class="font-mono text-indigo-600">digits</code>)
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Научете как да обработвате 40-цифрени числа чрез <strong><code class="font-mono">string</code></strong> и честотен масив <strong><code class="font-mono">cnt[10]</code></strong>, как да филтрирате и сортирате само участващите цифри в <strong><code class="font-mono">struct Digit</code></strong> по два критерия и как да избегнете критичния състезателен капан с <strong>водещите нули</strong> за 100 точки!
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-problem" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                            <span>Към условието</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-visual" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm transition">
+                            Интерактивна лаборатория
+                        </a>
+                        <a href="#sec-tracing" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-sm transition flex items-center gap-2">
+                            <span>Трасиране на кода</span>
+                            <span class="px-2 py-0.5 text-xs rounded-md bg-amber-200/80 text-amber-900 font-mono">4 симулации</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Компактна визуална карта на трансформацията вдясно -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xl p-5 space-y-3">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">Конвейер на решението</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-100 text-emerald-700 font-semibold">O(|N|) време &bull; O(1) памет</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-indigo-500/35 space-y-3">
+                            <div>
+                                <div class="text-[11px] font-semibold uppercase text-slate-400">Входен низ N (17 цифри):</div>
+                                <div class="font-mono text-xs sm:text-sm font-bold text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 mt-1 break-all">
+                                    "40201201015101040"
+                                </div>
+                            </div>
+
+                            <!-- Сортирани капсули -->
+                            <div>
+                                <div class="text-[11px] font-semibold uppercase text-indigo-600 mb-1.5">Сортирани капсули struct Digit (w = cnt &middot; (dig + 1)):</div>
+                                <div class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]">
+                                    <div class="p-1.5 rounded-lg bg-violet-50 border border-violet-300">
+                                        <div class="font-extrabold text-violet-800">'5'&times;1</div>
+                                        <div class="text-[10px] text-violet-600">w = 6</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-sky-50 border border-sky-300">
+                                        <div class="font-extrabold text-sky-800">'2'&times;2</div>
+                                        <div class="text-[10px] text-sky-600">w = 6</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-amber-50 border border-amber-300">
+                                        <div class="font-extrabold text-amber-800">'0'&times;7</div>
+                                        <div class="text-[10px] text-amber-700">w = 7</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-emerald-50 border border-emerald-300">
+                                        <div class="font-extrabold text-emerald-800">'4'&times;2</div>
+                                        <div class="text-[10px] text-emerald-600">w = 10</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-rose-50 border border-rose-300">
+                                        <div class="font-extrabold text-rose-800">'1'&times;5</div>
+                                        <div class="text-[10px] text-rose-600">w = 10</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Изход -->
+                            <div>
+                                <div class="text-[11px] font-semibold uppercase text-emerald-700">Изведено цяло число (без водещи нули):</div>
+                                <div class="font-mono text-xs sm:text-sm font-extrabold bg-slate-900 text-white px-2.5 py-1.5 rounded-lg mt-1 tracking-wider break-all">
+                                    <span class="text-violet-400">5</span><span class="text-sky-400">22</span><span class="text-amber-300">0000000</span><span class="text-emerald-400">44</span><span class="text-rose-400">11111</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Ако след сортирането <code>d[0].dig == 0</code>, стартираме печата от <code>startIdx = 1</code>, за да изведем валидно цяло число без водещи нули!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ
+    ========================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Sticky Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Съдържание на урока</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-problem" data-section="sec-problem" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                1. Условие на задачата
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-visual" data-section="sec-visual" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                2. Интерактивен модел
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-algorithm" data-section="sec-algorithm" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                3. Идея и алгоритъм
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-solution" data-section="sec-solution" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                4. Решение на C++ (100 т.)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-traps" data-section="sec-traps" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                5. Скрити капани
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tracing" data-section="sec-tracing" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                6. Постъпково трасиране
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                7. Мини тест за самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Състезателен съвет -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Ключов детайл за 100 т.</div>
+                    <p class="text-xs leading-relaxed text-indigo-50">
+                        Теглото на цифрата <code class="font-mono bg-white/20 px-1 rounded">0</code> е равно на броя на срещанията ѝ (<code class="font-mono bg-white/20 px-1 rounded">cnt</code>), а не на нула! И ако <code class="font-mono bg-white/20 px-1 rounded">0</code> се окаже с най-малко тегло, тя не се изписва в началото на числото.
+                    </p>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА С УЧЕБНИТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: УСЛОВИЕ НА ЗАДАЧАТА
+                ========================================================== -->
+                <section id="sec-problem" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Условие на задачата (Задача D2. ЦИФРИ)</h2>
+                    </div>
+
+                    <!-- Паспорт и текст на условието -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-mono font-bold border border-indigo-200">digits.cpp</span>
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-mono font-semibold border border-emerald-200">Време: O(|N|) &bull; Памет: O(1)</span>
+                            </div>
+                            <span class="text-xs font-medium text-slate-500">Зимни математически празници – Варна 2009 &bull; Група D (6 клас)</span>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Дадено е цяло положително число <code>N</code>, записано в десетична бройна система. За всяка от десетичните цифри, участващи в него, определяме <strong>тегло</strong>, което се изчислява като <strong>сбора от всички такива цифри, участващи в числото, плюс техния брой</strong>.
+                        </p>
+
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-sm text-slate-800 leading-relaxed">
+                            <strong>Пример за тегло на цифра:</strong> В числото <code>553333</code> цифрата <code>5</code> участва <code>2</code> пъти и има тегло <code>5 + 5 + 2 = 12</code>, а цифрата <code>3</code> участва <code>4</code> пъти и има тегло <code>3 + 3 + 3 + 3 + 4 = 16</code>.
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Напишете програма <code>digits</code>, която размества цифрите на зададеното число така, че в полученото ново число:
+                        </p>
+                        <ul class="text-sm sm:text-base text-slate-700 space-y-1.5 list-disc pl-6">
+                            <li>еднаквите цифри да са записани <strong>една след друга</strong>;</li>
+                            <li>по-наляво да се поставят цифрите с <strong>по-малко тегло</strong>;</li>
+                            <li>ако има цифри с <strong>равно тегло</strong>, по-напред да се запишат <strong>по-големите цифри</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Вход, Изход и Ограничения -->
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600">Вход</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                На един ред на стандартния вход е зададено цялото положително число <code>N</code>.
+                            </p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-600">Изход</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                На един ред на стандартния изход програмата трябва да изведе <strong>едно цяло число</strong>, съставено от цифрите на въведеното число <code>N</code>, подредени според изискванията на задачата.
+                            </p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-600">Ограничения</h3>
+                            <div class="text-sm sm:text-base font-mono font-bold text-slate-800 pt-1">
+                                10<sup>2</sup> &lt; N &lt; 10<sup>40</sup>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Числото <code>N</code> има от 3 до 40 цифри и задължително съдържа поне една ненулева цифра.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Официален пример и таблица на разбивката -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-lg font-bold text-slate-900">Официален пример и разбивка на теглата</h3>
+                            <button type="button" onclick="loadScenarioAndScroll(0)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                Отвори в интерактивната лаборатория &rarr;
+                            </button>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4 font-mono text-xs sm:text-sm">
+                            <div class="rounded-xl bg-slate-900 text-amber-300 p-4 border border-slate-800">
+                                <div class="text-[11px] text-slate-400 border-b border-slate-800 pb-1.5 mb-2">Вход (cin)</div>
+                                <div class="font-bold tracking-wider break-all">40201201015101040</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-900 text-emerald-400 p-4 border border-slate-800">
+                                <div class="text-[11px] text-slate-400 border-b border-slate-800 pb-1.5 mb-2">Изход (cout)</div>
+                                <div class="font-bold tracking-wider break-all">52200000004411111</div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="py-2.5 px-4 font-bold">Цифра (<code>dig</code>)</th>
+                                        <th class="py-2.5 px-4 font-bold">Брой срещания (<code>cnt</code>)</th>
+                                        <th class="py-2.5 px-4 font-bold">Изчисляване на теглото (<code>weight</code>)</th>
+                                        <th class="py-2.5 px-4 font-bold">Ред след сортиране</th>
+                                        <th class="py-2.5 px-4 font-bold">Изведена група</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">5</td>
+                                        <td class="py-2.5 px-4 font-mono">1</td>
+                                        <td class="py-2.5 px-4 font-mono">5 + 1 = <strong>6</strong></td>
+                                        <td class="py-2.5 px-4">1-ва (тегло 6, <code>5 &gt; 2</code>)</td>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">5</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">2</td>
+                                        <td class="py-2.5 px-4 font-mono">2</td>
+                                        <td class="py-2.5 px-4 font-mono">(2 + 2) + 2 = <strong>6</strong></td>
+                                        <td class="py-2.5 px-4">2-ра (тегло 6, след <code>5</code>)</td>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">22</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-amber-700">0</td>
+                                        <td class="py-2.5 px-4 font-mono">7</td>
+                                        <td class="py-2.5 px-4 font-mono">(0 + &hellip; + 0) + 7 = <strong>7</strong></td>
+                                        <td class="py-2.5 px-4">3-та (тегло 7 — в средата!)</td>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-amber-700">0000000</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">4</td>
+                                        <td class="py-2.5 px-4 font-mono">2</td>
+                                        <td class="py-2.5 px-4 font-mono">(4 + 4) + 2 = <strong>10</strong></td>
+                                        <td class="py-2.5 px-4">4-та (тегло 10, <code>4 &gt; 1</code>)</td>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">44</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">1</td>
+                                        <td class="py-2.5 px-4 font-mono">5</td>
+                                        <td class="py-2.5 px-4 font-mono">(1 + 1 + 1 + 1 + 1) + 5 = <strong>10</strong></td>
+                                        <td class="py-2.5 px-4">5-а (тегло 10, след <code>4</code>)</td>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">11111</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: ИНТЕРАКТИВНА ЛАБОРАТОРИЯ ЗА ТЕГЛА И ГРУПИРАНЕ
+                ========================================================== -->
+                <section id="sec-visual" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивна лаборатория за тегла и водещи нули</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <!-- Горна контролна зона: 4 готови сценария + поле за собствено число -->
+                        <div class="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">Жив симулатор на <code>cnt[10]</code>, <code>struct Digit</code> и <code>startIdx</code></h3>
+                                    <p class="text-xs sm:text-sm text-slate-600">Изберете готов състезателен тест или въведете собствено число до 40 цифри!</p>
+                                </div>
+                            </div>
+
+                            <!-- 4 бутона за готови сценарии -->
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                <button type="button" id="vis-preset-0" onclick="selectVisualPreset(0)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 1 &bull; Пример</span>
+                                    <span class="font-bold text-xs sm:text-sm">Нули в средата (w=7)</span>
+                                </button>
+                                <button type="button" id="vis-preset-1" onclick="selectVisualPreset(1)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 2 ★ &bull; Капан</span>
+                                    <span class="font-bold text-xs sm:text-sm">Водещи нули (startIdx=1)</span>
+                                </button>
+                                <button type="button" id="vis-preset-2" onclick="selectVisualPreset(2)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 3 &bull; Равенство</span>
+                                    <span class="font-bold text-xs sm:text-sm">7, 3 и 0 с тегло w = 8</span>
+                                </button>
+                                <button type="button" id="vis-preset-3" onclick="selectVisualPreset(3)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 4 &bull; Условие</span>
+                                    <span class="font-bold text-xs sm:text-sm">Числото 553333</span>
+                                </button>
+                            </div>
+
+                            <!-- Поле за собствено число -->
+                            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                                <div class="relative flex-1">
+                                    <input id="customNumberInput" type="text" maxlength="40" value="40201201015101040" placeholder="Въведете положително число до 40 цифри..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <button type="button" onclick="applyCustomNumber()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition shrink-0">
+                                    Изчисли и визуализирай
+                                </button>
+                            </div>
+                            <div id="customInputWarning" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></div>
+                        </div>
+
+                        <!-- Динамично съдържание на визуализатора -->
+                        <div id="visualLabStage" class="p-5 sm:p-6 space-y-6"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: ИДЕЯ, МАТЕМАТИЧЕСКА ФОРМУЛА И СТРУКТУРА
+                ========================================================== -->
+                <section id="sec-algorithm" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Идея, математическа формула и дизайн на структурата</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <!-- 3.1 Защо string N? -->
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900">3.1 Защо четем числото като текст (<code>string N</code>)?</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Ограничението в условието е <code>10<sup>2</sup> &lt; N &lt; 10<sup>40</sup></code>. Нито един вграден целочислен тип в C++ не може да събере 40-цифрено число, но за символен низ <code>string</code> това са само 40 символа!
+                            </p>
+                            <div class="grid sm:grid-cols-3 gap-3 text-xs font-mono">
+                                <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                                    <div class="font-bold text-rose-700">int (32-битов)</div>
+                                    <div class="text-slate-600 mt-1">Максимум ~2 &middot; 10<sup>9</sup> (до 10 цифри) &rarr; <strong>Препълва!</strong></div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                                    <div class="font-bold text-rose-700">long long (64-битов)</div>
+                                    <div class="text-slate-600 mt-1">Максимум ~9 &middot; 10<sup>18</sup> (до 19 цифри) &rarr; <strong>Препълва!</strong></div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50/80 border-2 border-emerald-400">
+                                    <div class="font-bold text-emerald-800">string N</div>
+                                    <div class="text-slate-700 mt-1">Спокойно пази 40+ цифри! Цифрата се взема с <strong>N[i] - '0'</strong>.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- 3.2 Формула за теглото и филтриране с m -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">3.2 Съкратена формула за теглото</div>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Ако цифрата <code>i</code> се среща <code>cnt[i]</code> пъти в числото, сборът от всички нейни копия е <code>cnt[i] &middot; i</code>. Като прибавим и техния брой <code>cnt[i]</code>, получаваме:
+                                </p>
+                                <div class="p-3 rounded-lg bg-white border border-indigo-200 font-mono text-xs sm:text-sm font-bold text-center text-indigo-700">
+                                    weight = cnt[i] &middot; i + cnt[i] = cnt[i] &middot; (i + 1)
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    <strong>Специален случай за цифрата <code>0</code>:</strong> При <code>i = 0</code> формулата дава <code>cnt[0] &middot; (0 + 1) = cnt[0]</code>. Например седем нули имат тегло <strong><code>7</code></strong>, а не <code>0</code>!
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">3.3 Филтриране само на срещаните цифри</div>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Вместо да слагаме всички 10 цифри в масива от структури <code>Digit d[10]</code>, добавяме с брояч <code>m</code> <strong>само цифрите с <code>cnt[i] &gt; 0</code></strong>:
+                                </p>
+                                <div class="p-3 rounded-lg bg-white border border-emerald-200 font-mono text-xs font-semibold text-emerald-800">
+                                    if (cnt[i] &gt; 0) { d[m++] = {i, cnt[i], cnt[i]*(i+1)}; }
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Така в <code>d[0..m-1]</code> няма „фантомни“ неучастващи цифри с нулево тегло и след сортирането елементът <code>d[0]</code> гарантирано е реално участващата цифра с най-малко тегло!
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- 3.4 Блок-схема на компаратора cmp(a, b) -->
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900">3.4 Двукритериален компаратор <code>cmp(a, b)</code></h3>
+                            <p class="text-sm text-slate-600">
+                                По условие искаме <strong>по-малкото тегло</strong> да бъде по-наляво, а при <strong>равно тегло</strong> — <strong>по-голямата цифра</strong> да бъде по-напред:
+                            </p>
+
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="grid md:grid-cols-11 gap-3 items-center text-center text-xs">
+                                    <div class="md:col-span-2 p-3 rounded-xl bg-indigo-600 text-white font-mono font-bold shadow-sm">
+                                        cmp(a, b)
+                                        <div class="text-[10px] font-sans font-normal text-indigo-100 mt-1">Две структури Digit</div>
+                                    </div>
+
+                                    <div class="md:col-span-1 text-slate-400 font-bold text-lg">&rarr;</div>
+
+                                    <div class="md:col-span-3 p-3.5 rounded-xl bg-white border-2 border-amber-400 shadow-sm space-y-1">
+                                        <div class="text-[10px] font-bold uppercase text-amber-600">Критерий 1 (Тегло)</div>
+                                        <div class="font-mono font-bold text-slate-800">a.weight != b.weight ?</div>
+                                        <div class="text-[11px] text-slate-500">Различни ли са теглата?</div>
+                                    </div>
+
+                                    <div class="md:col-span-5 grid sm:grid-cols-2 gap-3 text-left">
+                                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
+                                            <div class="font-bold text-emerald-700">ДА (различни тегла)</div>
+                                            <code class="block font-mono font-bold text-slate-800">return a.weight &lt; b.weight;</code>
+                                            <div class="text-[11px] text-slate-600">По-лекото тегло застава по-наляво (нарастващ ред).</div>
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-300 space-y-1">
+                                            <div class="font-bold text-sky-700">НЕ (равни тегла!)</div>
+                                            <div class="text-[10px] uppercase font-bold text-sky-600">Критерий 2 (Цифра)</div>
+                                            <code class="block font-mono font-bold text-slate-800">return a.dig &gt; b.dig;</code>
+                                            <div class="text-[11px] text-slate-600">По-голямата цифра застава по-напред (намаляващ ред).</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: ПЪЛНО 100-ТОЧКОВО РЕШЕНИЕ НА C++ (digits.cpp)
+                ========================================================== -->
+                <section id="sec-solution" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Пълно 100-точково решение на C++ (<code class="font-mono text-indigo-600">digits.cpp</code>)</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Ето цялото оптимизирано и 100% вярно решение на задачата. То съчетава преброяване на честотите в <code>cnt[10]</code>, опаковане само на срещаните цифри в <code>Digit d[10]</code>, сортиране с <code>cmp</code> и елегантна проверка за водещи нули чрез <code>startIdx</code>.
+                        </p>
+
+                        <!-- Кодов блок за 59-редовия C++ код -->
+                        <div id="code-digits-solution" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+
+                        <!-- Обяснителни карти по редове + Сложност -->
+                        <div class="grid sm:grid-cols-2 gap-4 pt-1">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-indigo-600">Редове 6 – 20: Структура <code>Digit</code> и <code>cmp</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Всяка структура пази самата цифра <code>dig</code>, броя ѝ <code>cnt</code> и теглото <code>weight</code>. Глобалният масив <code>int cnt[10];</code> е автоматично занулен в началото на програмата.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-indigo-600">Редове 29 – 42: Преброяване и филтриране в <code>d[0..m-1]</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    За всеки символ от низа увеличаваме <code>cnt[N[i] - '0']++</code>. След това прехвърляме в <code>d[]</code> само цифрите с <code>cnt[i] &gt; 0</code> и смятаме <code>weight = cnt[i] * (i + 1)</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-indigo-600">Редове 46 – 50: Защита срещу водещи нули</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Проверяваме дали след <code>sort(d, d + m, cmp)</code> най-лявата група е цифрата нула (<code>d[0].dig == 0</code>). Ако е така, задаваме <code>startIdx = 1</code> и прескачаме нулевата група при печата.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-emerald-800">Времева и паметова сложност</div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    <strong>Време <code>O(|N|)</code>:</strong> Един линеен проход по <code>|N| &le; 40</code> символа и сортиране на най-много <code>m &le; 10</code> елемента (~30 операции). <strong>Памет <code>O(1)</code>:</strong> Масиви с фиксиран размер 10!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: СКРИТИ СЪСТЕЗАТЕЛНИ КАПАНИ (ОТ 70 ДО 100 ТОЧКИ)
+                ========================================================== -->
+                <section id="sec-traps" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Скрити състезателни капани (От 70 до 100 точки)</h2>
+                    </div>
+
+                    <!-- Специален фокус: Капан №1 Водещите нули -->
+                    <div class="rounded-2xl bg-rose-50/90 border-2 border-rose-300 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-rose-900">Капан №1 (Решаващ за 100 т.): Когато цифрата <code>0</code> има най-малко тегло!</h3>
+                                <p class="text-xs text-rose-700">Защо наивното отпечатване на всички групи получава Wrong Answer на скритите тестове (Test4, Test8, Test10)?</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            В секция <strong>Изход</strong> на условието е записано: <em>„програмата трябва да изведе <strong>едно цяло число</strong>“</em>. В математиката и информатиката целите положителни числа в десетична бройна система <strong>не се изписват с водещи нули</strong> (пишем <code>22773333555</code>, а не <code>000022773333555</code>).
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-4 font-mono text-xs">
+                            <div class="p-4 rounded-xl bg-white border border-rose-300 space-y-2">
+                                <div class="font-sans font-bold text-rose-700">✕ Без проверка за водещи нули (WA — ~73 т.)</div>
+                                <div class="text-slate-500">Вход: 207035027335035 (&apos;0&apos;&times;4 има най-малко тегло w=4)</div>
+                                <div class="p-2.5 rounded-lg bg-rose-100 text-rose-900 font-bold break-all">
+                                    <span class="underline decoration-2">0000</span>22773333555
+                                </div>
+                                <p class="font-sans text-slate-600 leading-relaxed">
+                                    Групата на нулите застава в <code>d[0]</code> и се отпечатва най-отпред, което не е валиден каноничен запис на цяло число.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border-2 border-emerald-400 space-y-2">
+                                <div class="font-sans font-bold text-emerald-700">&#10003; С проверка <code>if (d[0].dig == 0) startIdx = 1;</code> (100 т.)</div>
+                                <div class="text-slate-500">Вход: 207035027335035 (пропускаме само d[0])</div>
+                                <div class="p-2.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold break-all">
+                                    22773333555
+                                </div>
+                                <p class="font-sans text-slate-600 leading-relaxed">
+                                    Понеже <code>N &gt; 10<sup>2</sup></code>, числото има поне една ненулева цифра (<code>m &ge; 2</code>), така че от <code>d[1]</code> нататък винаги започва ненулева цифра!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white/90 border border-rose-200 text-xs text-slate-700 leading-relaxed">
+                            <strong>А какво става, ако <code>0</code> има РАВНО най-малко тегло с друга цифра (напр. <code>'7'&times;1</code> с <code>w=8</code> и <code>'0'&times;8</code> с <code>w=8</code>)?</strong><br>
+                            Тогава вторият критерий в компаратора (<code>return a.dig &gt; b.dig;</code>) автоматично поставя <code>7</code> преди <code>0</code>! Така <code>d[0].dig</code> е <code>7</code> (не е <code>0</code>), <code>startIdx</code> остава <code>0</code> и всичките осем нули си остават на мястото след седмицата: <code>700000000...</code>!
+                        </div>
+                    </div>
+
+                    <!-- Още 3 чести ученически грешки -->
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                            <div class="text-sm font-bold text-slate-900">2. Четене с <code>long long N;</code></div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Ако прочетете входа в целочислена променлива <code>long long N;</code>, на първите малки тестове програмата ще работи, но на тестовете с 25 – 40 цифри потокът <code>cin</code> спира при тавана на 64-битовия тип и губите повече от половината точки.
+                            </p>
+                            <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">string N; cin &gt;&gt; N;</code>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                            <div class="text-sm font-bold text-slate-900">3. Формула <code>cnt * dig</code> без <code>+ cnt</code></div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Ако забравите да прибавите броя на срещанията към сумата на цифрите, всяка цифра <code>0</code> ще получи тегло <code>0</code> независимо колко пъти се среща, и ще измести неправомерно цифри като единична <code>5</code> (тегло 6).
+                            </p>
+                            <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">weight = cnt[i] * (i + 1);</code>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                            <div class="text-sm font-bold text-slate-900">4. Нестрого <code>&lt;=</code> или <code>&gt;=</code> в <code>cmp</code></div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Във функцията за <code>std::sort</code> сравненията винаги трябва да бъдат <strong>строги</strong> (<code>a.weight &lt; b.weight</code> и <code>a.dig &gt; b.dig</code>), за да връща компараторът <code>false</code> при два еднакви обекта.
+                            </p>
+                            <code class="block text-xs font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded font-bold">return a.dig &gt; b.dig;</code>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ИНТЕРАКТИВНО ПОСТЪПКОВО ТРАСИРАНЕ НА КОДА
+                ========================================================== -->
+                <section id="sec-tracing" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Секция 6 &bull; Интерактивна лаборатория за трасиране</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Постъпково трасиране на 59-редовия код (<code class="font-mono">digits.cpp</code>)</h2>
+                        <p class="text-sm text-indigo-100 max-w-3xl leading-relaxed">
+                            Изберете един от четирите сценария и проследете изпълнението на програмата ред по ред. Вижте как се попълва честотният масив <code>cnt[0..9]</code>, как се създават само активните структури в <code>d[0..m-1]</code>, как <code>sort</code> ги подрежда и кога ред 48 активира <code>startIdx = 1</code>. Кликване върху ред от таблицата прехвърля симулацията директно на тази стъпка.
+                        </p>
+                    </div>
+
+                    <!-- 4 Таба за трасировчика -->
+                    <div id="tracerTabs" class="flex flex-wrap gap-2 p-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                        <button type="button" onclick="selectTracerTab(0)" id="tracer-tab-0" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Таб 1 &bull; Официален пример</span>
+                            40201201015101040
+                        </button>
+                        <button type="button" onclick="selectTracerTab(1)" id="tracer-tab-1" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Таб 2 ★ &bull; Водещи нули</span>
+                            Вход: 202033 &rarr; 2233
+                        </button>
+                        <button type="button" onclick="selectTracerTab(2)" id="tracer-tab-2" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Таб 3 &bull; Равни тегла</span>
+                            Вход: 73300000000
+                        </button>
+                        <button type="button" onclick="selectTracerTab(3)" id="tracer-tab-3" class="tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Таб 4 &bull; Базов тест</span>
+                            Вход: 553333 &rarr; 553333
+                        </button>
+                    </div>
+
+                    <!-- Панели за 4-те симулации -->
+                    <div id="trace-panel-0" class="trace-panel"></div>
+                    <div id="trace-panel-1" class="trace-panel hidden"></div>
+                    <div id="trace-panel-2" class="trace-panel hidden"></div>
+                    <div id="trace-panel-3" class="trace-panel hidden"></div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ВЪПРОСА)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Мини тест за самопроверка (5 задачи)</h2>
+                                <p class="text-sm text-slate-500">Проверете разбирането си върху формулата за тегло, компаратора и водещите нули.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-bold text-indigo-700">
+                                Резултат: 0 / 5 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                                &#8634; Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-6"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: НАВИГАЦИЯ, ЛАБОРАТОРИЯ, 4 ТРАСИРОВЧИКА И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ДЕТЕРМИНИСТИЧЕН SCROLLSPY
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-problem';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 165) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                } else {
+                    link.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('DOMContentLoaded', handleScroll);
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           2. СИНТАКТИЧНО ОЦВЕТЯВАНЕ И ТОЧНИЯТ 59-РЕДОВ КОД НА digits.cpp
+        --------------------------------------------------------- */
+        const DIGITS_CPP_LINES = [
+            '#include <iostream>',
+            '#include <string>',
+            '#include <algorithm>',
+            'using namespace std;',
+            '',
+            'struct Digit {',
+            '    int dig;',
+            '    int cnt;',
+            '    int weight;',
+            '};',
+            '',
+            'Digit d[10];',
+            'int cnt[10];',
+            '',
+            'bool cmp(const Digit& a, const Digit& b) {',
+            '    if (a.weight != b.weight) {',
+            '        return a.weight < b.weight;',
+            '    }',
+            '    return a.dig > b.dig;',
+            '}',
+            '',
+            'int main() {',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    string N;',
+            '    cin >> N;',
+            '',
+            '    for (int i = 0; i < (int)N.size(); i++) {',
+            '        cnt[N[i] - \'0\']++;',
+            '    }',
+            '',
+            '    int m = 0;',
+            '    for (int i = 0; i < 10; i++) {',
+            '        if (cnt[i] > 0) {',
+            '            d[m].dig = i;',
+            '            d[m].cnt = cnt[i];',
+            '            d[m].weight = cnt[i] * (i + 1);',
+            '            m++;',
+            '        }',
+            '    }',
+            '',
+            '    sort(d, d + m, cmp);',
+            '',
+            '    // Ако цифрата 0 е с най-малко тегло, пропускаме водещите нули',
+            '    int startIdx = 0;',
+            '    if (d[0].dig == 0) {',
+            '        startIdx = 1;',
+            '    }',
+            '',
+            '    for (int i = startIdx; i < m; i++) {',
+            '        for (int j = 0; j < d[i].cnt; j++) {',
+            '            cout << d[i].dig;',
+            '        }',
+            '    }',
+            '    cout << \'\\n\';',
+            '',
+            '    return 0;',
+            '}'
+        ];
+
+        const rawCodeStore = {};
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function highlightCppLine(rawLine) {
+            let codePart = rawLine;
+            let commentPart = '';
+            let inQuotes = false;
+            let quoteChar = '';
+            for (let i = 0; i < rawLine.length; i++) {
+                const ch = rawLine[i];
+                if ((ch === '"' || ch === "'") && (i === 0 || rawLine[i - 1] !== '\\')) {
+                    if (!inQuotes) {
+                        inQuotes = true;
+                        quoteChar = ch;
+                    } else if (ch === quoteChar) {
+                        inQuotes = false;
+                    }
+                }
+                if (!inQuotes && ch === '/' && rawLine[i + 1] === '/') {
+                    codePart = rawLine.slice(0, i);
+                    commentPart = rawLine.slice(i);
+                    break;
+                }
+            }
+
+            const literals = [];
+            codePart = codePart.replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g, (match) => {
+                literals.push(escapeHtml(match));
+                return `___LIT_${literals.length - 1}___`;
+            });
+
+            if (/^\s*#/.test(codePart)) {
+                let escapedDir = escapeHtml(codePart);
+                escapedDir = escapedDir.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+                const comHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+                return `<span class="code-kw">${escapedDir}</span>${comHtml}`;
+            }
+
+            let html = escapeHtml(codePart);
+
+            html = html.replace(/\b(struct|int|bool|const|return|if|else|for|while|using|namespace|std|NULL|false|true)\b/g, '<span class="code-kw">$1</span>');
+            html = html.replace(/\b(Digit|string|ios_base|cin|cout|sort)\b/g, '<span class="code-type">$1</span>');
+            html = html.replace(/\b(\d+)\b/g, '<span class="code-num">$1</span>');
+            html = html.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+
+            const commentHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+            return html + commentHtml;
+        }
+
+        window.copyCodeById = function(codeKey, btnEl) {
+            const text = rawCodeStore[codeKey];
+            if (!text) return;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                const originalText = btnEl.innerHTML;
+                btnEl.innerHTML = '<span class="text-emerald-600 font-bold">&#10003; Копирано!</span>';
+                setTimeout(() => { btnEl.innerHTML = originalText; }, 1600);
+            } catch (err) {}
+            document.body.removeChild(tempArea);
+        };
+
+        function renderStaticCodeBlock(containerId, title, lines) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            rawCodeStore[containerId] = lines.join('\n');
+
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="flex font-mono text-xs sm:text-[13px] leading-6 hover:bg-slate-100/80">
+                    <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${idx + 1}</span>
+                    <pre class="pl-3 pr-4 overflow-x-auto whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between px-3.5 py-2 bg-slate-100 border-b border-slate-200 gap-2">
+                    <span class="text-xs font-mono font-semibold text-slate-600 truncate">${escapeHtml(title)}</span>
+                    <button type="button" onclick="copyCodeById('${containerId}', this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-sans font-semibold text-slate-600 transition">
+                        Копирай кода
+                    </button>
+                </div>
+                <div class="py-2 overflow-x-auto">${rowsHtml}</div>
+            `;
+        }
+
+        renderStaticCodeBlock('code-digits-solution', 'digits.cpp (Оптимизирано решение — 100 точки)', DIGITS_CPP_LINES);
+
+        /* ---------------------------------------------------------
+           3. СЕКЦИЯ 2: ИНТЕРАКТИВНА ЛАБОРАТОРИЯ ЗА ТЕГЛА И ГРУПИРАНЕ
+        --------------------------------------------------------- */
+        const digitPalette = [
+            { bg: 'bg-amber-100', border: 'border-amber-400', text: 'text-amber-900', bar: 'bg-amber-500' },
+            { bg: 'bg-rose-100', border: 'border-rose-400', text: 'text-rose-900', bar: 'bg-rose-500' },
+            { bg: 'bg-sky-100', border: 'border-sky-400', text: 'text-sky-900', bar: 'bg-sky-500' },
+            { bg: 'bg-emerald-100', border: 'border-emerald-400', text: 'text-emerald-900', bar: 'bg-emerald-500' },
+            { bg: 'bg-teal-100', border: 'border-teal-400', text: 'text-teal-900', bar: 'bg-teal-500' },
+            { bg: 'bg-violet-100', border: 'border-violet-400', text: 'text-violet-900', bar: 'bg-violet-500' },
+            { bg: 'bg-pink-100', border: 'border-pink-400', text: 'text-pink-900', bar: 'bg-pink-500' },
+            { bg: 'bg-indigo-100', border: 'border-indigo-400', text: 'text-indigo-900', bar: 'bg-indigo-600' },
+            { bg: 'bg-cyan-100', border: 'border-cyan-400', text: 'text-cyan-900', bar: 'bg-cyan-600' },
+            { bg: 'bg-orange-100', border: 'border-orange-400', text: 'text-orange-900', bar: 'bg-orange-500' }
+        ];
+
+        const visualPresets = [
+            {
+                numStr: '40201201015101040',
+                note: 'Официалният пример от ЗМП Варна 2009: цифрите 5 и 2 имат тегло 6 (5 > 2, затова 5 е първа), седемте нули имат тегло 7 и попадат безопасно във вътрешността на числото, а 4 и 1 имат тегло 10 (4 > 1).'
+            },
+            {
+                numStr: '207035027335035',
+                note: 'Скритият състезателен капан (Test4)! Тук цифрата 0 се среща 4 пъти и има строго най-малко тегло w = 4 (следвана от 2 с w=6, 7 с w=16, 3 с w=16 и 5 с w=18). След sort нулата застава в d[0], затова проверката if (d[0].dig == 0) задава startIdx = 1 и пропуска водещите нули!'
+            },
+            {
+                numStr: '7330000000011111',
+                note: 'Тройно равенство с участието на нула: цифрите 7 (1×8=8), 3 (2×4=8) и 0 (8×1=8) имат еднакво най-малко тегло w = 8! Вторият критерий a.dig > b.dig ги подрежда като 7, 3, 0. Понеже d[0].dig е 7 (не е 0), startIdx остава 0 и всички нули се запазват!'
+            },
+            {
+                numStr: '553333',
+                note: 'Примерът от текста на условието: цифрата 5 се среща 2 пъти с тегло 2 × (5 + 1) = 12, а цифрата 3 се среща 4 пъти с тегло 4 × (3 + 1) = 16. Тъй като 12 < 16, петиците застават отляво.'
+            }
+        ];
+
+        let activePresetIdx = 0;
+
+        window.loadScenarioAndScroll = function(idx) {
+            selectVisualPreset(idx);
+            const sec = document.getElementById('sec-visual');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.selectVisualPreset = function(idx) {
+            activePresetIdx = idx;
+            const inputEl = document.getElementById('customNumberInput');
+            const warnEl = document.getElementById('customInputWarning');
+            inputEl.value = visualPresets[idx].numStr;
+            warnEl.classList.add('hidden');
+            renderVisualLab(visualPresets[idx].numStr, visualPresets[idx].note);
+        };
+
+        window.applyCustomNumber = function() {
+            const inputEl = document.getElementById('customNumberInput');
+            const warnEl = document.getElementById('customInputWarning');
+            const raw = (inputEl.value || '').trim();
+
+            if (!/^\d+$/.test(raw)) {
+                warnEl.textContent = 'Моля, въведете само десетични цифри от 0 до 9 (без интервали и букви).';
+                warnEl.classList.remove('hidden');
+                return;
+            }
+            if (!/[1-9]/.test(raw)) {
+                warnEl.textContent = 'По условие N > 100 — числото трябва да съдържа поне една ненулева цифра (1..9)!';
+                warnEl.classList.remove('hidden');
+                return;
+            }
+            if (raw.length < 2) {
+                warnEl.textContent = 'Въведете поне 2–3 цифри, за да наблюдавате групирането и сортирането.';
+                warnEl.classList.remove('hidden');
+                return;
+            }
+
+            warnEl.classList.add('hidden');
+            activePresetIdx = -1;
+            renderVisualLab(raw, 'Потребителски тест: проверете изчислените тегла cnt × (dig + 1), реда след cmp и дали d[0].dig == 0 активира startIdx = 1.');
+        };
+
+        document.getElementById('customNumberInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                applyCustomNumber();
+            }
+        });
+
+        function renderVisualLab(numStr, noteText) {
+            // Стил на бутоните за готови сценарии
+            for (let i = 0; i < visualPresets.length; i++) {
+                const btn = document.getElementById(`vis-preset-${i}`);
+                if (i === activePresetIdx) {
+                    btn.className = 'p-3 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left shadow-sm transition';
+                } else {
+                    btn.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-left transition';
+                }
+            }
+
+            // 1. Честотен масив cnt[0..9]
+            const cnt = Array(10).fill(0);
+            for (let i = 0; i < numStr.length; i++) {
+                cnt[numStr.charCodeAt(i) - 48]++;
+            }
+
+            // 2. Филтриране в масив d[0..m-1]
+            const unsortedD = [];
+            for (let i = 0; i < 10; i++) {
+                if (cnt[i] > 0) {
+                    unsortedD.push({
+                        dig: i,
+                        cnt: cnt[i],
+                        weight: cnt[i] * (i + 1)
+                    });
+                }
+            }
+
+            // 3. Сортиране с cmp
+            const sortedD = [...unsortedD].sort((a, b) => {
+                if (a.weight !== b.weight) return a.weight - b.weight;
+                return b.dig - a.dig;
+            });
+
+            const leadingZeroSkipped = sortedD.length > 0 && sortedD[0].dig === 0;
+            const startIdx = leadingZeroSkipped ? 1 : 0;
+            const maxWeight = Math.max(...unsortedD.map(x => x.weight), 1);
+
+            // Чипове на входните символи
+            const charsHtml = numStr.split('').map(ch => {
+                const dVal = Number(ch);
+                const pal = digitPalette[dVal];
+                return `<span class="w-7 h-8 rounded-lg border ${pal.bg} ${pal.border} ${pal.text} font-mono text-xs sm:text-sm font-bold inline-flex items-center justify-center shadow-sm">${ch}</span>`;
+            }).join('');
+
+            // Честотна лента cnt[0..9]
+            const cntBoxesHtml = cnt.map((cVal, dig) => {
+                const active = cVal > 0;
+                const pal = digitPalette[dig];
+                return `
+                    <div class="p-2 rounded-xl border text-center font-mono ${active ? `${pal.bg} ${pal.border} ${pal.text}` : 'bg-slate-50 border-slate-200 text-slate-400 opacity-65'}">
+                        <div class="text-[10px] font-semibold">cnt[${dig}]</div>
+                        <div class="text-sm font-extrabold mt-0.5">${cVal}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Карти на филтрираните структури преди sort + стълб за weight
+            const filteredCardsHtml = unsortedD.map((item, idx) => {
+                const pal = digitPalette[item.dig];
+                const pct = Math.max(14, Math.round((item.weight / maxWeight) * 100));
+                return `
+                    <div class="p-3.5 rounded-xl bg-white border-2 ${pal.border} space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between font-mono text-xs">
+                            <span class="font-bold text-slate-500">d[${idx}]</span>
+                            <span class="px-2 py-0.5 rounded ${pal.bg} ${pal.text} font-extrabold">цифра '${item.dig}'</span>
+                        </div>
+                        <div class="text-xs font-mono text-slate-700 space-y-0.5">
+                            <div>cnt = <strong>${item.cnt}</strong></div>
+                            <div>weight = ${item.cnt} &middot; (${item.dig} + 1) = <strong class="text-indigo-700 text-sm">${item.weight}</strong></div>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div style="width: ${pct}%;" class="h-full ${pal.bar} rounded-full"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Сортирани капсули след sort(d, d + m, cmp)
+            const sortedCapsulesHtml = sortedD.map((item, idx) => {
+                const isSkippedZero = idx === 0 && leadingZeroSkipped;
+                const pal = digitPalette[item.dig];
+                const groupStr = String(item.dig).repeat(item.cnt);
+
+                if (isSkippedZero) {
+                    return `
+                        <div class="p-3.5 rounded-xl bg-rose-50 border-2 border-rose-400 space-y-1.5 relative">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-mono text-xs font-bold text-rose-800">d[0] (w = ${item.weight})</span>
+                                <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Пропуснати водещи нули (startIdx = 1)</span>
+                            </div>
+                            <div class="font-mono text-sm font-extrabold text-rose-700 line-through tracking-wider break-all">${groupStr}</div>
+                            <div class="text-[11px] text-rose-700">d[0].dig == 0 &rarr; прескача се!</div>
+                        </div>
+                    `;
+                }
+
+                let tieReason = '';
+                if (idx > 0 && sortedD[idx - 1].weight === item.weight) {
+                    tieReason = `Равно w=${item.weight} (${sortedD[idx - 1].dig} > ${item.dig})`;
+                } else if (idx + 1 < sortedD.length && sortedD[idx + 1].weight === item.weight) {
+                    tieReason = `Равно w=${item.weight} (${item.dig} > ${sortedD[idx + 1].dig})`;
+                } else {
+                    tieReason = `Тегло w = ${item.weight}`;
+                }
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-white border-2 ${pal.border} space-y-1.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-mono text-xs font-bold text-slate-600">d[${idx}]</span>
+                            <span class="px-2 py-0.5 rounded ${pal.bg} ${pal.text} text-[10px] font-mono font-bold">${escapeHtml(tieReason)}</span>
+                        </div>
+                        <div class="font-mono text-sm font-extrabold text-slate-900 tracking-wider break-all">${groupStr}</div>
+                        <div class="text-[11px] text-slate-500">Цифра '${item.dig}' &times; ${item.cnt} пъти</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Финален цветен изход
+            const finalColoredOutput = sortedD.slice(startIdx).map(item => {
+                const pal = digitPalette[item.dig];
+                return `<span class="px-1.5 py-0.5 rounded ${pal.bg} ${pal.text} border ${pal.border}">${String(item.dig).repeat(item.cnt)}</span>`;
+            }).join('<span class="text-slate-400 mx-0.5">&middot;</span>');
+
+            const plainFinalOutput = sortedD.slice(startIdx).map(item => String(item.dig).repeat(item.cnt)).join('');
+
+            const stageEl = document.getElementById('visualLabStage');
+            stageEl.innerHTML = `
+                <!-- Стъпка 1: Символи на N и честотен масив cnt[0..9] -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Стъпка 1: Обхождане на <code>string N</code> (${numStr.length} цифри) и попълване на <code>cnt[0..9]</code></span>
+                        <span class="text-xs font-mono text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-200">m = ${unsortedD.length} различни цифри</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        ${charsHtml}
+                    </div>
+                    <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                        ${cntBoxesHtml}
+                    </div>
+                </div>
+
+                <!-- Стъпка 2: Филтрирани структури d[0..m-1] преди sort -->
+                <div class="space-y-3 pt-2 border-t border-slate-200">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Стъпка 2: Създадени структури <code>Digit d[0..${unsortedD.length - 1}]</code> само за <code>cnt[i] &gt; 0</code></div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${filteredCardsHtml}
+                    </div>
+                </div>
+
+                <!-- Стъпка 3: След sort(d, d + m, cmp) и обработка на водещи нули -->
+                <div class="space-y-3 pt-2 border-t border-slate-200">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Стъпка 3: След <code>sort(d, d + m, cmp)</code> и проверка <code>d[0].dig == 0</code></span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${leadingZeroSkipped ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+                            startIdx = ${startIdx} (${leadingZeroSkipped ? 'водещите нули в d[0] се пропускат!' : 'няма водещи нули'})
+                        </span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${sortedCapsulesHtml}
+                    </div>
+                </div>
+
+                <!-- Финален резултат -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
+                        <span>Финален изход на програмата (<code>cout</code>):</span>
+                        <span class="font-mono text-emerald-400">Дължина: ${plainFinalOutput.length} цифри</span>
+                    </div>
+                    <div class="font-mono text-base sm:text-xl font-extrabold text-emerald-400 tracking-wider break-all">
+                        ${plainFinalOutput}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 font-mono text-xs pt-1">
+                        <span class="text-slate-400 mr-1">Групи:</span> ${finalColoredOutput}
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    <strong>Анализ на сценария:</strong> ${escapeHtml(noteText)}
+                </div>
+            `;
+        }
+
+        selectVisualPreset(0);
+
+        /* ---------------------------------------------------------
+           4. СЕКЦИЯ 6: 4 ПОСТЪПКОВИ ТРАСИРОВЧИКА ВЪРХУ 59-РЕДОВИЯ КОД
+        --------------------------------------------------------- */
+        function makeCntArray(pairs) {
+            const arr = Array(10).fill(0);
+            pairs.forEach(([idx, val]) => { arr[idx] = val; });
+            return arr;
+        }
+
+        const traceExamples = [
+            // ТАБ 1: Официалният пример
+            {
+                id: 'tr1',
+                panelId: 'trace-panel-0',
+                badge: 'Таб 1 • Официален пример от ЗМП Варна 2009',
+                title: 'Трасиране на N = "40201201015101040" → Изход: 52200000004411111',
+                goal: 'Проследяваме преброяването на 17-те символа, филтрирането до m = 5 структури, двете равенства по тегло (6 == 6 за 5 и 2; 10 == 10 за 4 и 1) и запазването на седемте нули в средата.',
+                stdinText: '40201201015101040',
+                code: DIGITS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 27,
+                        action: 'Прочита се входният низ N = "40201201015101040" (17 символа).',
+                        explanation: 'На ред 27 cin >> N; записва 17-цифреното число като текст. Глобалният масив cnt[0..9] е занулен.',
+                        scalars: [{ k: 'N.size()', v: '17', changed: true }, { k: 'm', v: '—' }, { k: 'startIdx', v: '—' }],
+                        cnt: makeCntArray([]),
+                        cntChanged: [],
+                        items: [],
+                        memText: 'N = "40201201015101040", cnt = [0..0]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 30,
+                        action: 'Цикълът на редове 29–31 преброява всяка цифра чрез cnt[N[i] - \'0\']++.',
+                        explanation: 'След обхождане на всички 17 символа имаме: седем 0-ли, пет 1-ци, две 2-ки, две 4-ки и една 5-ица.',
+                        scalars: [{ k: 'N.size()', v: '17' }, { k: 'i', v: '0..16', changed: true }, { k: 'm', v: '—' }],
+                        cnt: makeCntArray([[0, 7], [1, 5], [2, 2], [4, 2], [5, 1]]),
+                        cntChanged: [0, 1, 2, 4, 5],
+                        items: [],
+                        memText: 'cnt[0]=7, cnt[1]=5, cnt[2]=2, cnt[4]=2, cnt[5]=1',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 38,
+                        action: 'Редове 33–41: Филтрират се само срещаните цифри (cnt[i] > 0) в d[0..4] (m = 5).',
+                        explanation: 'Пресмята се weight = cnt[i] * (i + 1): за 0 → 7*1=7; за 1 → 5*2=10; за 2 → 2*3=6; за 4 → 2*5=10; за 5 → 1*6=6.',
+                        scalars: [{ k: 'm', v: '5', changed: true }, { k: 'startIdx', v: '—' }],
+                        cnt: makeCntArray([[0, 7], [1, 5], [2, 2], [4, 2], [5, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 7, weight: 7, status: 'changed' },
+                            { label: 'd[1]', dig: 1, cnt: 5, weight: 10, status: 'changed' },
+                            { label: 'd[2]', dig: 2, cnt: 2, weight: 6, status: 'changed' },
+                            { label: 'd[3]', dig: 4, cnt: 2, weight: 10, status: 'changed' },
+                            { label: 'd[4]', dig: 5, cnt: 1, weight: 6, status: 'changed' }
+                        ],
+                        memText: 'm = 5: {0,7,7}, {1,5,10}, {2,2,6}, {4,2,10}, {5,1,6}',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 43,
+                        action: 'Изпълнява се sort(d, d + m, cmp); — сортиране на 5-те структури.',
+                        explanation: 'Тегло 6 е най-малко (5 е преди 2, понеже 5 > 2). Следва 0 с тегло 7, а накрая тегло 10 (4 е преди 1, понеже 4 > 1).',
+                        scalars: [{ k: 'm', v: '5' }, { k: 'startIdx', v: '—' }],
+                        cnt: makeCntArray([[0, 7], [1, 5], [2, 2], [4, 2], [5, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 5, cnt: 1, weight: 6, status: 'changed', badge: 'w=6 (5>2)' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'changed', badge: 'w=6' },
+                            { label: 'd[2]', dig: 0, cnt: 7, weight: 7, status: 'changed', badge: 'w=7' },
+                            { label: 'd[3]', dig: 4, cnt: 2, weight: 10, status: 'changed', badge: 'w=10 (4>1)' },
+                            { label: 'd[4]', dig: 1, cnt: 5, weight: 10, status: 'changed', badge: 'w=10' }
+                        ],
+                        memText: 'След sort: [{5,1,6}, {2,2,6}, {0,7,7}, {4,2,10}, {1,5,10}]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 5, line: 47,
+                        action: 'Проверка за водещи нули: if (d[0].dig == 0) → 5 == 0 е FALSE.',
+                        explanation: 'Най-лявата цифра е 5 (не е 0), затова не влизаме в if блока и startIdx остава 0.',
+                        scalars: [{ k: 'm', v: '5' }, { k: 'startIdx', v: '0', changed: true }, { k: 'd[0].dig', v: '5' }],
+                        cnt: makeCntArray([[0, 7], [1, 5], [2, 2], [4, 2], [5, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 5, cnt: 1, weight: 6, status: 'current', badge: 'dig=5 != 0' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'normal' },
+                            { label: 'd[2]', dig: 0, cnt: 7, weight: 7, status: 'normal' },
+                            { label: 'd[3]', dig: 4, cnt: 2, weight: 10, status: 'normal' },
+                            { label: 'd[4]', dig: 1, cnt: 5, weight: 10, status: 'normal' }
+                        ],
+                        memText: 'd[0].dig == 5 → startIdx = 0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 6, line: 53,
+                        action: 'Вложеният цикъл (редове 51–55) печата последователно всички групи от i = 0 до 4.',
+                        explanation: 'Извеждат се: една 5-ица, две 2-ки, седем 0-ли, две 4-ки и пет 1-ци → 52200000004411111.',
+                        scalars: [{ k: 'm', v: '5' }, { k: 'startIdx', v: '0' }, { k: 'i', v: '0..4', changed: true }],
+                        cnt: makeCntArray([[0, 7], [1, 5], [2, 2], [4, 2], [5, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 5, cnt: 1, weight: 6, status: 'selected', badge: '5' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'selected', badge: '22' },
+                            { label: 'd[2]', dig: 0, cnt: 7, weight: 7, status: 'selected', badge: '0000000' },
+                            { label: 'd[3]', dig: 4, cnt: 2, weight: 10, status: 'selected', badge: '44' },
+                            { label: 'd[4]', dig: 1, cnt: 5, weight: 10, status: 'selected', badge: '11111' }
+                        ],
+                        memText: 'Отпечатани групи d[0]..d[4]',
+                        console: '52200000004411111'
+                    }
+                ]
+            },
+
+            // ТАБ 2: Капанът с водещи нули (202033 -> 2233)
+            {
+                id: 'tr2',
+                panelId: 'trace-panel-1',
+                badge: 'Таб 2 ★ • Капанът с водещи нули',
+                title: 'Трасиране на N = "202033" → Пропускане на d[0] и изход: 2233',
+                goal: 'В числото "202033" нулата се среща 2 пъти и има тегло 2, двойката има тегло 6, а тройката — тегло 8. Виждаме как d[0].dig == 0 активира ред 48 (startIdx = 1) и спасява решението от водещи нули!',
+                stdinText: '202033',
+                code: DIGITS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 27,
+                        action: 'Прочита се входният низ N = "202033".',
+                        explanation: 'Шестцифрено число, съдържащо цифрите 0, 2 и 3.',
+                        scalars: [{ k: 'N.size()', v: '6', changed: true }, { k: 'm', v: '—' }, { k: 'startIdx', v: '—' }],
+                        cnt: makeCntArray([]),
+                        cntChanged: [],
+                        items: [],
+                        memText: 'N = "202033"',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 30,
+                        action: 'Преброяване на честотите: cnt[0] = 2, cnt[2] = 2, cnt[3] = 2.',
+                        explanation: 'Всяка от цифрите 0, 2 и 3 се среща по 2 пъти.',
+                        scalars: [{ k: 'N.size()', v: '6' }, { k: 'i', v: '0..5', changed: true }],
+                        cnt: makeCntArray([[0, 2], [2, 2], [3, 2]]),
+                        cntChanged: [0, 2, 3],
+                        items: [],
+                        memText: 'cnt[0]=2, cnt[2]=2, cnt[3]=2',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 38,
+                        action: 'Създават се m = 3 структури в d[0..2] с техните тегла.',
+                        explanation: 'd[0] = {dig:0, cnt:2, weight:2*1=2}; d[1] = {dig:2, cnt:2, weight:2*3=6}; d[2] = {dig:3, cnt:2, weight:2*4=8}.',
+                        scalars: [{ k: 'm', v: '3', changed: true }, { k: 'startIdx', v: '—' }],
+                        cnt: makeCntArray([[0, 2], [2, 2], [3, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 2, weight: 2, status: 'changed', badge: 'w = 2' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'changed', badge: 'w = 6' },
+                            { label: 'd[2]', dig: 3, cnt: 2, weight: 8, status: 'changed', badge: 'w = 8' }
+                        ],
+                        memText: 'm = 3: {0,2,2}, {2,2,6}, {3,2,8}',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 43,
+                        action: 'Сортиране с cmp: теглата 2 < 6 < 8 поставят нулата най-отпред в d[0]!',
+                        explanation: 'Понеже 2 е строго най-малкото тегло, d[0] е групата от две нули {dig: 0, cnt: 2, weight: 2}.',
+                        scalars: [{ k: 'm', v: '3' }, { k: 'startIdx', v: '—' }],
+                        cnt: makeCntArray([[0, 2], [2, 2], [3, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 2, weight: 2, status: 'current', badge: 'най-малко w=2!' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'normal', badge: 'w = 6' },
+                            { label: 'd[2]', dig: 3, cnt: 2, weight: 8, status: 'normal', badge: 'w = 8' }
+                        ],
+                        memText: 'След sort: d[0] е цифрата 0!',
+                        console: ''
+                    },
+                    {
+                        stepNum: 5, line: 47,
+                        action: 'Проверка if (d[0].dig == 0) → 0 == 0 е TRUE!',
+                        explanation: 'Засичаме, че числото би започнало с водещи нули ("002233"), и влизаме в тялото на if.',
+                        scalars: [{ k: 'm', v: '3' }, { k: 'startIdx', v: '0' }, { k: 'd[0].dig == 0', v: 'true ★', changed: true }],
+                        cnt: makeCntArray([[0, 2], [2, 2], [3, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 2, weight: 2, status: 'current', badge: 'dig == 0 ✓' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'normal' },
+                            { label: 'd[2]', dig: 3, cnt: 2, weight: 8, status: 'normal' }
+                        ],
+                        memText: 'd[0].dig == 0 е истина!',
+                        console: ''
+                    },
+                    {
+                        stepNum: 6, line: 48,
+                        action: 'Изпълнява се startIdx = 1; — групата d[0] ще бъде прескочена!',
+                        explanation: 'Началото на цикъла за печат се измества от индекс 0 на индекс 1.',
+                        scalars: [{ k: 'm', v: '3' }, { k: 'startIdx', v: '1', changed: true }],
+                        cnt: makeCntArray([[0, 2], [2, 2], [3, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 2, weight: 2, status: 'skipped', badge: '✕ прескочен' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'normal', badge: 'старт оттук' },
+                            { label: 'd[2]', dig: 3, cnt: 2, weight: 8, status: 'normal' }
+                        ],
+                        memText: 'startIdx става 1',
+                        console: ''
+                    },
+                    {
+                        stepNum: 7, line: 53,
+                        action: 'Печат от i = startIdx (1) до m - 1 (2): извежда се "2233".',
+                        explanation: 'Отпечатват се само d[1] ("22") и d[2] ("33"). Получаваме валидното цяло число 2233 без водещи нули!',
+                        scalars: [{ k: 'm', v: '3' }, { k: 'startIdx', v: '1' }, { k: 'i', v: '1..2', changed: true }],
+                        cnt: makeCntArray([[0, 2], [2, 2], [3, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 2, weight: 2, status: 'skipped', badge: '✕ пропуснат' },
+                            { label: 'd[1]', dig: 2, cnt: 2, weight: 6, status: 'selected', badge: '22' },
+                            { label: 'd[2]', dig: 3, cnt: 2, weight: 8, status: 'selected', badge: '33' }
+                        ],
+                        memText: 'Изход без водещи нули: 2233',
+                        console: '2233'
+                    }
+                ]
+            },
+
+            // ТАБ 3: Равни тегла с нула (73300000000)
+            {
+                id: 'tr3',
+                panelId: 'trace-panel-2',
+                badge: 'Таб 3 • Равно най-малко тегло с нула',
+                title: 'Трасиране на N = "73300000000" → Всички имат w = 8 → Изход: 73300000000',
+                goal: 'Осем нули (w = 8), две тройки (w = 8) и една седмица (w = 8). Виждаме как вторият критерий a.dig > b.dig поставя 7 и 3 пред 0, при което нулите НЕ са водещи и се запазват изцяло!',
+                stdinText: '73300000000',
+                code: DIGITS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 30,
+                        action: 'Прочита се N = "73300000000" и се броят честотите: cnt[0]=8, cnt[3]=2, cnt[7]=1.',
+                        explanation: 'Общо 11 цифри: осем нули, две тройки и една седмица.',
+                        scalars: [{ k: 'N.size()', v: '11', changed: true }, { k: 'm', v: '—' }],
+                        cnt: makeCntArray([[0, 8], [3, 2], [7, 1]]),
+                        cntChanged: [0, 3, 7],
+                        items: [],
+                        memText: 'cnt[0]=8, cnt[3]=2, cnt[7]=1',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 38,
+                        action: 'Филтриране в d[0..2] (m = 3): и трите цифри получават ЕДНАКВО тегло weight = 8!',
+                        explanation: 'За 0: 8*(0+1)=8; за 3: 2*(3+1)=8; за 7: 1*(7+1)=8.',
+                        scalars: [{ k: 'm', v: '3', changed: true }],
+                        cnt: makeCntArray([[0, 8], [3, 2], [7, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 0, cnt: 8, weight: 8, status: 'changed', badge: 'w = 8' },
+                            { label: 'd[1]', dig: 3, cnt: 2, weight: 8, status: 'changed', badge: 'w = 8' },
+                            { label: 'd[2]', dig: 7, cnt: 1, weight: 8, status: 'changed', badge: 'w = 8' }
+                        ],
+                        memText: 'Всички 3 структури имат weight = 8',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 19,
+                        action: 'В cmp(a, b): понеже a.weight == b.weight (8 == 8), решава ред 19: return a.dig > b.dig;',
+                        explanation: 'По-голямата цифра застава по-напред: 7 > 3 > 0!',
+                        scalars: [{ k: 'm', v: '3' }, { k: '8 != 8', v: 'false → a.dig > b.dig', changed: true }],
+                        cnt: makeCntArray([[0, 8], [3, 2], [7, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 7, cnt: 1, weight: 8, status: 'current', badge: '7 > 3 > 0' },
+                            { label: 'd[1]', dig: 3, cnt: 2, weight: 8, status: 'current', badge: 'средна' },
+                            { label: 'd[2]', dig: 0, cnt: 8, weight: 8, status: 'current', badge: 'отива отзад' }
+                        ],
+                        memText: 'След sort: d[0]=7, d[1]=3, d[2]=0',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 47,
+                        action: 'Проверка if (d[0].dig == 0) → 7 == 0 е FALSE (startIdx остава 0).',
+                        explanation: 'Първа е цифрата 7, така че нулите са в края на числото и НЕ са водещи!',
+                        scalars: [{ k: 'm', v: '3' }, { k: 'startIdx', v: '0', changed: true }],
+                        cnt: makeCntArray([[0, 8], [3, 2], [7, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 7, cnt: 1, weight: 8, status: 'selected', badge: 'd[0].dig = 7' },
+                            { label: 'd[1]', dig: 3, cnt: 2, weight: 8, status: 'normal' },
+                            { label: 'd[2]', dig: 0, cnt: 8, weight: 8, status: 'normal' }
+                        ],
+                        memText: 'startIdx = 0 (нулите се запазват)',
+                        console: ''
+                    },
+                    {
+                        stepNum: 5, line: 53,
+                        action: 'Отпечатват се всички групи от i = 0 до 2: "73300000000".',
+                        explanation: 'На конзолата се извежда 73300000000.',
+                        scalars: [{ k: 'm', v: '3' }, { k: 'startIdx', v: '0' }, { k: 'i', v: '0..2', changed: true }],
+                        cnt: makeCntArray([[0, 8], [3, 2], [7, 1]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 7, cnt: 1, weight: 8, status: 'selected', badge: '7' },
+                            { label: 'd[1]', dig: 3, cnt: 2, weight: 8, status: 'selected', badge: '33' },
+                            { label: 'd[2]', dig: 0, cnt: 8, weight: 8, status: 'selected', badge: '00000000' }
+                        ],
+                        memText: 'Финал: 73300000000',
+                        console: '73300000000'
+                    }
+                ]
+            },
+
+            // ТАБ 4: Примерът от текста на условието (553333)
+            {
+                id: 'tr4',
+                panelId: 'trace-panel-3',
+                badge: 'Таб 4 • Примерът от текста на условието',
+                title: 'Трасиране на N = "553333" → Изход: 553333',
+                goal: 'Кратък базов пример без нули: две петици (w = 12) и четири тройки (w = 16). Тъй като 12 < 16, петиците се поставят преди тройките.',
+                stdinText: '553333',
+                code: DIGITS_CPP_LINES,
+                steps: [
+                    {
+                        stepNum: 1, line: 30,
+                        action: 'Прочита се N = "553333" и се попълват cnt[3] = 4 и cnt[5] = 2.',
+                        explanation: 'Само две клетки в честотния масив са положителни.',
+                        scalars: [{ k: 'N.size()', v: '6', changed: true }, { k: 'm', v: '—' }],
+                        cnt: makeCntArray([[3, 4], [5, 2]]),
+                        cntChanged: [3, 5],
+                        items: [],
+                        memText: 'cnt[3]=4, cnt[5]=2',
+                        console: ''
+                    },
+                    {
+                        stepNum: 2, line: 38,
+                        action: 'Филтриране в d[0..1] (m = 2): d[0]={3, 4, 16}, d[1]={5, 2, 12}.',
+                        explanation: 'Цикълът по i = 0..9 среща първо 3 (тегло 4*4=16), а след това 5 (тегло 2*6=12).',
+                        scalars: [{ k: 'm', v: '2', changed: true }],
+                        cnt: makeCntArray([[3, 4], [5, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 3, cnt: 4, weight: 16, status: 'changed', badge: 'w = 16' },
+                            { label: 'd[1]', dig: 5, cnt: 2, weight: 12, status: 'changed', badge: 'w = 12' }
+                        ],
+                        memText: 'Преди sort: d[0]={3,4,16}, d[1]={5,2,12}',
+                        console: ''
+                    },
+                    {
+                        stepNum: 3, line: 43,
+                        action: 'sort(d, d + m, cmp) разменя двете структури, понеже 12 < 16.',
+                        explanation: 'Вече d[0] е {dig:5, cnt:2, weight:12}, а d[1] е {dig:3, cnt:4, weight:16}.',
+                        scalars: [{ k: 'm', v: '2' }],
+                        cnt: makeCntArray([[3, 4], [5, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 5, cnt: 2, weight: 12, status: 'changed', badge: '12 < 16 (1-ва)' },
+                            { label: 'd[1]', dig: 3, cnt: 4, weight: 16, status: 'changed', badge: '2-ра' }
+                        ],
+                        memText: 'След sort: [{5,2,12}, {3,4,16}]',
+                        console: ''
+                    },
+                    {
+                        stepNum: 4, line: 53,
+                        action: 'd[0].dig е 5 (!= 0), startIdx = 0 и се отпечатва "553333".',
+                        explanation: 'Двете петици и четирите тройки се извеждат на един ред.',
+                        scalars: [{ k: 'm', v: '2' }, { k: 'startIdx', v: '0', changed: true }],
+                        cnt: makeCntArray([[3, 4], [5, 2]]),
+                        cntChanged: [],
+                        items: [
+                            { label: 'd[0]', dig: 5, cnt: 2, weight: 12, status: 'selected', badge: '55' },
+                            { label: 'd[1]', dig: 3, cnt: 4, weight: 16, status: 'selected', badge: '3333' }
+                        ],
+                        memText: 'Финал: 553333',
+                        console: '553333'
+                    }
+                ]
+            }
+        ];
+
+        const tracerState = {};
+
+        window.selectTracerTab = function(tabIndex) {
+            for (let i = 0; i < traceExamples.length; i++) {
+                const panel = document.getElementById(`trace-panel-${i}`);
+                const btn = document.getElementById(`tracer-tab-${i}`);
+                if (i === tabIndex) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-indigo-600 text-white shadow-md';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            }
+        };
+
+        function getStatusClasses(status) {
+            if (status === 'selected') {
+                return 'border-emerald-500 bg-emerald-50/80 text-emerald-900';
+            }
+            if (status === 'skipped') {
+                return 'border-rose-300 bg-rose-50/70 text-rose-800 opacity-85';
+            }
+            if (status === 'current') {
+                return 'changed-field border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-400/40';
+            }
+            if (status === 'changed') {
+                return 'changed-field border-indigo-400 bg-indigo-50/70 text-slate-900';
+            }
+            return 'border-slate-200 bg-slate-50 text-slate-700';
+        }
+
+        function buildTraceExample(example) {
+            const root = document.getElementById(example.panelId);
+            if (!root) return;
+
+            tracerState[example.id] = 0;
+            rawCodeStore[example.id] = example.code.join('\n');
+
+            const codeLinesHtml = example.code.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="${example.id}-line-${lineNum}" class="trace-line flex font-mono text-xs sm:text-[13px] leading-5 sm:leading-6">
+                        <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${lineNum}</span>
+                        <pre class="pl-3 pr-4 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `;
+            }).join('');
+
+            const tableRowsHtml = example.steps.map((st, idx) => {
+                const outPreview = st.console ? st.console : '—';
+                return `
+                    <tr id="${example.id}-trow-${idx}" class="transition-colors hover:bg-slate-50 cursor-pointer" onclick="setTraceStep('${example.id}', ${idx})" title="Кликнете за директен преход към тази стъпка">
+                        <td class="py-2.5 px-3 font-mono font-bold text-indigo-600 whitespace-nowrap">Стъпка ${st.stepNum}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100">Ред ${st.line}</span></td>
+                        <td class="py-2.5 px-3 text-slate-700">${escapeHtml(st.action)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-700">${escapeHtml(st.memText)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs font-bold text-emerald-700 break-all">${escapeHtml(outPreview)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            root.innerHTML = `
+                <article class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                    <!-- Заглавна част -->
+                    <div class="p-6 border-b border-slate-200 bg-slate-50/70 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${escapeHtml(example.badge)}</span>
+                            <button type="button" onclick="copyCodeById('${example.id}', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                Копирай кода
+                            </button>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(example.title)}</h3>
+                        <p class="text-sm text-slate-600">${escapeHtml(example.goal)}</p>
+                    </div>
+
+                    <!-- Контролна лента -->
+                    <div class="px-4 sm:px-6 py-3.5 bg-indigo-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" id="${example.id}-prevBtn" onclick="changeTraceStep('${example.id}', -1)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                &larr; Предишна стъпка
+                            </button>
+                            <button type="button" id="${example.id}-nextBtn" onclick="changeTraceStep('${example.id}', 1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                Следваща стъпка &rarr;
+                            </button>
+                            <button type="button" onclick="setTraceStep('${example.id}', 0)" class="px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-medium text-slate-700 transition">
+                                &#8634; Нулиране
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 text-xs font-mono">
+                            <span id="${example.id}-stepIndicator" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold text-indigo-700">
+                                Стъпка 1 от ${example.steps.length}
+                            </span>
+                            <span id="${example.id}-lineIndicator" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
+                                Ред: 1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ляво: 59-редов C++ код | Дясно: Памет (cnt[], d[]) и Конзола -->
+                    <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <div class="lg:col-span-6 bg-slate-50/50 overflow-x-auto">
+                            <div class="px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs font-mono text-slate-500">
+                                <span>digits.cpp (59 реда)</span>
+                                <span class="text-amber-600 font-semibold">&#9679; Активен ред</span>
+                            </div>
+                            <div class="py-2.5 overflow-x-auto">${codeLinesHtml}</div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-5 space-y-5 flex flex-col justify-between bg-white">
+                            <div class="space-y-4">
+                                <!-- Обяснение -->
+                                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
+                                    <div id="${example.id}-actionTitle" class="text-xs font-mono font-bold uppercase text-amber-800"></div>
+                                    <p id="${example.id}-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+
+                                <!-- Скаларни променливи -->
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Променливи в паметта</div>
+                                    <div id="${example.id}-scalars" class="flex flex-wrap gap-2"></div>
+                                </div>
+
+                                <!-- Честотен масив cnt[0..9] -->
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Честотен масив <code>cnt[0..9]</code></div>
+                                    <div id="${example.id}-cntBoxes" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+                                </div>
+
+                                <!-- Масив от структури Digit d[0..m-1] -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Структури <code>Digit d[0..m-1]</code></h4>
+                                        <span class="text-[11px] text-slate-400">зелено = отпечатан &bull; червено = прескочен</span>
+                                    </div>
+                                    <div id="${example.id}-arrayBoxes" class="grid sm:grid-cols-2 gap-2.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- Вход (cin) и Изход (cout) -->
+                            <div class="grid sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-5 rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Вход (cin)</span>
+                                        <span class="text-amber-300">stdin</span>
+                                    </div>
+                                    <pre class="whitespace-pre-wrap break-all text-amber-300 pt-1 leading-5">${escapeHtml(example.stdinText)}</pre>
+                                </div>
+
+                                <div class="sm:col-span-7 rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Изход (cout)</span>
+                                        <span class="text-emerald-400">stdout</span>
+                                    </div>
+                                    <pre id="${example.id}-console" class="min-h-[2.8rem] whitespace-pre-wrap break-all text-emerald-400 text-sm sm:text-base font-bold pt-1"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Статична трасировъчна таблица -->
+                    <div class="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/40 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900">Пълна трасировъчна таблица</h4>
+                            <span class="text-xs text-slate-500">Кликнете върху ред за директен скок към стъпката.</span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-3 px-3 font-bold">Стъпка</th>
+                                        <th class="py-3 px-3 font-bold">Ред</th>
+                                        <th class="py-3 px-3 font-bold">Изпълнено действие</th>
+                                        <th class="py-3 px-3 font-bold">Състояние на паметта</th>
+                                        <th class="py-3 px-3 font-bold">Изход (cout)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    ${tableRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            updateTraceView(example.id);
+        }
+
+        function updateTraceView(exampleId) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            const stepIdx = tracerState[exampleId];
+            const step = example.steps[stepIdx];
+
+            document.getElementById(`${exampleId}-prevBtn`).disabled = (stepIdx === 0);
+            document.getElementById(`${exampleId}-nextBtn`).disabled = (stepIdx === example.steps.length - 1);
+            document.getElementById(`${exampleId}-stepIndicator`).textContent = `Стъпка ${step.stepNum} от ${example.steps.length}`;
+            document.getElementById(`${exampleId}-lineIndicator`).textContent = `Ред: ${step.line}`;
+
+            for (let i = 1; i <= example.code.length; i++) {
+                const lineEl = document.getElementById(`${exampleId}-line-${i}`);
+                if (lineEl) {
+                    if (i === step.line) {
+                        lineEl.classList.add('active-line');
+                    } else {
+                        lineEl.classList.remove('active-line');
+                    }
+                }
+            }
+
+            document.getElementById(`${exampleId}-actionTitle`).textContent = `Стъпка ${step.stepNum} (Ред ${step.line}): ${step.action}`;
+            document.getElementById(`${exampleId}-explanation`).textContent = step.explanation;
+
+            // Скалари
+            const scalarsEl = document.getElementById(`${exampleId}-scalars`);
+            scalarsEl.innerHTML = step.scalars.map(sc => `
+                <div class="px-3 py-1.5 rounded-xl border font-mono text-xs flex items-center gap-2 ${sc.changed ? 'changed-field bg-amber-50 border-amber-400 text-amber-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                    <span class="text-slate-400">${escapeHtml(sc.k)} =</span>
+                    <span class="font-bold text-indigo-600">${escapeHtml(sc.v)}</span>
+                </div>
+            `).join('');
+
+            // cnt[0..9]
+            const cntEl = document.getElementById(`${exampleId}-cntBoxes`);
+            cntEl.innerHTML = step.cnt.map((val, dig) => {
+                const isChanged = step.cntChanged && step.cntChanged.includes(dig);
+                const isPositive = val > 0;
+                return `
+                    <div class="p-1.5 rounded-lg border text-center font-mono ${isChanged ? 'changed-field bg-amber-50 border-amber-400 text-amber-900 font-bold' : (isPositive ? 'bg-indigo-50/70 border-indigo-200 text-indigo-900' : 'bg-slate-50 border-slate-200 text-slate-400')}">
+                        <div class="text-[10px]">[${dig}]</div>
+                        <div class="text-xs font-extrabold">${val}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Масив d[0..m-1]
+            const arrayEl = document.getElementById(`${exampleId}-arrayBoxes`);
+            if (!step.items || step.items.length === 0) {
+                arrayEl.innerHTML = `<div class="sm:col-span-2 p-3 rounded-xl border border-dashed border-slate-300 text-xs text-slate-400 font-mono text-center">Масивът d[] все още не е запълнен (m = 0)</div>`;
+            } else {
+                arrayEl.innerHTML = step.items.map(item => `
+                    <div class="p-3 rounded-xl border-2 transition space-y-1.5 ${getStatusClasses(item.status)}">
+                        <div class="flex items-center justify-between gap-1 border-b border-black/5 pb-1">
+                            <span class="font-mono text-xs font-bold">${escapeHtml(item.label)}</span>
+                            ${item.badge ? `<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-white/90">${escapeHtml(item.badge)}</span>` : ''}
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
+                            <div class="px-1.5 py-1 rounded bg-white/80 border border-black/5 text-center">
+                                <span class="block text-[9px] text-slate-400">.dig</span>
+                                <span class="font-bold">${item.dig}</span>
+                            </div>
+                            <div class="px-1.5 py-1 rounded bg-white/80 border border-black/5 text-center">
+                                <span class="block text-[9px] text-slate-400">.cnt</span>
+                                <span class="font-bold">${item.cnt}</span>
+                            </div>
+                            <div class="px-1.5 py-1 rounded bg-white/80 border border-black/5 text-center">
+                                <span class="block text-[9px] text-slate-400">.weight</span>
+                                <span class="font-bold text-indigo-700">${item.weight}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Конзола
+            const consoleEl = document.getElementById(`${exampleId}-console`);
+            consoleEl.textContent = step.console ? step.console : '(все още няма изход)';
+            if (!step.console) {
+                consoleEl.classList.remove('text-emerald-400', 'text-sm', 'sm:text-base');
+                consoleEl.classList.add('text-slate-500', 'text-xs');
+            } else {
+                consoleEl.classList.remove('text-slate-500', 'text-xs');
+                consoleEl.classList.add('text-emerald-400', 'text-sm', 'sm:text-base');
+            }
+
+            // Активен ред в таблицата
+            example.steps.forEach((_, idx) => {
+                const row = document.getElementById(`${exampleId}-trow-${idx}`);
+                if (!row) return;
+                if (idx === stepIdx) {
+                    row.classList.add('bg-amber-50/90');
+                } else {
+                    row.classList.remove('bg-amber-50/90');
+                }
+            });
+        }
+
+        window.changeTraceStep = function(exampleId, delta) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            const next = tracerState[exampleId] + delta;
+            if (next >= 0 && next < example.steps.length) {
+                tracerState[exampleId] = next;
+                updateTraceView(exampleId);
+            }
+        };
+
+        window.setTraceStep = function(exampleId, index) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            if (index >= 0 && index < example.steps.length) {
+                tracerState[exampleId] = index;
+                updateTraceView(exampleId);
+            }
+        };
+
+        traceExamples.forEach(buildTraceExample);
+        selectTracerTab(0);
+
+        /* ---------------------------------------------------------
+           5. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ВЪПРОСА)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Въпрос 1: Какво е теглото на цифрата 0 в задача „ЦИФРИ“?',
+                code: [
+                    '// В числото N = "9000500" цифрата 0 се среща 5 пъти.',
+                    '// По условие: теглото е сборът от всички такива цифри',
+                    '// в числото плюс техния брой.',
+                    'd[m].weight = cnt[0] * (0 + 1);'
+                ],
+                options: [
+                    'Теглото е 0, защото 5 * 0 = 0',
+                    'Теглото е 5, защото сборът на петте нули е 0, но прибавяме техния брой 5',
+                    'Теглото е 1, защото всяка нула тежи по 0.2',
+                    'Цифрата 0 изобщо няма тегло и винаги се изтрива преди сортирането'
+                ],
+                correctIndex: 1,
+                explanation: 'По формулата cnt * dig + cnt за цифрата 0 имаме 5 * 0 + 5 = 5. Затова нулата има положително тегло, равно точно на броя на нейните срещания!'
+            },
+            {
+                id: 'q2',
+                title: 'Въпрос 2: Защо четем входа чрез string N, а не чрез long long N?',
+                code: [
+                    '// Ограничение от условието:',
+                    '// 10^2 < N < 10^40',
+                    'string N;',
+                    'cin >> N;'
+                ],
+                options: [
+                    'Защото std::sort работи само със string променливи',
+                    'Защото long long побира най-много 19 цифри (~9 * 10^18) и ще препълни при 40-цифрено число',
+                    'Защото с long long не може да се използва оператор % 10',
+                    'Няма разлика — long long също побира до 50 цифри'
+                ],
+                correctIndex: 1,
+                explanation: '64-битовият тип long long побира числа до 9 223 372 036 854 775 807 (19 цифри). Тъй като N може да има до 40 цифри, четенето като string N е единственият лесен и 100% точен начин.'
+            },
+            {
+                id: 'q3',
+                title: 'Въпрос 3: Подреждане на групи с еднакво тегло',
+                code: [
+                    '// В дадено число три цифри имат РАВНО тегло weight = 12:',
+                    '// цифра 2 (4 пъти: 4 * 3 = 12)',
+                    '// цифра 5 (2 пъти: 2 * 6 = 12)',
+                    '// цифра 3 (3 пъти: 3 * 4 = 12)',
+                    '// В какъв ред ще се запишат тези три групи?'
+                ],
+                options: [
+                    '222233355',
+                    '553332222',
+                    '333222255',
+                    '552222333'
+                ],
+                correctIndex: 1,
+                explanation: 'При равно тегло условието гласи: „по-напред да се запишат по-големите цифри“ (return a.dig > b.dig;). Тъй като 5 > 3 > 2, групите се подреждат като 55, след това 333 и накрая 2222 → 553332222.'
+            },
+            {
+                id: 'q4',
+                title: 'Въпрос 4: Ролята на проверката if (d[0].dig == 0) startIdx = 1;',
+                code: [
+                    'sort(d, d + m, cmp);',
+                    'int startIdx = 0;',
+                    'if (d[0].dig == 0) {',
+                    '    startIdx = 1;',
+                    '}'
+                ],
+                options: [
+                    'Изтрива всички нули от числото, дори когато са в средата или в края',
+                    'Премахва само водещите нули, когато цифрата 0 е имала строго най-малко тегло и е застанала най-отпред',
+                    'Предотвратява деление на нула във формулата за тегло',
+                    'Сортира масива повторно в обратен ред'
+                ],
+                correctIndex: 1,
+                explanation: 'Когато нулата е в средата или в края (като в Пример 1), d[0].dig НЕ е 0, startIdx остава 0 и всички нули се отпечатват. Само когато 0 има строго най-малко тегло и попадне в d[0], startIdx = 1 пропуска водещите нули, за да изведем валидно цяло число.'
+            },
+            {
+                id: 'q5',
+                title: 'Въпрос 5: Пълно трасиране на вход със скрит капан',
+                code: [
+                    '// Какво ще изведе 100-точковото решение digits.cpp',
+                    '// при следния вход:',
+                    '// 10104'
+                ],
+                options: [
+                    '00114',
+                    '11004',
+                    '114',
+                    '411'
+                ],
+                correctIndex: 2,
+                explanation: 'Срещанията и теглата в "10104" са: цифра 0 → 2 пъти (w = 2*1 = 2); цифра 1 → 2 пъти (w = 2*2 = 4); цифра 4 → 1 път (w = 1*5 = 5). След сортиране по тегло (2 < 4 < 5) масивът е [{0,2,2}, {1,2,4}, {4,1,5}]. Понеже d[0].dig == 0, водещите две нули се пропускат (startIdx = 1) и се отпечатва точно 114!'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            if (!container) return;
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const codeHtml = q.code.map((line, lIdx) => `
+                    <div class="flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-8 shrink-0 select-none text-right pr-2.5 text-slate-400 border-r border-slate-200">${lIdx + 1}</span>
+                        <pre class="pl-3 pr-3 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `).join('');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 transition flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span><strong class="font-mono text-indigo-600 mr-2">${letters[optIdx]})</strong><span>${escapeHtml(opt)}</span></span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-sans font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(q.title)}</h3>
+                        <div class="grid md:grid-cols-12 gap-5 items-start">
+                            <div class="md:col-span-6 rounded-xl border border-slate-200 bg-slate-50 py-2.5 overflow-x-auto">
+                                ${codeHtml}
+                            </div>
+                            <div class="md:col-span-6 space-y-2.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Изберете верния отговор:</div>
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            if (!q) return;
+
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-sans font-bold text-emerald-600 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-sans font-bold text-rose-600 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+
+            feedbackEl.innerHTML = `
+                <strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Обяснение на решението:'}</strong>
+                ${escapeHtml(q.explanation)}
+            `;
+
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
