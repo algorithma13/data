@@ -1443,6 +1443,180 @@
             </div>
         </div>
 
+        <!-- ==========================================
+             РАЗДЕЛ VII: Тип Структура (Нов раздел)
+        =========================================== -->
+        <div class="module-container collapsed" id="module-7">
+            <div class="module-header">
+                <h2>Раздел VII: <span>Тип Структура</span></h2>
+                <p>Дефиниране на собствени типове данни (struct) в C++, обединяване на свързани характеристики, масиви и
+                    вектори от структури и сортиране по няколко критерия.</p>
+            </div>
+
+            <section class="section-container">
+                <h3 class="section-title">Теоретични уроци</h3>
+                <div class="cards-grid">
+                    <div class="item-card">
+                        <div class="card-header">
+                            <span class="badge">Урок 7</span>
+                            <span class="read-time">⏱️ 60 мин</span>
+                        </div>
+                        <h3>Тип Структура (struct) в C++</h3>
+                        <p>Дефиниране на собствени типове данни чрез <code>struct</code>, достъп до полета с оператора
+                            точка, масиви и вектори от структури и сортиране по един или няколко критерия със сравняваща
+                            функция.</p>
+                        <div class="card-actions">
+                            <a href="d/lessons/lesson-12-struct.html" class="btn-lesson">Започни урока &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="card-header">
+                            <span class="badge">Урок 8</span>
+                            <span class="read-time">⏱️ 75 мин</span>
+                        </div>
+                        <h3>Запазване на индекси и ранглисти със struct</h3>
+                        <p>Съхраняване на оригинална позиция при сортиране за O(N log N), олимпийско и плътно класиране
+                            при равни точки, възстановяване на входния ред, компресия на координати и сдвояване на
+                            масиви.</p>
+                        <div class="card-actions">
+                            <a href="d/lessons/lesson-13-struct.html" class="btn-lesson">Започни урока &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="card-header">
+                            <span class="badge">Урок 9</span>
+                            <span class="read-time">⏱️ 75 мин</span>
+                        </div>
+                        <h3>Контейнерите pair и tuple в C++</h3>
+                        <p>Групиране на двойки, тройки и кортежи чрез <code>std::pair</code> и <code>std::tuple</code> с
+                            автоматично лексикографско сравнение, разопаковане с <code>get&lt;I&gt;</code>,
+                            <code>tie()</code> и <code>auto [a, b, c]</code> и състезателни приложения.
+                        </p>
+                        <div class="card-actions">
+                            <a href="d/lessons/lesson-14-pair_tuple.html" class="btn-lesson">Започни урока &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-container" id="tasks-struct" style="margin-bottom: 0;">
+                <h3 class="section-title" style="color: #60a5fa;">Тематични задачи</h3>
+                <div class="cards-grid">
+                    <div class="item-card task-card" id="task-19">
+                        <div class="card-header">
+                            <span class="badge">Задача D19</span>
+                            <span class="read-time">ПСИ 2021 &bull; D2</span>
+                        </div>
+                        <h3>Детектори (ПСИ 2021)</h3>
+                        <p>На улица с M къщи са поставени N детектора, отчитащи обажданията по обща телефонна линия.
+                            Намерете най-малкия възможен брой обаждания чрез <code>struct</code>, сортиране по позиция и
+                            линейно обхождане с интерактивен симулатор и трасиране.</p>
+                        <div class="card-actions">
+                            <a href="d/tasks/task-19-d2_struct.html" class="btn-lesson">Към условието и разбора
+                                &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="item-card task-card" id="task-20">
+                        <div class="card-header">
+                            <span class="badge">Задача D20</span>
+                            <span class="read-time">ЗМП 2009 &bull; D2</span>
+                        </div>
+                        <h3>Цифри (ЗМП 2009)</h3>
+                        <p>Пренаредете цифрите на число с дължина до 40 цифри по нарастващо тегло и намаляваща стойност
+                            при равенство чрез честотен масив, <code>struct</code> с двукритериален компаратор и
+                            обработка на водещите нули.</p>
+                        <div class="card-actions">
+                            <a href="d/tasks/task-20-d2_struct.html" class="btn-lesson">Към условието и разбора
+                                &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="item-card task-card" id="task-21">
+                        <div class="card-header">
+                            <span class="badge">Задача D21</span>
+                            <span class="read-time">НОИ 1 2014 &bull; D2</span>
+                        </div>
+                        <h3>Класиране (НОИ 1 2014)</h3>
+                        <p>Четирима бегачи стартират и финишират през 1 секунда. Алгоритмичен пътеводител без готов код
+                            с интерактивна писта, визуално трасиране и поетапни подсказки за моделиране на участниците
+                            със <code>struct</code> и сортиране по време и номер.</p>
+                        <div class="card-actions">
+                            <a href="d/tasks/task-21-d2_struct.html" class="btn-lesson">Към условието и пътеводителя
+                                &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="item-card task-card" id="task-22">
+                        <div class="card-header">
+                            <span class="badge">Задача D22</span>
+                            <span class="read-time">ЗСИ 2014 &bull; D2</span>
+                        </div>
+                        <h3>Монитори (ЗСИ 2014)</h3>
+                        <p>Намерете максималната обща ширина при хоризонтално подреждане на монитори с еднаква височина
+                            чрез <code>vector&lt;pair&lt;long long, long long&gt;&gt;</code>, размяна на полетата при
+                            четене и линейно сканиране на групите с интерактивен модел и трасиране.</p>
+                        <div class="card-actions">
+                            <a href="d/tasks/task-22-d2_vector_pair.html" class="btn-lesson">Към условието и разбора
+                                &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ДОПЪЛНИТЕЛНИ СЪСТЕЗАТЕЛНИ ЗАДАЧИ В ARENA -->
+            <div class="arena-links-container">
+                <div class="arena-links-header">
+                    <span class="arena-links-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                            <path d="M4 22h16" />
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                        </svg>
+                        Упражнение в Arena (Олимпийски задачи по темата)
+                    </span>
+                    <span class="arena-platform-tag">arena.olimpiici.com</span>
+                </div>
+
+                <div class="arena-links-grid">
+                    <a href="https://arena.olimpiici.com/#/catalog/357/problem/100990" target="_blank"
+                        rel="noopener noreferrer" class="arena-task-link">
+                        <div class="arena-task-info">
+                            <span class="arena-task-badge">Задача D2 &bull; Каталог 357 (monitors)</span>
+                            <span class="arena-task-name">ЗАДАЧА D2. МОНИТОРИ</span>
+                        </div>
+                        <span class="arena-task-arrow" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 17L17 7" />
+                                <path d="M7 7h10v10" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <a href="https://arena.olimpiici.com/#/catalog/211/problem/100514" target="_blank"
+                        rel="noopener noreferrer" class="arena-task-link">
+                        <div class="arena-task-info">
+                            <span class="arena-task-badge">Задача D3 &bull; Каталог 211 (soil)</span>
+                            <span class="arena-task-name">ЗАДАЧА D3. ПОЧВА</span>
+                        </div>
+                        <span class="arena-task-arrow" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 17L17 7" />
+                                <path d="M7 7h10v10" />
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <footer>
