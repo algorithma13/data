@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок: Типът структура (struct) в C++ | Теория, Компаратори, Оператори и Трасиране</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-5E409LEYXB');
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 */
+        .alg-top-header {
+            background-color: rgba(11, 17, 32, 0.97);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #3b82f6;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #3b82f6;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 158, 11, 0.14);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #f59e0b;
+            color: #0b1120;
+            border-color: #f59e0b;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.32);
+        }
+        .alg-footer {
+            background-color: #0b1120;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.85;
+        }
+        @media (max-width: 900px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        /* Синтактично оцветяване за C++ (Светла и Тъмна тема) */
+        .code-kw { color: #7c3aed; font-weight: 600; } /* Ключови думи: struct, int, void, return, operator */
+        .code-type { color: #0284c7; font-weight: 600; } /* Типове: Point, Student, Competitor, Time, string */
+        .code-str { color: #16a34a; } /* Низове */
+        .code-num { color: #d97706; font-weight: 500; } /* Числа */
+        .code-com { color: #64748b; font-style: italic; } /* Коментари */
+        .code-fn { color: #2563eb; font-weight: 600; } /* Функции */
+
+        .dark .code-kw { color: #c084fc; }
+        .dark .code-type { color: #38bdf8; }
+        .dark .code-str { color: #4ade80; }
+        .dark .code-num { color: #fbbf24; }
+        .dark .code-com { color: #94a3b8; }
+        .dark .code-fn { color: #60a5fa; }
+
+        /* Активен ред при трасиране */
+        .trace-line {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+        .trace-line.active-line {
+            background-color: rgba(245, 158, 11, 0.2);
+            border-left-color: #f59e0b;
+        }
+        .dark .trace-line.active-line {
+            background-color: rgba(245, 158, 11, 0.25);
+            border-left-color: #fbbf24;
+        }
+
+        /* Активен линк в страничната навигация */
+        .toc-link.active-toc {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: #4f46e5;
+            font-weight: 700;
+            border-left-color: #4f46e5;
+        }
+        .dark .toc-link.active-toc {
+            background-color: rgba(99, 102, 241, 0.18);
+            color: #818cf8;
+            font-weight: 700;
+            border-left-color: #818cf8;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #4f46e5;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(79, 70, 229, 0.08);
+        }
+        .dark .top-nav-pill.active-top-nav {
+            background-color: #4f46e5;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+        }
+
+        /* Анимация за променено поле в паметта */
+        @keyframes pulseHighlight {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .changed-field {
+            animation: pulseHighlight 0.6s ease-out;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 (НАД ВСИЧКО ОСТАНАЛО) -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група D &bull; Раздел VII: Тип Структура</span>
+        <a href="../../group-d.html" class="alg-back-btn">
+            &larr; Обратно към Група D
+        </a>
+    </header>
+
+    <!-- ГОРНА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА НА УРОКА С GLASSMORPHISM И ПРОГРЕС ИНДИКАТОР -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Лого и заглавие (без пренасяне на нов ред) -->
+                <a href="#sec-intro" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-mono font-bold text-xs shadow-md shadow-indigo-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        C++
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block leading-none mb-0.5">Урок по информатика</span>
+                        <h1 class="text-sm font-bold text-slate-900 dark:text-white leading-tight whitespace-nowrap">Типът <code class="font-mono text-indigo-600 dark:text-indigo-400">struct</code> в C++</h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1100px, за да няма никакво пренасяне) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1100px]:flex items-center p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 gap-0.5 shrink-0 flex-nowrap">
+                    <a href="#sec-intro" data-section="sec-intro" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">1. Въведение</a>
+                    <a href="#sec-syntax" data-section="sec-syntax" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">2. Синтаксис</a>
+                    <a href="#sec-functions" data-section="sec-functions" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">3. Функции и масиви</a>
+                    <a href="#sec-comparator" data-section="sec-comparator" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">4. Компаратор</a>
+                    <a href="#sec-operators" data-section="sec-operators" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">5. Оператори</a>
+                    <a href="#sec-tracing" data-section="sec-tracing" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">6. Трасиране</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1100px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1100px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60 dark:bg-slate-800/80">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1100px) -->
+        <div id="mobileMenu" class="hidden min-[1100px]:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-intro" data-section="sec-intro" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">1. Въведение</a>
+            <a href="#sec-syntax" data-section="sec-syntax" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">2. Синтаксис</a>
+            <a href="#sec-functions" data-section="sec-functions" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">3. Функции и масиви</a>
+            <a href="#sec-comparator" data-section="sec-comparator" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">4. Компаратор</a>
+            <a href="#sec-operators" data-section="sec-operators" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">5. Оператори</a>
+            <a href="#sec-tracing" data-section="sec-tracing" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">6. Трасиране</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- ВОДЕЩ БАНЕР (HERO SECTION) -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border border-indigo-200 dark:border-indigo-800">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+                        Училищно и състезателно програмиране на C++
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Типът структура (<code class="font-mono text-indigo-600 dark:text-indigo-400">struct</code>) в C++
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        От групиране на полета и работа с масиви от структури до многокритерийно сортиране с <strong>компаратор (<code class="font-mono">cmp</code>)</strong>, <strong>предефиниране на оператори (<code class="font-mono">operator&lt;</code>, <code class="font-mono">operator+</code>)</strong> и пълно стъпково трасиране на паметта.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-intro" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                            <span>Започни урока</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-comparator" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-semibold text-sm transition">
+                            Компаратор <code class="font-mono text-indigo-600 dark:text-indigo-400">cmp</code> &amp; Оператори
+                        </a>
+                        <a href="#sec-tracing" class="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-semibold text-sm transition flex items-center gap-2">
+                            <span>Интерактивно трасиране</span>
+                            <span class="px-2 py-0.5 text-xs rounded-md bg-amber-200/80 dark:bg-amber-800 text-amber-900 dark:text-amber-100 font-mono">5 симулации</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Бърза визуална карта на структура в паметта (ASCII данни) -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-5">
+                        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Памет за променлива <code class="text-indigo-600 dark:text-indigo-400">s</code></span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">struct Student</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border-2 border-indigo-500/40 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-mono text-indigo-600 dark:text-indigo-400 font-bold">
+                                <span>Student s = {"Elena", 16, 5.85};</span>
+                                <span>Достъп с точка (.)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                                    <div class="text-[11px] font-mono text-slate-400">string</div>
+                                    <div class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">s.name</div>
+                                    <div class="mt-1.5 px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-semibold">"Elena"</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                                    <div class="text-[11px] font-mono text-slate-400">int</div>
+                                    <div class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">s.age</div>
+                                    <div class="mt-1.5 px-2 py-1 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono text-xs font-semibold">16</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                                    <div class="text-[11px] font-mono text-slate-400">double</div>
+                                    <div class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">s.grade</div>
+                                    <div class="mt-1.5 px-2 py-1 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono text-xs font-semibold">5.85</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Всички C++ примери в урока използват стандартен ASCII вход и изход на английски език, точно както в автоматизираните състезателни системи.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Table of Contents със следене на активната секция) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 px-2">Съдържание на урока</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-intro" data-section="sec-intro" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                1. Въведение
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-syntax" data-section="sec-syntax" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                2. Синтаксис
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-functions" data-section="sec-functions" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                3. Функции и масиви
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-comparator" data-section="sec-comparator" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                4. Компаратор (<code class="font-mono">cmp</code>)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-operators" data-section="sec-operators" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                5. Оператори
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tracing" data-section="sec-tracing" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                6. Трасиране
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                7. Самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Златно правило за състезания -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Състезателен съвет</div>
+                    <p class="text-xs leading-relaxed text-indigo-50">
+                        При сортиране с <code class="font-mono bg-white/20 px-1 rounded">cmp(a, b)</code> или <code class="font-mono bg-white/20 px-1 rounded">operator&lt;</code> винаги използвайте <strong>строго</strong> неравенство (<code class="font-mono">&lt;</code> или <code class="font-mono">&gt;</code>). При два напълно еднакви елемента функцията <strong>трябва да върне <code class="font-mono">false</code></strong>!
+                    </p>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА С УЧЕБНИТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: ЗАЩО НИ Е НУЖНА СТРУКТУРА (МАСИВ СРЕЩУ СТРУКТУРА)
+                ========================================================== -->
+                <section id="sec-intro" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Защо ни е нужна структура (Масив срещу Структура)</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Групиране на разнородни данни под едно име</h3>
+                        <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
+                            В задачите по програмиране често работим с обекти от реалния свят, които се описват с няколко характеристики от <strong>различен тип</strong>. Например един ученик има име (<code class="font-mono text-sky-600 dark:text-sky-400">string</code>), възраст (<code class="font-mono text-sky-600 dark:text-sky-400">int</code>) и среден успех (<code class="font-mono text-sky-600 dark:text-sky-400">double</code>), а един състезател има име, град и спечелени точки.
+                        </p>
+                        <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
+                            Ако пазим тези данни в отделни паралелни масиви (<code class="font-mono">names[]</code>, <code class="font-mono">ages[]</code>, <code class="font-mono">grades[]</code>), при всяко сортиране или размяна на двама ученици трябва да разменяме елементите във всички масиви едновременно, което е неудобно и води до грешки.
+                        </p>
+                        <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70">
+                            <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                                <strong>Определение:</strong> Типът <strong>структура (<code class="font-mono text-indigo-600 dark:text-indigo-400">struct</code>)</strong> е потребителски съставен тип данни в C++, който обединява няколко логически свързани променливи (наречени <strong>полета</strong> или <strong>член-данни</strong>) от еднакъв или различен тип в един общ обект.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ВИЗУАЛНА ДИАГРАМА НА ПАМЕТТА И ТАБЛИЦА: МАСИВ СРЕЩУ СТРУКТУРА -->
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Визуална диаграма на паметта: Масив срещу Структура</h3>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Масив -->
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                                <div class="flex items-center justify-between flex-wrap gap-1">
+                                    <span class="font-bold text-sm text-sky-700 dark:text-sky-400">Масив (еднакъв тип)</span>
+                                    <code class="text-xs font-mono px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">int arr[4] = {10, 25, 8, 40};</code>
+                                </div>
+                                <div class="grid grid-cols-4 gap-2 pt-1">
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-sky-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-slate-400">int</div>
+                                        <div class="text-base font-mono font-bold text-slate-800 dark:text-white my-1">10</div>
+                                        <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400 font-semibold">arr[0]</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-sky-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-slate-400">int</div>
+                                        <div class="text-base font-mono font-bold text-slate-800 dark:text-white my-1">25</div>
+                                        <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400 font-semibold">arr[1]</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-sky-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-slate-400">int</div>
+                                        <div class="text-base font-mono font-bold text-slate-800 dark:text-white my-1">8</div>
+                                        <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400 font-semibold">arr[2]</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-sky-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-slate-400">int</div>
+                                        <div class="text-base font-mono font-bold text-slate-800 dark:text-white my-1">40</div>
+                                        <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400 font-semibold">arr[3]</div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-400">
+                                    • Всички елементи са от <strong>един и същ тип</strong> (<code class="font-mono">int</code>).<br>
+                                    • Достъп по <strong>индекс</strong>: <code class="font-mono">arr[0]</code>, <code class="font-mono">arr[1]</code>...
+                                </p>
+                            </div>
+
+                            <!-- Структура -->
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                                <div class="flex items-center justify-between flex-wrap gap-1">
+                                    <span class="font-bold text-sm text-indigo-700 dark:text-indigo-400">Структура (различни типове)</span>
+                                    <code class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300">Student s = {"Ivan", 15, 5.75};</code>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 pt-1">
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-emerald-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">string</div>
+                                        <div class="text-sm font-mono font-bold text-slate-800 dark:text-white my-1.5">"Ivan"</div>
+                                        <div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-semibold">s.name</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-amber-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-amber-600 dark:text-amber-400">int</div>
+                                        <div class="text-base font-mono font-bold text-slate-800 dark:text-white my-1">15</div>
+                                        <div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-semibold">s.age</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border-2 border-pink-400/60 p-2.5 text-center">
+                                        <div class="text-[10px] font-mono text-pink-600 dark:text-pink-400">double</div>
+                                        <div class="text-base font-mono font-bold text-slate-800 dark:text-white my-1">5.75</div>
+                                        <div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-semibold">s.grade</div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-400">
+                                    • Полетата могат да са от <strong>различни типове</strong>.<br>
+                                    • Достъп по <strong>име на поле с точка</strong>: <code class="font-mono">s.name</code>, <code class="font-mono">s.age</code>, <code class="font-mono">s.grade</code>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Сравнителна таблица -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full text-left text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">
+                                        <th class="py-3 px-4 font-bold">Характеристика</th>
+                                        <th class="py-3 px-4 font-bold text-sky-700 dark:text-sky-400">Обикновен масив</th>
+                                        <th class="py-3 px-4 font-bold text-indigo-700 dark:text-indigo-400">Структура (<code class="font-mono">struct</code>)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium">Типове на елементите / полетата</td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">Винаги от <strong>един и същ тип</strong></td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">Могат да са от <strong>различни типове</strong></td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 dark:bg-slate-900/40">
+                                        <td class="py-3 px-4 font-medium">Достъп до данните</td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">По позиция (индекс): <code class="font-mono">arr[0]</code></td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">По име с оператор точка: <code class="font-mono">s.name</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium">Директно копиране с <code class="font-mono">=</code></td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300"><span class="text-rose-600 dark:text-rose-400 font-semibold">Невъзможно</span> (<code class="font-mono">b = a;</code> е грешка)</td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300"><span class="text-emerald-600 dark:text-emerald-400 font-semibold">Възможно</span> (<code class="font-mono">s2 = s1;</code> копира всички полета)</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 dark:bg-slate-900/40">
+                                        <td class="py-3 px-4 font-medium">Предаване във функция</td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">Винаги като указател към оригинала</td>
+                                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">По <strong>стойност (копие)</strong> или по <strong>референция (<code class="font-mono">&amp;</code>)</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: ДЕФИНИРАНЕ, ПРОМЕНЛИВИ, ВХОД/ИЗХОД И КОПИРАНЕ
+                ========================================================== -->
+                <section id="sec-syntax" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Дефиниране, променливи, вход/изход и копиране</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6 items-start">
+                            <div class="space-y-3">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white">2.1 Синтаксис на <code class="font-mono text-indigo-600 dark:text-indigo-400">struct</code></h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Дефиницията на структурата създава <strong>нов тип данни</strong> (шаблон) и обикновено се пише глобално преди <code class="font-mono">main()</code>, за да могат всички функции в програмата да го използват.
+                                </p>
+                                <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                                    <li>Започва с ключовата дума <code class="font-mono text-indigo-600 dark:text-indigo-400">struct</code> и името на типа (прието е с главна буква, напр. <code class="font-mono">Student</code>).</li>
+                                    <li>Самата дефиниция на <code class="font-mono">struct</code> <strong>не заделя памет</strong> — памет се заделя едва когато създадем променлива от този тип.</li>
+                                    <li>След затварящата фигурна скоба <strong>задължително се пише точка и запетая <code class="font-mono text-rose-600 dark:text-rose-400 font-bold">};</code></strong>.</li>
+                                </ul>
+                            </div>
+                            <div id="code-sec2-def" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+                        </div>
+
+                        <hr class="border-slate-200 dark:border-slate-800">
+
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">2.2 Инициализация, <code class="font-mono">cin</code> / <code class="font-mono">cout</code> и директно копиране с <code class="font-mono">=</code></h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                За разлика от масивите, една структурна променлива може да се копира директно в друга от същия тип чрез оператора <code class="font-mono font-bold text-indigo-600 dark:text-indigo-400">=</code> (<code class="font-mono">s2 = s1;</code>). При това всички полета се копират наведнъж, като <code class="font-mono">s1</code> и <code class="font-mono">s2</code> остават две отделни, независими променливи в паметта.
+                            </p>
+                            <div id="code-sec2-io" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+                        </div>
+                    </div>
+
+                    <!-- КАРЕ: ВНИМАНИЕ - ЧЕСТИ ГРЕШКИ -->
+                    <div class="rounded-2xl bg-rose-50/90 dark:bg-rose-950/30 border-2 border-rose-300 dark:border-rose-800/80 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-rose-900 dark:text-rose-200">Внимание: 4-те най-чести грешки при дефиниране и достъп</h3>
+                                <p class="text-xs text-rose-700 dark:text-rose-300">Проверете тези детайли, ако програмата ви не се компилира:</p>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-1.5">
+                                <div class="font-bold text-rose-700 dark:text-rose-400">1. Забравена <code class="font-mono">;</code> след <code class="font-mono">}</code></div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300">В C++ дефиницията на структура винаги завършва с <code class="font-mono">};</code>. Без точка и запетая компилаторът отчита грешка на следващия ред.</p>
+                                <code class="block text-xs font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-1.5 rounded">struct Point { int x, y; };</code>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-1.5">
+                                <div class="font-bold text-rose-700 dark:text-rose-400">2. Директен <code class="font-mono">cin &gt;&gt; s</code> или <code class="font-mono">cout &lt;&lt; s</code></div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300">Не можем да четем или печатаме цялата структура наведнъж без посочване на конкретно поле с точка.</p>
+                                <code class="block text-xs font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-1.5 rounded">cin &gt;&gt; s.name &gt;&gt; s.age;</code>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-1.5">
+                                <div class="font-bold text-rose-700 dark:text-rose-400">3. Име на тип вместо променлива</div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300"><code class="font-mono">Student.age = 15;</code> е грешка, защото <code class="font-mono">Student</code> е типът. Работим с конкретна променлива: <code class="font-mono">s1.age = 15;</code>.</p>
+                                <code class="block text-xs font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-1.5 rounded">Student s1; s1.age = 15;</code>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-1.5">
+                                <div class="font-bold text-rose-700 dark:text-rose-400">4. Директно сравнение <code class="font-mono">s1 == s2</code> без оператор</div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300">За разлика от копирането с <code class="font-mono">=</code>, операторът <code class="font-mono">==</code> не работи автоматично за структури (освен ако не го предефинираме). Сравнявайте по полета:</p>
+                                <code class="block text-xs font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-1.5 rounded">if (s1.name == s2.name &amp;&amp; s1.age == s2.age)</code>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: ФУНКЦИИ, МАСИВИ ОТ СТРУКТУРИ И ВЛОЖЕНИ СТРУКТУРИ
+                ========================================================== -->
+                <section id="sec-functions" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Структури във функции, масиви и вложени структури</h2>
+                    </div>
+
+                    <!-- 3.1 Подаване във функция -->
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">3.1 Подаване на структура във функция — 3 начина</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            За разлика от масивите, по подразбиране структурите се предават във функции <strong>по стойност (чрез копиране)</strong>. В зависимост от целта избираме един от следните три записа:
+                        </p>
+
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-2">
+                                <div class="text-xs font-mono font-bold text-amber-800 dark:text-amber-300">1) По стойност (копие)</div>
+                                <code class="block text-xs font-mono bg-white dark:bg-slate-900 p-2 rounded border border-amber-200 dark:border-amber-800">void test(Student s)</code>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Функцията работи върху ново локално копие. Промените по <code class="font-mono">s</code> <strong>не променят оригинала</strong>. При големи структури копирането бави програмата.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
+                                <div class="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300">2) По референция (&amp;)</div>
+                                <code class="block text-xs font-mono bg-white dark:bg-slate-900 p-2 rounded border border-emerald-200 dark:border-emerald-800">void upgrade(Student&amp; s)</code>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Параметърът <code class="font-mono">s</code> е псевдоним на оригиналната променлива (без копиране). Всяка промяна вътре във функцията <strong>променя оригинала</strong>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-2">
+                                <div class="text-xs font-mono font-bold text-indigo-800 dark:text-indigo-300">3) Константна референция</div>
+                                <code class="block text-xs font-mono bg-white dark:bg-slate-900 p-2 rounded border border-indigo-200 dark:border-indigo-800">void print(const Student&amp; s)</code>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    <strong>Стандарт в състезанията!</strong> Бързо (не се копира памет) и безопасно (<code class="font-mono">const</code> забранява неволна промяна на полетата).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="code-sec3-funcs" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+                    </div>
+
+                    <!-- 3.2 Масив от структури с визуална схема + 3.3 Вложени структури -->
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">3.2 Масив от структури и схема на паметта</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                В състезателни задачи с до 100 ученици обикновено декларираме масив с малък буфер, например <code class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">Student group[105];</code>. Всеки елемент <code class="font-mono">group[i]</code> е цяла структура, а до конкретно негово поле стигаме чрез <code class="font-mono font-semibold">group[i].name</code> или <code class="font-mono font-semibold">group[i].grade</code>.
+                            </p>
+
+                            <!-- Визуална схема на масив от структури -->
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                <div class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 mb-3">Памет за масива: Student group[105]; (първите 3 запълнени елемента)</div>
+                                <div class="grid sm:grid-cols-3 gap-3">
+                                    <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-indigo-400/50 space-y-1.5">
+                                        <div class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">group[0]</div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.name</span><span class="text-emerald-600 dark:text-emerald-400">"Ivan"</span></div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.age</span><span class="text-amber-600 dark:text-amber-400">15</span></div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.grade</span><span class="text-sky-600 dark:text-sky-400">5.50</span></div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-indigo-400/50 space-y-1.5">
+                                        <div class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">group[1]</div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.name</span><span class="text-emerald-600 dark:text-emerald-400">"Elena"</span></div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.age</span><span class="text-amber-600 dark:text-amber-400">16</span></div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.grade</span><span class="text-sky-600 dark:text-sky-400">5.90</span></div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-indigo-400/50 space-y-1.5">
+                                        <div class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">group[2]</div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.name</span><span class="text-emerald-600 dark:text-emerald-400">"Boris"</span></div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.age</span><span class="text-amber-600 dark:text-amber-400">15</span></div>
+                                        <div class="flex justify-between text-xs font-mono bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded"><span>.grade</span><span class="text-sky-600 dark:text-sky-400">5.25</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 pt-2">
+                            <div class="space-y-2">
+                                <h4 class="text-base font-bold text-slate-900 dark:text-white">Код: Масив от структури</h4>
+                                <div id="code-sec3-array" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+                            </div>
+                            <div class="space-y-2">
+                                <h4 class="text-base font-bold text-slate-900 dark:text-white">3.3 Вложени структури (<code class="font-mono">s.birth.year</code>)</h4>
+                                <div id="code-sec3-nested" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: СОРТИРАНЕ С ФУНКЦИЯ КОМПАРАТОР (cmp)
+                ========================================================== -->
+                <section id="sec-comparator" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Сортиране с функция компаратор (<code class="font-mono text-indigo-600 dark:text-indigo-400">cmp</code>)</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Защо стандартното <code class="font-mono">sort(arr, arr + n)</code> се нуждае от компаратор?</h3>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Когато сортираме масив от цели числа <code class="font-mono">int a[105]</code> чрез функцията <code class="font-mono">sort(a, a + n)</code> от библиотеката <code class="font-mono">&lt;algorithm&gt;</code>, C++ знае как да сравнява две числа с оператора <code class="font-mono">&lt;</code>. Когато обаче създадем наш собствен тип <code class="font-mono">struct Competitor</code> (с полета <code class="font-mono">name</code> и <code class="font-mono">points</code>), компилаторът няма как да отгатне дали искаме подреждане по точки в намаляващ ред, по име по азбучен ред или комбинация от двете.
+                            </p>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Затова пишем специална булева функция <strong>компаратор</strong> (обикновено кръстена <code class="font-mono font-bold text-indigo-600 dark:text-indigo-400">cmp</code>) и я подаваме като трети параметър: <code class="font-mono font-bold">sort(arr, arr + n, cmp);</code>.
+                            </p>
+                        </div>
+
+                        <!-- ЗЛАТНОТО ПРАВИЛО -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border-2 border-amber-300 dark:border-amber-700/80 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Златното правило на компаратора</div>
+                            <p class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed">
+                                Функцията <code class="font-mono text-indigo-700 dark:text-indigo-300">bool cmp(const Competitor&amp; a, const Competitor&amp; b)</code> трябва да връща <code class="font-mono text-emerald-700 dark:text-emerald-400">true</code> точно тогава, когато елементът <code class="font-mono">a</code> <strong>ТРЯБВА да стои ПРЕДИ</strong> елемента <code class="font-mono">b</code> в желаното крайно класиране!
+                            </p>
+                            <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1 pt-1">
+                                <li>• Искаме <strong>намаляващ ред</strong> по точки (по-големите първи): връщаме <code class="font-mono font-bold">a.points &gt; b.points;</code></li>
+                                <li>• Искаме <strong>нарастващ (азбучен) ред</strong> по име (по-малките лексикографски първи): връщаме <code class="font-mono font-bold">a.name &lt; b.name;</code></li>
+                            </ul>
+                        </div>
+
+                        <!-- ВИЗУАЛНА БЛОК-СХЕМА НА МНОГОКРИТЕРИАЛНО СРАВНЕНИЕ В cmp(a, b) -->
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Визуална блок-схема: Многокритерийно сортиране в <code class="font-mono text-indigo-600 dark:text-indigo-400">cmp(a, b)</code></h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">
+                                Задача: Подредете състезателите по точки в <strong>намаляващ ред</strong>, а при равни точки — по име в <strong>лексикографски (азбучен) ред</strong>.
+                            </p>
+
+                            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                <div class="grid md:grid-cols-11 gap-3 items-center text-center text-xs">
+                                    <!-- Стъпка 1: Вход -->
+                                    <div class="md:col-span-2 p-3 rounded-xl bg-indigo-600 text-white font-mono font-bold shadow-sm">
+                                        Вход в cmp(a, b)
+                                        <div class="text-[10px] font-sans font-normal text-indigo-100 mt-1">Два състезателя a и b</div>
+                                    </div>
+
+                                    <div class="md:col-span-1 text-slate-400 font-bold text-lg">→</div>
+
+                                    <!-- Стъпка 2: Критерий 1 -->
+                                    <div class="md:col-span-3 p-3.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-amber-400 shadow-sm space-y-1">
+                                        <div class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">Критерий 1 (Точки)</div>
+                                        <div class="font-mono font-bold text-slate-800 dark:text-white">a.points != b.points ?</div>
+                                        <div class="text-[11px] text-slate-500">Различни ли са точките?</div>
+                                    </div>
+
+                                    <!-- Разклонение -->
+                                    <div class="md:col-span-5 grid sm:grid-cols-2 gap-3 text-left">
+                                        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 space-y-1">
+                                            <div class="font-bold text-emerald-700 dark:text-emerald-400">ДА (различни точки)</div>
+                                            <code class="block font-mono font-bold text-slate-800 dark:text-slate-100">return a.points &gt; b.points;</code>
+                                            <div class="text-[11px] text-slate-600 dark:text-slate-400">По-големият брой точки печели веднага (true/false).</div>
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-300 dark:border-sky-800 space-y-1">
+                                            <div class="font-bold text-sky-700 dark:text-sky-400">НЕ (равни точки!)</div>
+                                            <div class="text-[10px] uppercase font-bold text-sky-600 dark:text-sky-300">Критерий 2 (Име)</div>
+                                            <code class="block font-mono font-bold text-slate-800 dark:text-slate-100">return a.name &lt; b.name;</code>
+                                            <div class="text-[11px] text-slate-600 dark:text-slate-400">По-малкото по азбучен ред име отива отпред.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Пълен пример с вход и изход на английски -->
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Пълна програма: Класиране на състезатели с <code class="font-mono text-indigo-600 dark:text-indigo-400">cmp</code></h3>
+                            <div id="code-sec4-cmp" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+
+                            <div class="grid sm:grid-cols-2 gap-4 pt-1">
+                                <div class="rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs border border-slate-800">
+                                    <div class="text-[11px] text-slate-400 border-b border-slate-800 pb-1.5 mb-2">Input (cin)</div>
+                                    <pre class="text-amber-300 leading-5">4
+Boris 80
+Anna 95
+Ivan 80
+Elena 95</pre>
+                                </div>
+                                <div class="rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs border border-slate-800">
+                                    <div class="text-[11px] text-slate-400 border-b border-slate-800 pb-1.5 mb-2">Output (cout)</div>
+                                    <pre class="text-emerald-400 leading-5">1. Anna - 95
+2. Elena - 95
+3. Boris - 80
+4. Ivan - 80</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- КАРЕ: ЧЕСТИ ГРЕШКИ ПРИ cmp -->
+                    <div class="rounded-2xl bg-rose-50/90 dark:bg-rose-950/30 border-2 border-rose-300 dark:border-rose-800/80 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-rose-900 dark:text-rose-200">Критично важни грешки при функция компаратор <code class="font-mono">cmp</code></h3>
+                                <p class="text-xs text-rose-700 dark:text-rose-300">Тези две грешки са сред най-честите причини за Runtime Error и Compile Error на състезания!</p>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-2">
+                                <div class="font-bold text-rose-700 dark:text-rose-400">1. Никога не пишете <code class="font-mono">&gt;=</code> или <code class="font-mono">&lt;=</code> в <code class="font-mono">cmp</code>!</div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Алгоритъмът <code class="font-mono">std::sort</code> изисква <em>строга слаба наредба</em>: ако <code class="font-mono">a</code> и <code class="font-mono">b</code> са напълно еднакви, <code class="font-mono">cmp(a, b)</code> <strong>задължително трябва да връща <code class="font-mono">false</code></strong>. Ако напишете <code class="font-mono">return a.points &gt;= b.points;</code>, за равни елементи и <code class="font-mono">cmp(a, b)</code>, и <code class="font-mono">cmp(b, a)</code> ще върнат <code class="font-mono">true</code>, което може да излезе извън границите на масива и да предизвика <strong>Runtime Error</strong>!
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2.5 py-1 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">ГРЕШНО: return a.points &gt;= b.points;</span>
+                                    <span class="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">ПРАВИЛНО: return a.points &gt; b.points;</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-2">
+                                <div class="font-bold text-rose-700 dark:text-rose-400">2. Подава се само името <code class="font-mono">cmp</code> БЕЗ скоби <code class="font-mono">()</code></div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    В <code class="font-mono">sort</code> не извикваме функцията <code class="font-mono">cmp</code> сами, а подаваме нейното име на <code class="font-mono">sort</code>, за да може тя да я извиква многократно за различни двойки елементи. Добавянето на скоби <code class="font-mono">cmp()</code> е компилационна грешка.
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2.5 py-1 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">ГРЕШНО: sort(arr, arr + n, cmp());</span>
+                                    <span class="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">ПРАВИЛНО: sort(arr, arr + n, cmp);</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: ПРЕДЕФИНИРАНЕ НА ОПЕРАТОРИ В СТРУКТУРАТА
+                ========================================================== -->
+                <section id="sec-operators" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Предефиниране на оператори в структурата</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Какво означава предефиниране на оператор (Operator Overloading)?</h3>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                            В C++ можем да „научим“ стандартните оператори като <code class="font-mono text-indigo-600 dark:text-indigo-400 font-bold">&lt;</code>, <code class="font-mono text-indigo-600 dark:text-indigo-400 font-bold">==</code>, <code class="font-mono text-indigo-600 dark:text-indigo-400 font-bold">+</code> и <code class="font-mono text-indigo-600 dark:text-indigo-400 font-bold">-</code> как точно да работят с обекти от нашата структура. Това става, като вътре в тялото на <code class="font-mono">struct</code> напишем специална член-функция със запазената дума <code class="font-mono font-bold text-purple-600 dark:text-purple-400">operator</code>, последвана от знака на оператора.
+                        </p>
+                    </div>
+
+                    <!-- 5.1 Предефиниране на operator< -->
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                        <div class="space-y-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Подсекция 5.1</span>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Предефиниране на <code class="font-mono text-indigo-600 dark:text-indigo-400">operator&lt;</code> (вградена наредба за директно <code class="font-mono">sort</code>)</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Когато дефинираме <code class="font-mono">operator&lt;</code> вътре в структурата, ние задаваме нейната естествена наредба. Нека разгледаме внимателно всяка част от заглавния ред:
+                            </p>
+                        </div>
+
+                        <!-- Анатомия на синтаксиса на operator< -->
+                        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 font-mono text-xs sm:text-sm overflow-x-auto text-center">
+                                <span class="text-purple-600 dark:text-purple-400 font-bold">bool</span>
+                                <span class="text-indigo-600 dark:text-indigo-400 font-bold">operator&lt;</span>(<span class="text-sky-600 dark:text-sky-400 font-bold">const Competitor&amp; other</span>)
+                                <span class="text-emerald-600 dark:text-emerald-400 font-bold">const</span> { ... }
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                    <div class="font-bold text-indigo-600 dark:text-indigo-400">1. Ляв операнд (текущият обект)</div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        При израз <code class="font-mono font-bold">c1 &lt; c2</code> функцията се извиква от името на левия обект <code class="font-mono">c1</code>. Затова неговите полета се пишат <strong>директно без точка</strong>: <code class="font-mono">points</code>, <code class="font-mono">name</code>.
+                                    </p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                    <div class="font-bold text-sky-600 dark:text-sky-400">2. Десен операнд (<code class="font-mono">other</code>)</div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        Параметърът <code class="font-mono">const Competitor&amp; other</code> представлява десния обект <code class="font-mono">c2</code>. До неговите полета стигаме чрез <code class="font-mono">other.points</code> и <code class="font-mono">other.name</code>.
+                                    </p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                    <div class="font-bold text-emerald-600 dark:text-emerald-400">3. Крайното <code class="font-mono">const</code> след скобите</div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        Това <code class="font-mono">const</code> гарантира на компилатора, че сравнението само чете данните и <strong>не променя текущия (левия) обект</strong>. Задължително е за <code class="font-mono">sort</code> и <code class="font-mono">set</code>!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="code-sec5-op-less" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+
+                        <!-- Сравнително каре: operator< срещу външна функция cmp -->
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-bold text-sm text-indigo-800 dark:text-indigo-300">Кога да изберем <code class="font-mono">operator&lt;</code> в структурата?</div>
+                                <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                    <li>Когато обектите имат <strong>една основна естествена подредба</strong> в цялата задача.</li>
+                                    <li>Позволява директно извикване на <code class="font-mono font-bold">sort(arr, arr + n);</code> без трети параметър, както и директна проверка <code class="font-mono">if (c1 &lt; c2)</code>.</li>
+                                    <li>Задължителен е, ако слагаме структури в контейнери като <code class="font-mono">set&lt;Competitor&gt;</code> или <code class="font-mono">priority_queue&lt;Competitor&gt;</code>.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2">
+                                <div class="font-bold text-sm text-amber-800 dark:text-amber-300">Кога да изберем външна функция <code class="font-mono">cmp</code>?</div>
+                                <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                    <li>Когато в една и съща програма трябва да <strong>сортираме един и същ масив по няколко различни начина</strong> на различни етапи.</li>
+                                    <li>Например първо сортираме по точки със <code class="font-mono">sort(arr, arr + n, cmpByPoints);</code>, а по-късно сортираме по номер на записване със <code class="font-mono">sort(arr, arr + n, cmpById);</code>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.2 Предефиниране на operator+ и operator== -->
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                        <div class="space-y-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Подсекция 5.2</span>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Аритметични оператори и равенство (<code class="font-mono text-indigo-600 dark:text-indigo-400">operator+</code> и <code class="font-mono text-indigo-600 dark:text-indigo-400">operator==</code>)</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                По същия начин можем да научим C++ да събира две точки (вектори) в равнината или два интервала от време чрез <code class="font-mono">operator+</code> (който създава и връща <strong>нова структура</strong> <code class="font-mono">res</code> със сумата) и да проверява дали два обекта съвпадат напълно чрез <code class="font-mono">operator==</code>.
+                            </p>
+                        </div>
+
+                        <!-- Визуална диаграма на p3 = p1 + p2 -->
+                        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="text-xs font-mono font-bold uppercase text-slate-500 dark:text-slate-400">Визуална схема: Как C++ изпълнява израза <code class="text-indigo-600 dark:text-indigo-400">Point p3 = p1 + p2;</code></div>
+                            <div class="grid sm:grid-cols-7 gap-2.5 items-center text-center font-mono text-xs">
+                                <div class="sm:col-span-2 p-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-indigo-400">
+                                    <div class="font-bold text-indigo-600 dark:text-indigo-400">Ляв обект: p1</div>
+                                    <div class="text-[11px] font-sans text-slate-500 mb-1">(текущ обект)</div>
+                                    <div class="bg-indigo-50 dark:bg-indigo-950/60 py-1 rounded">x = 3, y = 4</div>
+                                </div>
+
+                                <div class="sm:col-span-1 text-lg font-extrabold text-pink-600 dark:text-pink-400">+</div>
+
+                                <div class="sm:col-span-2 p-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-sky-400">
+                                    <div class="font-bold text-sky-600 dark:text-sky-400">Десен обект: p2</div>
+                                    <div class="text-[11px] font-sans text-slate-500 mb-1">(параметър other)</div>
+                                    <div class="bg-sky-50 dark:bg-sky-950/60 py-1 rounded">other.x = 5, other.y = -1</div>
+                                </div>
+
+                                <div class="sm:col-span-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-500">
+                                    <div class="font-bold text-emerald-700 dark:text-emerald-300">Върнат res → p3</div>
+                                    <div class="text-[11px] font-sans text-slate-500 mb-1">(x + other.x, y + other.y)</div>
+                                    <div class="bg-white dark:bg-slate-900 py-1 rounded font-bold">x = 8, y = 3</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="code-sec5-op-plus" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ИНТЕРАКТИВНО ТРАСИРАНЕ НА КОД (5 ПРИМЕРА С ТАБОВЕ)
+                ========================================================== -->
+                <section id="sec-tracing" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Секция 6 • Интерактивна лаборатория</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Интерактивно трасиране на код (5 пълни примера)</h2>
+                        <p class="text-sm text-indigo-100 max-w-3xl leading-relaxed">
+                            Изберете един от петте примера от разделите по-долу и проследете изпълнението му стъпка по стъпка. Наблюдавайте активния ред в C++ кода, промените в полетата в паметта, входния поток (<code class="font-mono">cin</code>) и конзолния изход (<code class="font-mono">cout</code>). Кликване върху ред от трасировъчната таблица прехвърля симулатора директно на тази стъпка.
+                        </p>
+                    </div>
+
+                    <!-- Табове за избор между 5-те примера -->
+                    <div id="tracerTabs" class="flex flex-wrap gap-2 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <button type="button" onclick="selectTracerTab(0)" id="tracer-tab-0" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 1</span>
+                            Основи и копиране с =
+                        </button>
+                        <button type="button" onclick="selectTracerTab(1)" id="tracer-tab-1" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 2</span>
+                            Стойност срещу Референция (&amp;)
+                        </button>
+                        <button type="button" onclick="selectTracerTab(2)" id="tracer-tab-2" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 3</span>
+                            Масив – търсене на максимум
+                        </button>
+                        <button type="button" onclick="selectTracerTab(3)" id="tracer-tab-3" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 4 ★</span>
+                            Сортиране с функция cmp
+                        </button>
+                        <button type="button" onclick="selectTracerTab(4)" id="tracer-tab-4" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Пример 5 ★</span>
+                            Оператори (operator+ и &lt;)
+                        </button>
+                    </div>
+
+                    <!-- Контейнери за петте трасировчика -->
+                    <div id="trace-panel-0" class="trace-panel"></div>
+                    <div id="trace-panel-1" class="trace-panel hidden"></div>
+                    <div id="trace-panel-2" class="trace-panel hidden"></div>
+                    <div id="trace-panel-3" class="trace-panel hidden"></div>
+                    <div id="trace-panel-4" class="trace-panel hidden"></div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ИНТЕРАКТИВНИ ЗАДАЧИ)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Мини тест за самопроверка (5 задачи)</h2>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">Трасирайте наум C++ кода и определете точния конзолен изход.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 text-sm font-bold text-indigo-700 dark:text-indigo-300">
+                                Резултат: 0 / 5 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+                                ↺ Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-6"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: ПРОГРЕС, КОПИРАНЕ НА КОД, 5 ТРАСИРОВЧИКА И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ПРОГРЕС ПРИ СКРОЛ
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Прогрес бар и детерминистичен ScrollSpy за горното, страничното и мобилното меню
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-intro';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 160) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            // Синхронизиране на страничното меню (TOC)
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            // Синхронизиране на горното капсуловидно меню (Top Pill Track)
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            // Синхронизиране на мобилното меню
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-700', 'dark:text-indigo-300', 'font-bold');
+                } else {
+                    link.classList.remove('bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-700', 'dark:text-indigo-300', 'font-bold');
+                }
+            });
+        }
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           2. СИНТАКТИЧНО ОЦВЕТЯВАНЕ И БУТОН "КОПИРАЙ КОДА"
+        --------------------------------------------------------- */
+        const rawCodeStore = {};
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function highlightCppLine(rawLine) {
+            let codePart = rawLine;
+            let commentPart = '';
+            let inQuotes = false;
+            for (let i = 0; i < rawLine.length; i++) {
+                if (rawLine[i] === '"' && (i === 0 || rawLine[i - 1] !== '\\')) {
+                    inQuotes = !inQuotes;
+                }
+                if (!inQuotes && rawLine[i] === '/' && rawLine[i + 1] === '/') {
+                    codePart = rawLine.slice(0, i);
+                    commentPart = rawLine.slice(i);
+                    break;
+                }
+            }
+
+            const strings = [];
+            codePart = codePart.replace(/"([^"\\]|\\.)*"/g, (match) => {
+                strings.push(escapeHtml(match));
+                return `___STR_${strings.length - 1}___`;
+            });
+
+            if (/^\s*#/.test(codePart)) {
+                let escapedDir = escapeHtml(codePart);
+                escapedDir = escapedDir.replace(/___STR_(\d+)___/g, (_, idx) => `<span class="code-str">${strings[Number(idx)]}</span>`);
+                const comHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+                return `<span class="code-kw">${escapedDir}</span>${comHtml}`;
+            }
+
+            let html = escapeHtml(codePart);
+
+            // Ключови думи на C++
+            html = html.replace(/\b(struct|int|double|float|char|bool|void|const|return|if|else|for|while|using|namespace|std|operator|true|false)\b/g, '<span class="code-kw">$1</span>');
+
+            // Стандартни и потребителски типове и потоци
+            html = html.replace(/\b(string|Point|Student|Product|Date|Competitor|Player|Time|Box|Item|Score|Team|cin|cout|endl|sort)\b/g, '<span class="code-type">$1</span>');
+
+            // Числа
+            html = html.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="code-num">$1</span>');
+
+            // Низове
+            html = html.replace(/___STR_(\d+)___/g, (_, idx) => `<span class="code-str">${strings[Number(idx)]}</span>`);
+
+            const commentHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+            return html + commentHtml;
+        }
+
+        window.copyCodeById = function(codeKey, btnEl) {
+            const text = rawCodeStore[codeKey];
+            if (!text) return;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                const originalText = btnEl.innerHTML;
+                btnEl.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ Копирано!</span>';
+                setTimeout(() => { btnEl.innerHTML = originalText; }, 1600);
+            } catch (err) {}
+            document.body.removeChild(tempArea);
+        };
+
+        function renderStaticCodeBlock(containerId, title, lines) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            rawCodeStore[containerId] = lines.join('\n');
+
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="flex font-mono text-xs sm:text-[13px] leading-6 hover:bg-slate-100/80 dark:hover:bg-slate-900/70">
+                    <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 dark:text-slate-600 border-r border-slate-200 dark:border-slate-800">${idx + 1}</span>
+                    <pre class="pl-3 pr-4 overflow-x-auto whitespace-pre text-slate-800 dark:text-slate-200">${highlightCppLine(line) || ' '}</pre>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between px-3.5 py-2 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 gap-2">
+                    <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(title)}</span>
+                    <button type="button" onclick="copyCodeById('${containerId}', this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-[11px] font-sans font-semibold text-slate-600 dark:text-slate-300 transition">
+                        Копирай кода
+                    </button>
+                </div>
+                <div class="py-2 overflow-x-auto">${rowsHtml}</div>
+            `;
+        }
+
+        /* ---------------------------------------------------------
+           3. РЕНДЕРИРАНЕ НА ВСИЧКИ КОДОВИ БЛОКОВЕ В ТЕОРИЯТА (100% ASCII I/O)
+        --------------------------------------------------------- */
+        renderStaticCodeBlock('code-sec2-def', 'Дефиниране на struct Student', [
+            'struct Student {',
+            '    string name;',
+            '    int age;',
+            '    double grade;',
+            '}; // Задължителна точка и запетая!'
+        ]);
+
+        renderStaticCodeBlock('code-sec2-io', 'Инициализация, cin/cout и копиране с =', [
+            '#include <iostream>',
+            '#include <string>',
+            'using namespace std;',
+            '',
+            'struct Student {',
+            '    string name;',
+            '    int age;',
+            '    double grade;',
+            '};',
+            '',
+            'int main() {',
+            '    // 1. Инициализация със списък:',
+            '    Student s1 = {"Ivan", 15, 5.75};',
+            '',
+            '    // 2. Четене на полета от стандартния вход:',
+            '    Student s2;',
+            '    cin >> s2.name >> s2.age >> s2.grade;',
+            '',
+            '    // 3. Директно копиране на цялата структура с =:',
+            '    Student backup = s1;',
+            '    backup.grade = 6.00; // Променя само backup, s1.grade остава 5.75',
+            '',
+            '    cout << "Student: " << s1.name << ", Age: " << s1.age',
+            '         << ", Grade: " << s1.grade << endl;',
+            '    return 0;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec3-funcs', 'Подаване по стойност, референция (&) и константна референция (const &)', [
+            'struct Student {',
+            '    string name;',
+            '    double grade;',
+            '};',
+            '',
+            '// 1. По стойност (работи с копие - оригиналът НЕ се променя)',
+            'void tryBonusCopy(Student s) {',
+            '    s.grade = 6.00;',
+            '}',
+            '',
+            '// 2. По референция (& - променя директно оригинала)',
+            'void applyBonusRef(Student& s) {',
+            '    s.grade = 6.00;',
+            '}',
+            '',
+            '// 3. По константна референция (бързо четене без копиране и без промяна)',
+            'void printStudent(const Student& s) {',
+            '    cout << s.name << " -> " << s.grade << endl;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec3-array', 'Масив от структури с фиксиран буфер', [
+            'Student group[105];',
+            'int n;',
+            'cin >> n;',
+            'for (int i = 0; i < n; i++) {',
+            '    cin >> group[i].name >> group[i].age >> group[i].grade;',
+            '}',
+            'for (int i = 0; i < n; i++) {',
+            '    if (group[i].grade >= 5.50) {',
+            '        cout << "Excellent: " << group[i].name << endl;',
+            '    }',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec3-nested', 'Вложена структура Date в Student', [
+            'struct Date {',
+            '    int day;',
+            '    int month;',
+            '    int year;',
+            '};',
+            '',
+            'struct Student {',
+            '    string name;',
+            '    Date birth;',
+            '};',
+            '',
+            'Student s = {"Elena", {12, 5, 2010}};',
+            'cout << s.name << " born in " << s.birth.year << endl;'
+        ]);
+
+        renderStaticCodeBlock('code-sec4-cmp', 'Сортиране на масив от структури с компаратор cmp', [
+            '#include <iostream>',
+            '#include <string>',
+            '#include <algorithm>',
+            'using namespace std;',
+            '',
+            'struct Competitor {',
+            '    string name;',
+            '    int points;',
+            '};',
+            '',
+            'Competitor arr[105];',
+            '',
+            'bool cmp(const Competitor& a, const Competitor& b) {',
+            '    if (a.points != b.points) {',
+            '        return a.points > b.points; // По-високите точки са по-напред',
+            '    }',
+            '    return a.name < b.name;         // При равни точки - по азбучен ред',
+            '}',
+            '',
+            'int main() {',
+            '    int n;',
+            '    cin >> n;',
+            '    for (int i = 0; i < n; i++) {',
+            '        cin >> arr[i].name >> arr[i].points;',
+            '    }',
+            '',
+            '    sort(arr, arr + n, cmp);',
+            '',
+            '    for (int i = 0; i < n; i++) {',
+            '        cout << i + 1 << ". " << arr[i].name << " - " << arr[i].points << endl;',
+            '    }',
+            '    return 0;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec5-op-less', 'Предефиниране на operator< за директно sort(arr, arr + n)', [
+            '#include <iostream>',
+            '#include <string>',
+            '#include <algorithm>',
+            'using namespace std;',
+            '',
+            'struct Competitor {',
+            '    string name;',
+            '    int points;',
+            '',
+            '    bool operator<(const Competitor& other) const {',
+            '        if (points != other.points) {',
+            '            return points > other.points;',
+            '        }',
+            '        return name < other.name;',
+            '    }',
+            '};',
+            '',
+            'Competitor arr[105];',
+            '',
+            'int main() {',
+            '    int n = 3;',
+            '    arr[0] = {"Boris", 80};',
+            '    arr[1] = {"Anna", 95};',
+            '    arr[2] = {"Ivan", 80};',
+            '',
+            '    if (arr[1] < arr[0]) {',
+            '        cout << arr[1].name << " is ranked before " << arr[0].name << endl;',
+            '    }',
+            '',
+            '    // Вече НЕ е нужен трети параметър cmp!',
+            '    sort(arr, arr + n);',
+            '',
+            '    for (int i = 0; i < n; i++) {',
+            '        cout << i + 1 << ". " << arr[i].name << " - " << arr[i].points << endl;',
+            '    }',
+            '    return 0;',
+            '}'
+        ]);
+
+        renderStaticCodeBlock('code-sec5-op-plus', 'Предефиниране на operator+ и operator== в struct Point', [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'struct Point {',
+            '    int x;',
+            '    int y;',
+            '',
+            '    Point operator+(const Point& other) const {',
+            '        Point res;',
+            '        res.x = x + other.x;',
+            '        res.y = y + other.y;',
+            '        return res;',
+            '    }',
+            '',
+            '    bool operator==(const Point& other) const {',
+            '        if (x == other.x && y == other.y) {',
+            '            return true;',
+            '        }',
+            '        return false;',
+            '    }',
+            '};',
+            '',
+            'int main() {',
+            '    Point p1 = {3, 4};',
+            '    Point p2 = {5, -1};',
+            '    Point p3 = p1 + p2; // Извиква p1.operator+(p2)',
+            '',
+            '    cout << "Sum: (" << p3.x << ", " << p3.y << ")" << endl;',
+            '',
+            '    Point target = {8, 3};',
+            '    if (p3 == target) {',
+            '        cout << "Equal" << endl;',
+            '    } else {',
+            '        cout << "Different" << endl;',
+            '    }',
+            '    return 0;',
+            '}'
+        ]);
+
+        /* ---------------------------------------------------------
+           4. ДАННИ ЗА ПЕТТЕ ИНТЕРАКТИВНИ ТРАСИРОВЧИКА (САМО ASCII ВХОД/ИЗХОД)
+        --------------------------------------------------------- */
+        const traceExamples = [
+            // =====================================================
+            // ПРИМЕР 1: Основи, cin и копиране с =
+            // =====================================================
+            {
+                id: 'tr1',
+                panelId: 'trace-panel-0',
+                badge: 'Пример 1 • Основи, cin и копиране с =',
+                title: 'Четене на структура, копиране с = и независима промяна на полета',
+                goal: 'Проследяваме създаването на Student s1 и s2, четенето на "Ivan 16 5.50" от стандартния вход, копирането s2 = s1 и промяната на полетата на s2 без да се засяга s1.',
+                stdinText: 'Ivan 16 5.50',
+                code: [
+                    '#include <iostream>',
+                    '#include <string>',
+                    'using namespace std;',
+                    '',
+                    'struct Student {',
+                    '    string name;',
+                    '    int age;',
+                    '    double grade;',
+                    '};',
+                    '',
+                    'int main() {',
+                    '    Student s1;',
+                    '    Student s2;',
+                    '    cin >> s1.name >> s1.age >> s1.grade;',
+                    '    s2 = s1;',
+                    '    s2.name = "Elena";',
+                    '    s2.grade = 6.00;',
+                    '    cout << "s1: " << s1.name << " " << s1.age << " " << s1.grade << endl;',
+                    '    cout << "s2: " << s2.name << " " << s2.age << " " << s2.grade << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 12,
+                        action: 'Декларира се променлива s1 от тип Student.',
+                        explanation: 'Заделя се памет за s1 с три полета: name (празен низ ""), age (?) и grade (?).',
+                        stdinConsumed: '', console: '',
+                        memText: 's1 = {name: "", age: ?, grade: ?}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '""', changed: true }, { k: 'age', t: 'int', v: '?', changed: true }, { k: 'grade', t: 'double', v: '?', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 13,
+                        action: 'Декларира се втора променлива s2 от тип Student.',
+                        explanation: 'В паметта се създава отделна структура s2 със собствени полета name, age и grade.',
+                        stdinConsumed: '', console: '',
+                        memText: 's1 = {"", ?, ?}; s2 = {"", ?, ?}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '""' }, { k: 'age', t: 'int', v: '?' }, { k: 'grade', t: 'double', v: '?' }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '""', changed: true }, { k: 'age', t: 'int', v: '?', changed: true }, { k: 'grade', t: 'double', v: '?', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 14,
+                        action: 'Четене от входа: cin >> s1.name >> s1.age >> s1.grade;',
+                        explanation: 'От входния поток се прочитат последователно "Ivan", 16 и 5.50 и се записват в полетата на s1.',
+                        stdinConsumed: 'Ivan 16 5.50 (прочетено)', console: '',
+                        memText: 's1 = {"Ivan", 16, 5.50}; s2 = {"", ?, ?}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"', changed: true }, { k: 'age', t: 'int', v: '16', changed: true }, { k: 'grade', t: 'double', v: '5.50', changed: true }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '""' }, { k: 'age', t: 'int', v: '?' }, { k: 'grade', t: 'double', v: '?' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 15,
+                        action: 'Директно копиране на цялата структура: s2 = s1;',
+                        explanation: 'Операторът "=" копира всички три полета от s1 в s2 наведнъж. Вече и s2 съдържа {"Ivan", 16, 5.50}.',
+                        stdinConsumed: 'Ivan 16 5.50 (прочетено)', console: '',
+                        memText: 's1 = {"Ivan", 16, 5.50}; s2 = {"Ivan", 16, 5.50}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '5.50' }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"', changed: true }, { k: 'age', t: 'int', v: '16', changed: true }, { k: 'grade', t: 'double', v: '5.50', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 16,
+                        action: 'Променя се името на втория ученик: s2.name = "Elena";',
+                        explanation: 'Модифицира се единствено полето name на s2. Полето s1.name остава "Ivan", защото s2 е отделно копие!',
+                        stdinConsumed: 'Ivan 16 5.50 (прочетено)', console: '',
+                        memText: 's1 = {"Ivan", 16, 5.50}; s2 = {"Elena", 16, 5.50}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '5.50' }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Elena"', changed: true }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '5.50' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 17,
+                        action: 'Променя се успехът на втория ученик: s2.grade = 6.00;',
+                        explanation: 'Полето s2.grade става 6.00, докато s2.age запазва копираната стойност 16, а s1.grade остава 5.50.',
+                        stdinConsumed: 'Ivan 16 5.50 (прочетено)', console: '',
+                        memText: 's1 = {"Ivan", 16, 5.50}; s2 = {"Elena", 16, 6.00}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '5.50' }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '6.00', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 7, line: 18,
+                        action: 'Извеждат се данните за s1 с cout.',
+                        explanation: 'Отпечатва се първият ред в конзолата: "s1: Ivan 16 5.5".',
+                        stdinConsumed: 'Ivan 16 5.50 (прочетено)', console: 's1: Ivan 16 5.5',
+                        memText: 's1 = {"Ivan", 16, 5.50}; s2 = {"Elena", 16, 6.00}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '5.50' }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '6.00' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 8, line: 19,
+                        action: 'Извеждат се данните за s2 с cout.',
+                        explanation: 'Отпечатва се вторият ред: "s2: Elena 16 6". С това програмата завършва успешно.',
+                        stdinConsumed: 'Ivan 16 5.50 (прочетено)', console: 's1: Ivan 16 5.5\ns2: Elena 16 6',
+                        memText: 's1 = {"Ivan", 16, 5.50}; s2 = {"Elena", 16, 6.00}',
+                        vars: [
+                            { name: 's1', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '5.50' }] },
+                            { name: 's2', type: 'Student', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'age', t: 'int', v: '16' }, { k: 'grade', t: 'double', v: '6.00' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 2: Подаване по стойност срещу референция (&)
+            // =====================================================
+            {
+                id: 'tr2',
+                panelId: 'trace-panel-1',
+                badge: 'Пример 2 • Функции: Стойност срещу Референция (&)',
+                title: 'Защо addVal(p, 50) не променя оригинала, а addRef(p, 50) го променя',
+                goal: 'Проследяваме Player p = {"Alex", 100}; при извикване на функция без референция (създава локално копие) и функция с референция Player& x (работи директно върху p).',
+                stdinText: '(няма вход от cin)',
+                code: [
+                    '#include <iostream>',
+                    '#include <string>',
+                    'using namespace std;',
+                    '',
+                    'struct Player {',
+                    '    string name;',
+                    '    int score;',
+                    '};',
+                    '',
+                    'void addVal(Player x, int pts) {',
+                    '    x.score = x.score + pts;',
+                    '}',
+                    '',
+                    'void addRef(Player& x, int pts) {',
+                    '    x.score = x.score + pts;',
+                    '}',
+                    '',
+                    'int main() {',
+                    '    Player p = {"Alex", 100};',
+                    '    addVal(p, 50);',
+                    '    cout << "After addVal: " << p.name << " " << p.score << endl;',
+                    '    addRef(p, 50);',
+                    '    cout << "After addRef: " << p.name << " " << p.score << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 19,
+                        action: 'В main() се инициализира Player p = {"Alex", 100};',
+                        explanation: 'Оригиналната структура p в main() има полета name = "Alex" и score = 100.',
+                        stdinConsumed: '', console: '',
+                        memText: 'main::p = {name: "Alex", score: 100}',
+                        vars: [
+                            { name: 'p', type: 'Player', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Alex"', changed: true }, { k: 'score', t: 'int', v: '100', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 20,
+                        action: 'Извиква се addVal(p, 50); — подаване ПО СТОЙНОСТ.',
+                        explanation: 'Тъй като параметърът Player x няма &, се създава нова локална променлива-копие x във функцията addVal.',
+                        stdinConsumed: '', console: '',
+                        memText: 'main::p = {"Alex", 100} | копие x = {"Alex", 100}, pts = 50',
+                        vars: [
+                            { name: 'p (оригинал)', type: 'Player', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '100' }] },
+                            { name: 'x (локално копие)', type: 'Player', scope: 'addVal()', fields: [{ k: 'name', t: 'string', v: '"Alex"', changed: true }, { k: 'score', t: 'int', v: '100', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 11,
+                        action: 'В addVal(): x.score = x.score + pts; (100 + 50 = 150).',
+                        explanation: 'Полето score на локалното копие x става 150. Вижте кутийката на p в main() — тя остава 100!',
+                        stdinConsumed: '', console: '',
+                        memText: 'main::p = {"Alex", 100} | копие x = {"Alex", 150}',
+                        vars: [
+                            { name: 'p (оригинал)', type: 'Player', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '100' }] },
+                            { name: 'x (локално копие)', type: 'Player', scope: 'addVal()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '150', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 12,
+                        action: 'Край на addVal() — локалното копие x се унищожава.',
+                        explanation: 'При излизане от функцията паметта за x се освобождава и промяната до 150 изчезва.',
+                        stdinConsumed: '', console: '',
+                        memText: 'main::p = {name: "Alex", score: 100}',
+                        vars: [
+                            { name: 'p (оригинал)', type: 'Player', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '100' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 21,
+                        action: 'Отпечатва се състоянието след addVal.',
+                        explanation: 'В конзолата се извежда "After addVal: Alex 100".',
+                        stdinConsumed: '', console: 'After addVal: Alex 100',
+                        memText: 'main::p = {name: "Alex", score: 100}',
+                        vars: [
+                            { name: 'p (оригинал)', type: 'Player', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '100' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 22,
+                        action: 'Извиква се addRef(p, 50); — подаване ПО РЕФЕРЕНЦИЯ (&).',
+                        explanation: 'Параметърът Player& x не създава нова структура, а става псевдоним на самата променлива p от main().',
+                        stdinConsumed: '', console: 'After addVal: Alex 100',
+                        memText: 'main::p (псевдоним &x) = {"Alex", 100}, pts = 50',
+                        vars: [
+                            { name: 'p (рефериран чрез &x)', type: 'Player&', scope: 'main() / addRef()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '100' }] },
+                            { name: 'pts', type: 'int', scope: 'addRef()', fields: [{ k: 'value', t: 'int', v: '50', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 7, line: 15,
+                        action: 'В addRef(): x.score = x.score + pts; (100 + 50 = 150).',
+                        explanation: 'Тъй като x е референция към p, полето p.score в main() директно се променя на 150!',
+                        stdinConsumed: '', console: 'After addVal: Alex 100',
+                        memText: 'main::p (псевдоним &x) = {"Alex", 150}',
+                        vars: [
+                            { name: 'p (рефериран чрез &x)', type: 'Player&', scope: 'main() / addRef()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '150', changed: true }] },
+                            { name: 'pts', type: 'int', scope: 'addRef()', fields: [{ k: 'value', t: 'int', v: '50' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 8, line: 23,
+                        action: 'Връщане в main() и извеждане след addRef.',
+                        explanation: 'На конзолата се отпечатва "After addRef: Alex 150".',
+                        stdinConsumed: '', console: 'After addVal: Alex 100\nAfter addRef: Alex 150',
+                        memText: 'main::p = {name: "Alex", score: 150}',
+                        vars: [
+                            { name: 'p (оригинал)', type: 'Player', scope: 'main()', fields: [{ k: 'name', t: 'string', v: '"Alex"' }, { k: 'score', t: 'int', v: '150' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 3: Масив от структури – търсене на максимум
+            // =====================================================
+            {
+                id: 'tr3',
+                panelId: 'trace-panel-2',
+                badge: 'Пример 3 • Масив от структури',
+                title: 'Намиране на състезател с най-висок резултат в масив от структури',
+                goal: 'Обхождаме масив Competitor arr[3] с цикъл for, следим индекса на текущия максимум bestIdx и отпечатваме победителя на английски език.',
+                stdinText: '(инициализиран масив в кода)',
+                code: [
+                    '#include <iostream>',
+                    '#include <string>',
+                    'using namespace std;',
+                    '',
+                    'struct Competitor {',
+                    '    string name;',
+                    '    int points;',
+                    '};',
+                    '',
+                    'Competitor arr[105];',
+                    '',
+                    'int main() {',
+                    '    arr[0] = {"Ivan", 75};',
+                    '    arr[1] = {"Elena", 92};',
+                    '    arr[2] = {"Boris", 84};',
+                    '    int bestIdx = 0;',
+                    '    for (int i = 1; i < 3; i++) {',
+                    '        if (arr[i].points > arr[bestIdx].points) {',
+                    '            bestIdx = i;',
+                    '        }',
+                    '    }',
+                    '    cout << "Winner: " << arr[bestIdx].name',
+                    '         << " (" << arr[bestIdx].points << " pts)" << endl;',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 13,
+                        action: 'Записват се първите 3 елемента в масива arr[0..2].',
+                        explanation: 'arr[0] = {"Ivan", 75}, arr[1] = {"Elena", 92}, arr[2] = {"Boris", 84}.',
+                        stdinConsumed: '', console: '',
+                        memText: 'arr[0]={"Ivan",75}, arr[1]={"Elena",92}, arr[2]={"Boris",84}',
+                        vars: [
+                            { name: 'arr[0]', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"', changed: true }, { k: 'points', t: 'int', v: '75', changed: true }] },
+                            { name: 'arr[1]', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"', changed: true }, { k: 'points', t: 'int', v: '92', changed: true }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"', changed: true }, { k: 'points', t: 'int', v: '84', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 16,
+                        action: 'Начално предположение за максимум: int bestIdx = 0;',
+                        explanation: 'Приемаме, че засега водач е състезателят на индекс 0 ("Ivan" със 75 т.).',
+                        stdinConsumed: '', console: '',
+                        memText: 'bestIdx = 0 (arr[0].points = 75)',
+                        vars: [
+                            { name: 'arr[0] ★ bestIdx', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '75' }] },
+                            { name: 'arr[1]', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'points', t: 'int', v: '92' }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '84' }] },
+                            { name: 'индекси', type: 'int', scope: 'main()', fields: [{ k: 'bestIdx', t: 'int', v: '0', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 17,
+                        action: 'Итерация 1 на цикъла: i = 1 (1 < 3 е true).',
+                        explanation: 'Разглеждаме елемента arr[1] ("Elena", 92).',
+                        stdinConsumed: '', console: '',
+                        memText: 'i = 1, bestIdx = 0',
+                        vars: [
+                            { name: 'arr[0] ★ bestIdx', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '75' }] },
+                            { name: 'arr[1] ← i', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'points', t: 'int', v: '92' }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '84' }] },
+                            { name: 'индекси', type: 'int', scope: 'for', fields: [{ k: 'bestIdx', t: 'int', v: '0' }, { k: 'i', t: 'int', v: '1', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 18,
+                        action: 'Проверка: arr[1].points > arr[0].points → 92 > 75 (true).',
+                        explanation: '92 е по-голямо от 75, затова влизаме в тялото на if.',
+                        stdinConsumed: '', console: '',
+                        memText: '92 > 75 е true',
+                        vars: [
+                            { name: 'arr[0] ★ bestIdx', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '75' }] },
+                            { name: 'arr[1] ← i', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'points', t: 'int', v: '92' }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '84' }] },
+                            { name: 'индекси', type: 'int', scope: 'for', fields: [{ k: 'bestIdx', t: 'int', v: '0' }, { k: 'i', t: 'int', v: '1' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 19,
+                        action: 'Обновяваме bestIdx = i; → bestIdx става 1.',
+                        explanation: 'Новият водач е на индекс 1 ("Elena" с 92 т.).',
+                        stdinConsumed: '', console: '',
+                        memText: 'bestIdx = 1 (arr[1].points = 92)',
+                        vars: [
+                            { name: 'arr[0]', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '75' }] },
+                            { name: 'arr[1] ★ bestIdx', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'points', t: 'int', v: '92' }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '84' }] },
+                            { name: 'индекси', type: 'int', scope: 'for', fields: [{ k: 'bestIdx', t: 'int', v: '1', changed: true }, { k: 'i', t: 'int', v: '1' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 18,
+                        action: 'Итерация 2 (i = 2): проверка arr[2].points > arr[1].points → 84 > 92 (false).',
+                        explanation: 'Увеличаваме i на 2 и проверяваме "Boris" (84) срещу "Elena" (92). Тъй като 84 > 92 е лъжа, bestIdx остава 1.',
+                        stdinConsumed: '', console: '',
+                        memText: 'i = 2, bestIdx = 1 | 84 > 92 е false',
+                        vars: [
+                            { name: 'arr[0]', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '75' }] },
+                            { name: 'arr[1] ★ bestIdx', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'points', t: 'int', v: '92' }] },
+                            { name: 'arr[2] ← i', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '84' }] },
+                            { name: 'индекси', type: 'int', scope: 'for', fields: [{ k: 'bestIdx', t: 'int', v: '1' }, { k: 'i', t: 'int', v: '2', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 7, line: 22,
+                        action: 'Цикълът приключва (i = 3) и отпечатваме победителя на индекс bestIdx = 1.',
+                        explanation: 'Извежда се "Winner: Elena (92 pts)".',
+                        stdinConsumed: '', console: 'Winner: Elena (92 pts)',
+                        memText: 'bestIdx = 1 → arr[1] = {"Elena", 92}',
+                        vars: [
+                            { name: 'arr[0]', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '75' }] },
+                            { name: 'arr[1] ★ Winner', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Elena"' }, { k: 'points', t: 'int', v: '92' }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '84' }] },
+                            { name: 'индекси', type: 'int', scope: 'main()', fields: [{ k: 'bestIdx', t: 'int', v: '1' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 4 (НОВ): Сортиране на масив от структури с функция cmp
+            // =====================================================
+            {
+                id: 'tr4',
+                panelId: 'trace-panel-3',
+                badge: 'Пример 4 ★ • Сортиране с функция компаратор cmp',
+                title: 'Проследяване на cmp(a, b) при различни точки и при равни точки',
+                goal: 'Трасираме сортирането на {"Boris", 80}, {"Anna", 95}, {"Ivan", 80}. Виждаме точно как cmp(a, b) сравнява първо по точки (95 срещу 80), а при равни точки (80 == 80) преминава към втория критерий a.name < b.name ("Boris" срещу "Ivan").',
+                stdinText: '(3 състезатели в масива)',
+                code: [
+                    '#include <iostream>',
+                    '#include <string>',
+                    '#include <algorithm>',
+                    'using namespace std;',
+                    '',
+                    'struct Competitor {',
+                    '    string name;',
+                    '    int points;',
+                    '};',
+                    '',
+                    'bool cmp(const Competitor& a, const Competitor& b) {',
+                    '    if (a.points != b.points) {',
+                    '        return a.points > b.points;',
+                    '    }',
+                    '    return a.name < b.name;',
+                    '}',
+                    '',
+                    'int main() {',
+                    '    Competitor arr[3] = {',
+                    '        {"Boris", 80},',
+                    '        {"Anna", 95},',
+                    '        {"Ivan", 80}',
+                    '    };',
+                    '    sort(arr, arr + 3, cmp);',
+                    '    for (int i = 0; i < 3; i++) {',
+                    '        cout << i + 1 << ". " << arr[i].name << " - " << arr[i].points << endl;',
+                    '    }',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 19,
+                        action: 'Начално състояние на масива arr[0..2] преди сортирането.',
+                        explanation: 'В началото имаме: arr[0] = {"Boris", 80}, arr[1] = {"Anna", 95}, arr[2] = {"Ivan", 80}.',
+                        stdinConsumed: '', console: '',
+                        memText: '[0]={"Boris",80}, [1]={"Anna",95}, [2]={"Ivan",80}',
+                        vars: [
+                            { name: 'arr[0]', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Boris"', changed: true }, { k: 'points', t: 'int', v: '80', changed: true }] },
+                            { name: 'arr[1]', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Anna"', changed: true }, { k: 'points', t: 'int', v: '95', changed: true }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Ivan"', changed: true }, { k: 'points', t: 'int', v: '80', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 24,
+                        action: 'Извиква се sort(arr, arr + 3, cmp); → първо сравнение: cmp(Anna, Boris).',
+                        explanation: 'sort подава a = {"Anna", 95} и b = {"Boris", 80} на функцията cmp(a, b), за да провери дали Anna трябва да е преди Boris.',
+                        stdinConsumed: '', console: '',
+                        memText: 'извикване: cmp(a={"Anna",95}, b={"Boris",80})',
+                        vars: [
+                            { name: 'параметър a', type: 'const Competitor&', scope: 'cmp()', fields: [{ k: 'name', t: 'string', v: '"Anna"', changed: true }, { k: 'points', t: 'int', v: '95', changed: true }] },
+                            { name: 'параметър b', type: 'const Competitor&', scope: 'cmp()', fields: [{ k: 'name', t: 'string', v: '"Boris"', changed: true }, { k: 'points', t: 'int', v: '80', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 12,
+                        action: 'В cmp(): проверка if (a.points != b.points) → 95 != 80 е true!',
+                        explanation: 'Точките са различни (95 и 80), затова влизаме в if блока за първия критерий.',
+                        stdinConsumed: '', console: '',
+                        memText: 'a.points (95) != b.points (80) → true',
+                        vars: [
+                            { name: 'параметър a', type: 'const Competitor&', scope: 'cmp()', fields: [{ k: 'name', t: 'string', v: '"Anna"' }, { k: 'points', t: 'int', v: '95' }] },
+                            { name: 'параметър b', type: 'const Competitor&', scope: 'cmp()', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '80' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 13,
+                        action: 'Връща се return a.points > b.points; → 95 > 80 връща true! Размяна в масива.',
+                        explanation: 'Тъй като cmp върна true, Anna ТРЯБВА да стои преди Boris. sort ги разменя: arr[0] става {"Anna", 95}, а arr[1] става {"Boris", 80}.',
+                        stdinConsumed: '', console: '',
+                        memText: 'return true → [0]={"Anna",95}, [1]={"Boris",80}, [2]={"Ivan",80}',
+                        vars: [
+                            { name: 'arr[0] (разменен)', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Anna"', changed: true }, { k: 'points', t: 'int', v: '95', changed: true }] },
+                            { name: 'arr[1] (разменен)', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Boris"', changed: true }, { k: 'points', t: 'int', v: '80', changed: true }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '80' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 12,
+                        action: 'Следващо сравнение в sort: cmp(a={"Ivan", 80}, b={"Boris", 80}).',
+                        explanation: 'sort проверява дали третият елемент Ivan (80) трябва да мине преди Boris (80). Проверката a.points != b.points (80 != 80) дава FALSE!',
+                        stdinConsumed: '', console: '',
+                        memText: 'cmp({"Ivan",80}, {"Boris",80}) → 80 != 80 е false (равни точки!)',
+                        vars: [
+                            { name: 'параметър a', type: 'const Competitor&', scope: 'cmp()', fields: [{ k: 'name', t: 'string', v: '"Ivan"', changed: true }, { k: 'points', t: 'int', v: '80', changed: true }] },
+                            { name: 'параметър b', type: 'const Competitor&', scope: 'cmp()', fields: [{ k: 'name', t: 'string', v: '"Boris"', changed: true }, { k: 'points', t: 'int', v: '80', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 15,
+                        action: 'Преминаване към Критерий 2: return a.name < b.name; → "Ivan" < "Boris" е false!',
+                        explanation: 'При равни точки решава името по азбучен ред. Тъй като \'I\' е след \'B\', "Ivan" < "Boris" връща false — значи Ivan НЕ трябва да е преди Boris (остава след него).',
+                        stdinConsumed: '', console: '',
+                        memText: '"Ivan" < "Boris" → return false (Boris остава преди Ivan)',
+                        vars: [
+                            { name: 'arr[0]', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Anna"' }, { k: 'points', t: 'int', v: '95' }] },
+                            { name: 'arr[1]', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '80' }] },
+                            { name: 'arr[2]', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '80' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 7, line: 26,
+                        action: 'Сортирането приключи! Цикълът for извежда финалното класиране.',
+                        explanation: 'Отпечатват се трите реда по реда в сортирания масив: Anna (95), Boris (80), Ivan (80).',
+                        stdinConsumed: '', console: '1. Anna - 95\n2. Boris - 80\n3. Ivan - 80',
+                        memText: 'Финал: [0]={"Anna",95}, [1]={"Boris",80}, [2]={"Ivan",80}',
+                        vars: [
+                            { name: 'arr[0] (#1)', type: 'Competitor', scope: 'index 0', fields: [{ k: 'name', t: 'string', v: '"Anna"' }, { k: 'points', t: 'int', v: '95' }] },
+                            { name: 'arr[1] (#2)', type: 'Competitor', scope: 'index 1', fields: [{ k: 'name', t: 'string', v: '"Boris"' }, { k: 'points', t: 'int', v: '80' }] },
+                            { name: 'arr[2] (#3)', type: 'Competitor', scope: 'index 2', fields: [{ k: 'name', t: 'string', v: '"Ivan"' }, { k: 'points', t: 'int', v: '80' }] }
+                        ]
+                    }
+                ]
+            },
+
+            // =====================================================
+            // ПРИМЕР 5 (НОВ): Предефиниране на оператори (operator+ и operator<)
+            // =====================================================
+            {
+                id: 'tr5',
+                panelId: 'trace-panel-4',
+                badge: 'Пример 5 ★ • Предефиниране на оператори',
+                title: 'Трасиране на operator+ (с прехвърляне на минути) и operator< в struct Time',
+                goal: 'Проследяваме израза t3 = t1 + t2 (как се свързват полетата h, m на t1 и other.h, other.m на t2 и как 75 минути стават 1 час и 15 минути с if), след което проверяваме if (t1 < t3) чрез operator<.',
+                stdinText: '(няма вход от cin)',
+                code: [
+                    '#include <iostream>',
+                    'using namespace std;',
+                    '',
+                    'struct Time {',
+                    '    int h;',
+                    '    int m;',
+                    '',
+                    '    Time operator+(const Time& other) const {',
+                    '        Time res;',
+                    '        res.h = h + other.h;',
+                    '        res.m = m + other.m;',
+                    '        if (res.m >= 60) {',
+                    '            res.h = res.h + 1;',
+                    '            res.m = res.m - 60;',
+                    '        }',
+                    '        return res;',
+                    '    }',
+                    '',
+                    '    bool operator<(const Time& other) const {',
+                    '        if (h != other.h) {',
+                    '            return h < other.h;',
+                    '        }',
+                    '        return m < other.m;',
+                    '    }',
+                    '};',
+                    '',
+                    'int main() {',
+                    '    Time t1 = {1, 40};',
+                    '    Time t2 = {2, 35};',
+                    '    Time t3 = t1 + t2;',
+                    '    cout << "Total: " << t3.h << "h " << t3.m << "m" << endl;',
+                    '    if (t1 < t3) {',
+                    '        cout << "t1 is shorter than t3" << endl;',
+                    '    }',
+                    '    return 0;',
+                    '}'
+                ],
+                steps: [
+                    {
+                        stepNum: 1, line: 28,
+                        action: 'Създават се t1 = {1, 40} и t2 = {2, 35} в main().',
+                        explanation: 'Първият интервал от време е 1 час и 40 мин., а вторият е 2 часа и 35 мин.',
+                        stdinConsumed: '', console: '',
+                        memText: 't1 = {h: 1, m: 40}; t2 = {h: 2, m: 35}',
+                        vars: [
+                            { name: 't1', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '1', changed: true }, { k: 'm', t: 'int', v: '40', changed: true }] },
+                            { name: 't2', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '2', changed: true }, { k: 'm', t: 'int', v: '35', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 2, line: 30,
+                        action: 'Изпълнява се Time t3 = t1 + t2; → извиква се t1.operator+(t2).',
+                        explanation: 'Текущият (ляв) обект е t1 (h=1, m=40), а параметърът other е референция към t2 (other.h=2, other.m=35).',
+                        stdinConsumed: '', console: '',
+                        memText: 'вход в operator+: текущ t1={1,40}, other=t2={2,35}',
+                        vars: [
+                            { name: 'текущ обект (t1)', type: 'const Time', scope: 'operator+', fields: [{ k: 'h', t: 'int', v: '1' }, { k: 'm', t: 'int', v: '40' }] },
+                            { name: 'other (t2)', type: 'const Time&', scope: 'operator+', fields: [{ k: 'h', t: 'int', v: '2' }, { k: 'm', t: 'int', v: '35' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 3, line: 10,
+                        action: 'В operator+: събират се часовете и минутите в локалната структура res.',
+                        explanation: 'res.h = 1 + 2 = 3; res.m = 40 + 35 = 75.',
+                        stdinConsumed: '', console: '',
+                        memText: 'res = {h: 3, m: 75}',
+                        vars: [
+                            { name: 'текущ обект (t1)', type: 'const Time', scope: 'operator+', fields: [{ k: 'h', t: 'int', v: '1' }, { k: 'm', t: 'int', v: '40' }] },
+                            { name: 'other (t2)', type: 'const Time&', scope: 'operator+', fields: [{ k: 'h', t: 'int', v: '2' }, { k: 'm', t: 'int', v: '35' }] },
+                            { name: 'res', type: 'Time', scope: 'operator+', fields: [{ k: 'h', t: 'int', v: '3', changed: true }, { k: 'm', t: 'int', v: '75', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 4, line: 12,
+                        action: 'Проверка за прехвърляне на минути: if (res.m >= 60) → 75 >= 60 е true!',
+                        explanation: 'Тъй като 75 минути са повече от 1 час, прехвърляме 60 минути към часовете: res.h става 3 + 1 = 4, а res.m става 75 - 60 = 15.',
+                        stdinConsumed: '', console: '',
+                        memText: '75 >= 60 (true) → res = {h: 4, m: 15}',
+                        vars: [
+                            { name: 'res (нормализиран)', type: 'Time', scope: 'operator+', fields: [{ k: 'h', t: 'int', v: '4', changed: true }, { k: 'm', t: 'int', v: '15', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 5, line: 16,
+                        action: 'return res; записва резултата {4, 15} в t3 в main() и отпечатва Total.',
+                        explanation: 'Променливата t3 получава {h: 4, m: 15}. Ред 31 извежда "Total: 4h 15m".',
+                        stdinConsumed: '', console: 'Total: 4h 15m',
+                        memText: 't1 = {1, 40}; t2 = {2, 35}; t3 = {4, 15}',
+                        vars: [
+                            { name: 't1', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '1' }, { k: 'm', t: 'int', v: '40' }] },
+                            { name: 't2', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '2' }, { k: 'm', t: 'int', v: '35' }] },
+                            { name: 't3', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '4', changed: true }, { k: 'm', t: 'int', v: '15', changed: true }] }
+                        ]
+                    },
+                    {
+                        stepNum: 6, line: 32,
+                        action: 'Проверка if (t1 < t3) → извиква се t1.operator<(t3).',
+                        explanation: 'Ляв обект е t1 (h=1, m=40), а десен параметър other е t3 (other.h=4, other.m=15).',
+                        stdinConsumed: '', console: 'Total: 4h 15m',
+                        memText: 'вход в operator<: текущ t1={1,40}, other=t3={4,15}',
+                        vars: [
+                            { name: 'текущ обект (t1)', type: 'const Time', scope: 'operator<', fields: [{ k: 'h', t: 'int', v: '1' }, { k: 'm', t: 'int', v: '40' }] },
+                            { name: 'other (t3)', type: 'const Time&', scope: 'operator<', fields: [{ k: 'h', t: 'int', v: '4' }, { k: 'm', t: 'int', v: '15' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 7, line: 20,
+                        action: 'В operator<: if (h != other.h) → 1 != 4 е true → return 1 < 4 (true)!',
+                        explanation: 'Часовете се различават (1 срещу 4), затова операторът веднага връща true.',
+                        stdinConsumed: '', console: 'Total: 4h 15m',
+                        memText: '1 < 4 → operator< връща true',
+                        vars: [
+                            { name: 'текущ обект (t1)', type: 'const Time', scope: 'operator<', fields: [{ k: 'h', t: 'int', v: '1' }, { k: 'm', t: 'int', v: '40' }] },
+                            { name: 'other (t3)', type: 'const Time&', scope: 'operator<', fields: [{ k: 'h', t: 'int', v: '4' }, { k: 'm', t: 'int', v: '15' }] }
+                        ]
+                    },
+                    {
+                        stepNum: 8, line: 33,
+                        action: 'Условието if (t1 < t3) е изпълнено и се отпечатва съобщението.',
+                        explanation: 'На конзолата се добавя вторият ред: "t1 is shorter than t3".',
+                        stdinConsumed: '', console: 'Total: 4h 15m\nt1 is shorter than t3',
+                        memText: 't1 = {1, 40}; t2 = {2, 35}; t3 = {4, 15}',
+                        vars: [
+                            { name: 't1', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '1' }, { k: 'm', t: 'int', v: '40' }] },
+                            { name: 't2', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '2' }, { k: 'm', t: 'int', v: '35' }] },
+                            { name: 't3', type: 'Time', scope: 'main()', fields: [{ k: 'h', t: 'int', v: '4' }, { k: 'm', t: 'int', v: '15' }] }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        /* ---------------------------------------------------------
+           5. ПОСТРОЯВАНЕ И УПРАВЛЕНИЕ НА ПЕТТЕ ТРАСИРОВЧИКА И ТАБОВЕТЕ
+        --------------------------------------------------------- */
+        const tracerState = {};
+
+        window.selectTracerTab = function(tabIndex) {
+            for (let i = 0; i < traceExamples.length; i++) {
+                const panel = document.getElementById(`trace-panel-${i}`);
+                const btn = document.getElementById(`tracer-tab-${i}`);
+                if (i === tabIndex) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-indigo-600 text-white shadow-md';
+                } else {
+                    panel.className = 'trace-panel hidden';
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                }
+            }
+        };
+
+        function buildTraceExample(example) {
+            const root = document.getElementById(example.panelId);
+            if (!root) return;
+
+            tracerState[example.id] = 0;
+            rawCodeStore[example.id] = example.code.join('\n');
+
+            const codeLinesHtml = example.code.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="${example.id}-line-${lineNum}" class="trace-line flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 dark:text-slate-600 border-r border-slate-200 dark:border-slate-800">${lineNum}</span>
+                        <pre class="pl-3 pr-4 whitespace-pre text-slate-800 dark:text-slate-200">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `;
+            }).join('');
+
+            const tableRowsHtml = example.steps.map((st, idx) => {
+                const consolePreview = st.console ? st.console.split('\n').join(' ↵ ') : '—';
+                return `
+                    <tr id="${example.id}-trow-${idx}" class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer" onclick="setTraceStep('${example.id}', ${idx})" title="Кликнете, за да отидете на тази стъпка">
+                        <td class="py-2.5 px-3 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">Стъпка ${st.stepNum}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Ред ${st.line}</span></td>
+                        <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">${escapeHtml(st.action)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-700 dark:text-slate-300">${escapeHtml(st.memText)}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-emerald-700 dark:text-emerald-400">${escapeHtml(consolePreview)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            root.innerHTML = `
+                <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+                    <!-- Заглавна част -->
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHtml(example.badge)}</span>
+                            <button type="button" onclick="copyCodeById('${example.id}', this)" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                                Копирай кода
+                            </button>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">${escapeHtml(example.title)}</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(example.goal)}</p>
+                    </div>
+
+                    <!-- Контролна лента на трасировчика -->
+                    <div class="px-4 sm:px-6 py-3.5 bg-indigo-50/60 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" id="${example.id}-prevBtn" onclick="changeTraceStep('${example.id}', -1)" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                ← Предишна стъпка
+                            </button>
+                            <button type="button" id="${example.id}-nextBtn" onclick="changeTraceStep('${example.id}', 1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                Следваща стъпка →
+                            </button>
+                            <button type="button" onclick="setTraceStep('${example.id}', 0)" class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 transition">
+                                ↺ Нулиране
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 text-xs font-mono">
+                            <span id="${example.id}-stepIndicator" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-indigo-700 dark:text-indigo-300">
+                                Стъпка 1 от ${example.steps.length}
+                            </span>
+                            <span id="${example.id}-lineIndicator" class="px-3 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-bold">
+                                Ред: 1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Код вляво + Памет, Вход и Конзола вдясно -->
+                    <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+                        <!-- Кодов панел -->
+                        <div class="lg:col-span-6 bg-slate-50/50 dark:bg-slate-950/60 overflow-x-auto">
+                            <div class="px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-500">
+                                <span>C++ код</span>
+                                <span class="text-amber-600 dark:text-amber-400">● Активен изпълняван ред</span>
+                            </div>
+                            <div class="py-2.5 overflow-x-auto">${codeLinesHtml}</div>
+                        </div>
+
+                        <!-- Памет + Обяснение + cin/cout -->
+                        <div class="lg:col-span-6 p-5 space-y-5 flex flex-col justify-between bg-white dark:bg-slate-900">
+                            <div class="space-y-4">
+                                <!-- Текстово обяснение на български -->
+                                <div class="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-1">
+                                    <div id="${example.id}-actionTitle" class="text-xs font-mono font-bold uppercase text-amber-800 dark:text-amber-300"></div>
+                                    <p id="${example.id}-explanation" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                                </div>
+
+                                <!-- Визуален панел на паметта -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2.5">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Памет (структури и полета)</h4>
+                                        <span class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Жълт контур = промяна на тази стъпка</span>
+                                    </div>
+                                    <div id="${example.id}-memoryBoxes" class="grid sm:grid-cols-2 gap-3"></div>
+                                </div>
+                            </div>
+
+                            <!-- Вход (cin) и Конзолен изход (cout) - САМО ASCII -->
+                            <div class="grid sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-5 rounded-xl bg-slate-900 dark:bg-black text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Вход (cin)</span>
+                                        <span class="text-amber-400">stdin</span>
+                                    </div>
+                                    <pre id="${example.id}-stdin" class="whitespace-pre-wrap text-amber-300 pt-1">${escapeHtml(example.stdinText)}</pre>
+                                </div>
+
+                                <div class="sm:col-span-7 rounded-xl bg-slate-900 dark:bg-black text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                        <span>Конзолен изход (cout)</span>
+                                        <span class="text-emerald-400">stdout</span>
+                                    </div>
+                                    <pre id="${example.id}-console" class="min-h-[3.2rem] whitespace-pre-wrap text-emerald-400 font-semibold pt-1"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Статична трасировъчна таблица -->
+                    <div class="p-5 sm:p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900 dark:text-white">Пълна трасировъчна таблица</h4>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Кликнете върху произволен ред от таблицата за директен преход към стъпката.</span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                                        <th class="py-3 px-3 font-bold">Стъпка</th>
+                                        <th class="py-3 px-3 font-bold">Ред</th>
+                                        <th class="py-3 px-3 font-bold">Изпълнено действие</th>
+                                        <th class="py-3 px-3 font-bold">Състояние на паметта</th>
+                                        <th class="py-3 px-3 font-bold">Конзолен изход (cout)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                    ${tableRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            updateTraceView(example.id);
+        }
+
+        function updateTraceView(exampleId) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            const stepIdx = tracerState[exampleId];
+            const step = example.steps[stepIdx];
+
+            document.getElementById(`${exampleId}-prevBtn`).disabled = (stepIdx === 0);
+            document.getElementById(`${exampleId}-nextBtn`).disabled = (stepIdx === example.steps.length - 1);
+            document.getElementById(`${exampleId}-stepIndicator`).textContent = `Стъпка ${step.stepNum} от ${example.steps.length}`;
+            document.getElementById(`${exampleId}-lineIndicator`).textContent = `Ред: ${step.line}`;
+
+            for (let i = 1; i <= example.code.length; i++) {
+                const lineEl = document.getElementById(`${exampleId}-line-${i}`);
+                if (lineEl) {
+                    if (i === step.line) {
+                        lineEl.classList.add('active-line');
+                    } else {
+                        lineEl.classList.remove('active-line');
+                    }
+                }
+            }
+
+            document.getElementById(`${exampleId}-actionTitle`).textContent = `Стъпка ${step.stepNum} (Ред ${step.line}): ${step.action}`;
+            document.getElementById(`${exampleId}-explanation`).textContent = step.explanation;
+
+            // Вход (cin)
+            const stdinEl = document.getElementById(`${exampleId}-stdin`);
+            stdinEl.textContent = step.stdinConsumed ? step.stdinConsumed : example.stdinText;
+
+            // Памет
+            const memContainer = document.getElementById(`${exampleId}-memoryBoxes`);
+            memContainer.innerHTML = step.vars.map(v => {
+                const fieldsHtml = v.fields.map(f => `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${f.changed ? 'changed-field bg-amber-50 dark:bg-amber-950/60 border-amber-400 dark:border-amber-500' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'}">
+                        <div class="font-mono text-xs">
+                            <span class="text-[10px] text-slate-400 mr-1">${escapeHtml(f.t)}</span>
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">.${escapeHtml(f.k)}</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold ${f.changed ? 'text-amber-700 dark:text-amber-300' : 'text-indigo-600 dark:text-indigo-400'}">${escapeHtml(f.v)}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="rounded-xl border-2 border-indigo-500/30 dark:border-indigo-400/30 bg-white dark:bg-slate-900 p-3 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5 gap-1">
+                            <span class="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">${escapeHtml(v.name)}</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${escapeHtml(v.type)} • ${escapeHtml(v.scope)}</span>
+                        </div>
+                        <div class="space-y-1.5">${fieldsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Конзола (cout) - само ASCII
+            const consoleEl = document.getElementById(`${exampleId}-console`);
+            consoleEl.textContent = step.console ? step.console : '(empty output)';
+            if (!step.console) {
+                consoleEl.classList.remove('text-emerald-400');
+                consoleEl.classList.add('text-slate-500');
+            } else {
+                consoleEl.classList.remove('text-slate-500');
+                consoleEl.classList.add('text-emerald-400');
+            }
+
+            // Активен ред в таблицата
+            example.steps.forEach((_, idx) => {
+                const row = document.getElementById(`${exampleId}-trow-${idx}`);
+                if (!row) return;
+                if (idx === stepIdx) {
+                    row.classList.add('bg-amber-50/90', 'dark:bg-amber-950/40');
+                } else {
+                    row.classList.remove('bg-amber-50/90', 'dark:bg-amber-950/40');
+                }
+            });
+        }
+
+        window.changeTraceStep = function(exampleId, delta) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            const next = tracerState[exampleId] + delta;
+            if (next >= 0 && next < example.steps.length) {
+                tracerState[exampleId] = next;
+                updateTraceView(exampleId);
+            }
+        };
+
+        window.setTraceStep = function(exampleId, index) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            if (index >= 0 && index < example.steps.length) {
+                tracerState[exampleId] = index;
+                updateTraceView(exampleId);
+            }
+        };
+
+        traceExamples.forEach(buildTraceExample);
+        selectTracerTab(0);
+
+        /* ---------------------------------------------------------
+           6. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ИНТЕРАКТИВНИ ЗАДАЧИ)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Задача 1: Достъп до полета и копиране с оператор =',
+                code: [
+                    'struct Student {',
+                    '    string name;',
+                    '    int points;',
+                    '};',
+                    '',
+                    'int main() {',
+                    '    Student a = {"Ivan", 40};',
+                    '    Student b = a;',
+                    '    b.name = "Elena";',
+                    '    b.points = b.points + 25;',
+                    '    cout << a.name << " " << a.points << " | " << b.name << " " << b.points;',
+                    '}'
+                ],
+                options: [
+                    'Elena 65 | Elena 65',
+                    'Ivan 40 | Elena 65',
+                    'Ivan 65 | Elena 65',
+                    'Ivan 40 | Ivan 65'
+                ],
+                correctIndex: 1,
+                explanation: 'Операторът Student b = a; създава отделно копие на структурата a. Промените на b.name = "Elena" и b.points = 65 засягат единствено променливата b, докато a запазва първоначалните си стойности "Ivan" и 40.'
+            },
+            {
+                id: 'q2',
+                title: 'Задача 2: Подаване по стойност срещу подаване по референция (&)',
+                code: [
+                    'struct Item {',
+                    '    string code;',
+                    '    int price;',
+                    '};',
+                    '',
+                    'void stepOne(Item x)  { x.price = x.price + 30; }',
+                    'void stepTwo(Item& x) { x.price = x.price * 2;  }',
+                    '',
+                    'int main() {',
+                    '    Item it = {"A1", 25};',
+                    '    stepOne(it);',
+                    '    stepTwo(it);',
+                    '    cout << it.code << ": " << it.price;',
+                    '}'
+                ],
+                options: [
+                    'A1: 110',
+                    'A1: 55',
+                    'A1: 50',
+                    'A1: 25'
+                ],
+                correctIndex: 2,
+                explanation: 'Функцията stepOne(Item x) приема структурата по стойност (копие), затова it.price в main() остава 25. След това stepTwo(Item& x) я приема по референция (&) и удвоява оригиналното поле: 25 * 2 = 50. Изходът е "A1: 50".'
+            },
+            {
+                id: 'q3',
+                title: 'Задача 3: Функция компаратор cmp при равни стойности',
+                code: [
+                    'struct Competitor {',
+                    '    string name;',
+                    '    int points;',
+                    '};',
+                    '',
+                    'bool cmp(const Competitor& a, const Competitor& b) {',
+                    '    if (a.points != b.points) {',
+                    '        return a.points > b.points;',
+                    '    }',
+                    '    return a.name < b.name;',
+                    '}',
+                    '',
+                    'int main() {',
+                    '    Competitor arr[3] = {{"Victor", 90}, {"Anna", 75}, {"Boris", 90}};',
+                    '    sort(arr, arr + 3, cmp);',
+                    '    cout << arr[0].name << " " << arr[1].name << " " << arr[2].name;',
+                    '}'
+                ],
+                options: [
+                    'Victor Boris Anna',
+                    'Boris Victor Anna',
+                    'Anna Boris Victor',
+                    'Boris Anna Victor'
+                ],
+                correctIndex: 1,
+                explanation: 'Първият критерий подрежда по точки в намаляващ ред (90 преди 75). Victor и Boris имат равни точки (90 == 90), затова се задейства вторият критерий a.name < b.name: "Boris" е преди "Victor" по азбучен ред, а "Anna" (75) остава трета.'
+            },
+            {
+                id: 'q4',
+                title: 'Задача 4: Предефиниране на operator< вътре в структурата',
+                code: [
+                    'struct Team {',
+                    '    string city;',
+                    '    int wins;',
+                    '',
+                    '    bool operator<(const Team& other) const {',
+                    '        if (wins != other.wins) {',
+                    '            return wins > other.wins;',
+                    '        }',
+                    '        return city < other.city;',
+                    '    }',
+                    '};',
+                    '',
+                    'int main() {',
+                    '    Team t1 = {"Varna", 10};',
+                    '    Team t2 = {"Sofia", 12};',
+                    '    if (t2 < t1) {',
+                    '        cout << "First: " << t2.city;',
+                    '    } else {',
+                    '        cout << "First: " << t1.city;',
+                    '    }',
+                    '}'
+                ],
+                options: [
+                    'First: Sofia',
+                    'First: Varna',
+                    'First: Sofia Varna',
+                    'Compile Error'
+                ],
+                correctIndex: 0,
+                explanation: 'Изразът t2 < t1 извиква t2.operator<(t1). В него wins е 12 (на t2), а other.wins е 10 (на t1). Тъй като 12 != 10, операторът връща wins > other.wins (12 > 10), което е true! Така if блокът отпечатва "First: Sofia".'
+            },
+            {
+                id: 'q5',
+                title: 'Задача 5: Предефиниране на operator+ за събиране на обекти',
+                code: [
+                    'struct Point {',
+                    '    int x;',
+                    '    int y;',
+                    '',
+                    '    Point operator+(const Point& other) const {',
+                    '        Point res;',
+                    '        res.x = x + other.x;',
+                    '        res.y = y + other.y;',
+                    '        return res;',
+                    '    }',
+                    '};',
+                    '',
+                    'int main() {',
+                    '    Point a = {2, 5};',
+                    '    Point b = {4, -3};',
+                    '    Point c = a + b;',
+                    '    cout << "Point: " << c.x << "," << c.y;',
+                    '}'
+                ],
+                options: [
+                    'Point: 6,8',
+                    'Point: 2,2',
+                    'Point: 6,2',
+                    'Point: 8,-15'
+                ],
+                correctIndex: 2,
+                explanation: 'При Point c = a + b; се извиква a.operator+(b). Полето res.x приема 2 + 4 = 6, а полето res.y приема 5 + (-3) = 2. В конзолата се извежда "Point: 6,2".'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            if (!container) return;
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const codeHtml = q.code.map((line, lIdx) => `
+                    <div class="flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-8 shrink-0 select-none text-right pr-2.5 text-slate-400 dark:text-slate-600 border-r border-slate-200 dark:border-slate-800">${lIdx + 1}</span>
+                        <pre class="pl-3 pr-3 whitespace-pre text-slate-800 dark:text-slate-200">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `).join('');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-indigo-400 dark:hover:border-indigo-500 transition flex items-center justify-between gap-3 font-mono text-xs sm:text-sm">
+                        <span><strong class="text-indigo-600 dark:text-indigo-400 mr-2">${letters[optIdx]})</strong>${escapeHtml(opt)}</span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-sans font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(q.title)}</h3>
+                        <div class="grid md:grid-cols-12 gap-5 items-start">
+                            <div class="md:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 py-2.5 overflow-x-auto">
+                                ${codeHtml}
+                            </div>
+                            <div class="md:col-span-5 space-y-2.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Изберете точния изход (cout):</div>
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            if (!q) return;
+
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove(
+                    'border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50',
+                    'border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50'
+                );
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-sans font-bold text-emerald-600 dark:text-emerald-400 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-sans font-bold text-rose-600 dark:text-rose-400 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200';
+
+            feedbackEl.innerHTML = `
+                <strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Проверете трасирането:'}</strong>
+                ${escapeHtml(q.explanation)}
+            `;
+
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
