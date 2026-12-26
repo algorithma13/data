@@ -1434,7 +1434,8 @@
                         <h3>Търсене в ширина (BFS) и най-къс път</h3>
                         <p>Обхождане на граф по нива (вълни) чрез опашка <code>std::queue</code>, намиране и
                             възстановяване на най-къс път в непретеглен граф с <code>dist[]</code> и
-                            <code>parent[]</code>, множествен старт и обхождане на 2D лабиринт с масиви за посоки.</p>
+                            <code>parent[]</code>, множествен старт и обхождане на 2D лабиринт с масиви за посоки.
+                        </p>
                         <div class="card-actions">
                             <a href="c/lessons/lesson-14-graphs-bfs.html" class="btn-lesson">Започни урока &rarr;</a>
                             <a href="c/viz/graphs_bfs_viz.html" class="btn-lesson btn-secondary">Виж визуализацията
@@ -1499,6 +1500,44 @@
                     </a>
                 </div>
             </div>
+        </div>
+
+        <!-- ==========================================
+             РАЗДЕЛ VII: Алгоритъм на Дейкстра
+        =========================================== -->
+        <div class="module-container collapsed" id="module-7">
+            <div class="module-header">
+                <h2>Раздел VII: <span>Алгоритъм на Дейкстра</span></h2>
+                <p>Намиране на най-къси пътища в претеглен граф с неотрицателни тегла, релаксация на ребра, оптимизация
+                    с приоритетна опашка (Min-Heap) и възстановяване на път.</p>
+            </div>
+
+            <section class="section-container">
+                <h3 class="section-title">Теоретични уроци</h3>
+                <div class="cards-grid">
+                    <div class="item-card">
+                        <div class="card-header">
+                            <span class="badge">Урок 12 (С)</span>
+                            <span class="read-time">⏱️ 90 мин</span>
+                        </div>
+                        <h3>Алгоритъм на Дейкстра (Dijkstra) в C++</h3>
+                        <p>Намиране на най-къси пътища при неотрицателни тегла за O((V + E) log V) с Min-Heap
+                            <code>priority_queue</code> и за O(V²) при гъсти графи, възстановяване на път с
+                            <code>parent[]</code>, многоизточников Дейкстра, броене на най-къси пътища и слоести графи с
+                            интерактивна лаборатория и трасиране.</p>
+                        <div class="card-actions">
+                            <a href="c/lessons/lesson-15-dijkstra.html" class="btn-lesson">Започни урока &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-container" id="tasks-dijkstra" style="margin-bottom: 0;">
+                <h3 class="section-title" style="color: #60a5fa;">Тематични задачи</h3>
+                <div class="cards-grid">
+                    <!-- Задачите ще се добавят тук -->
+                </div>
+            </section>
         </div>
 
     </main>
