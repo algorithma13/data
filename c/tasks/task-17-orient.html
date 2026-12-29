@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача-урок: Спортно ориентиране (orient) | Група C • Дейкстра и трасиране ред по ред</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 — ЗЕЛЕНА ТЕМА ЗА ГРУПА C */
+        .alg-top-header {
+            background: linear-gradient(90deg, rgba(6, 36, 28, 0.98), rgba(11, 27, 24, 0.98));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.28);
+            box-shadow: 0 2px 14px rgba(16, 185, 129, 0.12);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #34d399;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #10b981;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #10b981;
+            color: #06241c;
+            border-color: #10b981;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+        }
+        .alg-footer {
+            background: linear-gradient(90deg, rgba(6, 36, 28, 0.99), rgba(11, 27, 24, 0.99));
+            border-top: 1px solid rgba(16, 185, 129, 0.28);
+            padding: 0.85rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.88;
+        }
+        @media (max-width: 940px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+        }
+
+        /* Синтактично оцветяване за C++ (Светла академична тема) */
+        .code-kw { color: #7c3aed; font-weight: 600; }
+        .code-type { color: #0284c7; font-weight: 600; }
+        .code-str { color: #16a34a; }
+        .code-num { color: #d97706; font-weight: 500; }
+        .code-com { color: #64748b; font-style: italic; }
+
+        /* Активен ред при трасиране */
+        .trace-line {
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+            border-left: 4px solid transparent;
+        }
+        .trace-line.active-line {
+            background-color: rgba(245, 158, 11, 0.24);
+            border-left-color: #f59e0b;
+        }
+
+        /* Активен линк в лявата странична навигация */
+        .toc-link.active-toc {
+            background-color: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            font-weight: 700;
+            border-left-color: #059669;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #047857;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(5, 150, 105, 0.12);
+        }
+
+        /* Пулсиращ ефект при промяна / корекция на табло */
+        @keyframes pulseHighlight {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+            50% { transform: scale(1.03); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .changed-field {
+            animation: pulseHighlight 0.55s ease-out;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-600 selection:text-white">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 — ЗЕЛЕНА ТЕМА ЗА ГРУПА C -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група C &bull; Теория на графите: Дейкстра</span>
+        <a href="../../group-c.html" class="alg-back-btn">
+            &larr; Обратно към Група C
+        </a>
+    </header>
+
+    <!-- ВТОРА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА НА УРОКА С GLASSMORPHISM И ПРОГРЕС ИНДИКАТОР -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/90 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Лого и заглавие (без пренасяне на нов ред) -->
+                <a href="#sec-problem" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white font-mono font-bold text-xs shadow-md shadow-emerald-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        C++
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 block leading-none mb-0.5">Задача-урок &bull; Школа МГ</span>
+                        <h1 class="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">Спортно ориентиране (<code class="font-mono text-emerald-700">orient</code>)</h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1180px за гарантиран един ред) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1180px]:flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 gap-0.5 shrink-0 flex-nowrap whitespace-nowrap">
+                    <a href="#sec-problem" data-section="sec-problem" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">1. Условие</a>
+                    <a href="#sec-sandbox" data-section="sec-sandbox" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">2. Симулатор</a>
+                    <a href="#sec-idea" data-section="sec-idea" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">3. Идея и Теорема</a>
+                    <a href="#sec-code" data-section="sec-code" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">4. Авторски код</a>
+                    <a href="#sec-pitfalls" data-section="sec-pitfalls" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">5. Капани</a>
+                    <a href="#sec-tracing" data-section="sec-tracing" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">6. Трасиране</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1180px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1180px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-indigo-600 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1180px) -->
+        <div id="mobileMenu" class="hidden min-[1180px]:hidden border-t border-slate-200 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-problem" data-section="sec-problem" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">1. Условие</a>
+            <a href="#sec-sandbox" data-section="sec-sandbox" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">2. Симулатор</a>
+            <a href="#sec-idea" data-section="sec-idea" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">3. Идея и Теорема</a>
+            <a href="#sec-code" data-section="sec-code" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">4. Авторски код</a>
+            <a href="#sec-pitfalls" data-section="sec-pitfalls" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">5. Капани</a>
+            <a href="#sec-tracing" data-section="sec-tracing" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">6. Трасиране</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВОДЕЩ БАНЕР (HERO SECTION)
+    ========================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-emerald-50/75 via-white to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        Школа МГ &bull; Група C &bull; Време: 0.2 с. &bull; Памет: 64 MB
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Задача: Спортно ориентиране (<code class="font-mono text-emerald-600">orient</code>)
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Вижте как електронните информационни табла и радиопредавателите в горския парк превръщат <strong>алгоритъма на Дейкстра</strong> в жива радиосистема — и защо преброяването на прескочените остарели двойки (<strong><code class="font-mono">skipped</code></strong>) в приоритетната опашка дава точния общ брой корекции на таблата!
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sec-problem" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                            <span>Към условието</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-sandbox" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm transition">
+                            Симулатор на таблата
+                        </a>
+                        <a href="#sec-tracing" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-sm transition flex items-center gap-2">
+                            <span>Пълно трасиране ред по ред</span>
+                            <span class="px-2 py-0.5 text-xs rounded-md bg-amber-200/80 text-amber-900 font-mono">4 симулации</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Визуална карта: Електронно табло на пункт 4 (Пример 1) -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xl p-5 space-y-3.5">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">Електронно табло на пункт 4 (Пример 1)</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-100 text-emerald-700 font-semibold">Изход: 12 1</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-emerald-500/35 space-y-3">
+                            <!-- Стъпка А: Първо записване -->
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-slate-700">1) В t = 0 от старт 2 (отсечка 2 &rarr; 4 за 15 с.)</span>
+                                    <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-mono text-[10px] font-bold">0 корекции</span>
+                                </div>
+                                <div class="flex items-center justify-between font-mono text-xs pt-0.5">
+                                    <span class="px-2 py-1 rounded bg-slate-100 text-slate-500">[ ПРАЗНО ]</span>
+                                    <span class="text-slate-400 font-bold">&rarr;</span>
+                                    <span class="px-2.5 py-1 rounded bg-slate-900 text-emerald-400 font-bold">[ 15 ]</span>
+                                    <span class="text-[11px] text-slate-500">pq.push({15, 4})</span>
+                                </div>
+                            </div>
+
+                            <!-- Стъпка Б: Корекция -->
+                            <div class="p-3 rounded-xl bg-amber-50/70 border-2 border-amber-300 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-amber-900">2) По маршрут 2 &rarr; 1 &rarr; 3 &rarr; 4 (4+3+5 = 12 с.)</span>
+                                    <span class="px-2 py-0.5 rounded bg-amber-500 text-white font-mono text-[10px] font-bold">Корекция #1 ★</span>
+                                </div>
+                                <div class="flex items-center justify-between font-mono text-xs pt-0.5">
+                                    <span class="px-2.5 py-1 rounded bg-slate-900 text-rose-400 line-through">[ 15 ]</span>
+                                    <span class="text-amber-600 font-bold">&rarr;</span>
+                                    <span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 font-extrabold">[ 12 ]</span>
+                                    <span class="text-[11px] text-amber-900 font-semibold">pq.push({12, 4})</span>
+                                </div>
+                            </div>
+
+                            <div class="px-3 py-2 rounded-lg bg-emerald-950 text-emerald-100 font-mono text-[11px] leading-relaxed">
+                                Старото <span class="text-rose-300 font-bold">{15, 4}</span> остава в <span class="text-sky-300">pq</span> и по-късно задейства <span class="text-amber-300 font-bold">15 &gt; dist[4] (12) &rarr; skipped = 1</span>!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ
+    ========================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Sticky Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Съдържание на разбора</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-problem" data-section="sec-problem" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                1. Условие на задачата
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-sandbox" data-section="sec-sandbox" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                2. Симулатор на таблата
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-idea" data-section="sec-idea" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                3. Идея и Теорема (skipped)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-code" data-section="sec-code" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                4. Авторско решение (54 реда)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-pitfalls" data-section="sec-pitfalls" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                5. Четирите капана
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-tracing" data-section="sec-tracing" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                6. Трасиране ред по ред
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                7. Мини тест за самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Ключова теорема -->
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">Ключова теорема</div>
+                    <p class="text-xs leading-relaxed text-emerald-50">
+                        За всеки достижим пункт <code class="font-mono bg-white/20 px-1 rounded">v &ne; s</code>, ако таблото му е променяно <code class="font-mono bg-white/20 px-1 rounded">k</code> пъти (1 първо изписване + <code class="font-mono bg-white/20 px-1 rounded">k &minus; 1</code> корекции), в <code class="font-mono bg-white/20 px-1 rounded">pq</code> влизат точно <code class="font-mono bg-white/20 px-1 rounded">k</code> двойки: най-малката се обработва първа, а останалите <code class="font-mono bg-white/20 px-1 rounded">k &minus; 1</code> са остарели (<code class="font-mono bg-white/20 px-1 rounded">d &gt; dist[v]</code>) и увеличават <code class="font-mono bg-white/20 px-1 rounded">skipped</code>!
+                    </p>
+                </div>
+
+                <!-- Клавишни комбинации -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm flex items-center gap-3 text-xs text-slate-600">
+                    <div class="flex items-center gap-1 shrink-0 font-mono font-bold text-slate-700">
+                        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300">&larr;</kbd>
+                        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300">&rarr;</kbd>
+                    </div>
+                    <span class="leading-snug">В секция 6 използвайте клавишите &larr; и &rarr; за стъпково трасиране ред по ред.</span>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА С УЧЕБНИТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: ПЪЛНО УСЛОВИЕ НА ЗАДАЧАТА
+                ========================================================== -->
+                <section id="sec-problem" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Условие на задачата (Група C. Спортно ориентиране)</h2>
+                    </div>
+
+                    <!-- Паспорт и текст на условието -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 text-xs font-mono font-bold border border-emerald-200">Изходен файл: orient.cpp</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">Време: 0.2 с. &bull; Памет: 64 MB</span>
+                            </div>
+                            <span class="text-xs font-medium text-slate-500">Източник: Школа МГ &bull; Група C</span>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            На националния турнир по спортно ориентиране в горския парк са разположени <code>n</code> контролни пункта, номерирани с числата от <code>1</code> до <code>n</code>. Между някои от тях са маркирани <code>m</code> <strong>еднопосочни горски отсечки</strong>, като за всяка отсечка е известно точното време в секунди, за което тя се пробягва. Състезанието започва от стартов контролен пункт <code>s</code> и завършва на финален контролен пункт <code>f</code>.
+                        </p>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            На всеки контролен пункт са монтирани <strong>електронно информационно табло</strong> (първоначално празно) и <strong>радиопредавател</strong>. В секунда <code>0</code> от пункт <code>s</code> едновременно потегля голяма група еднакво подготвени състезатели, които се разпределят по всички възможни маршрути в парка, като пробягват всяка отсечка точно за нейното определено време без да спират на пунктовете.
+                        </p>
+
+                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2 text-sm text-slate-800 leading-relaxed">
+                            <p>
+                                Още при старта в секунда <code>0</code> на таблото на стартовия пункт <code>s</code> се изписва <code>0</code> и неговият радиопредавател се задейства. По-нататък всеки път, когато някой контролен пункт <code>u</code> бъде <strong>достигнат за първи път</strong> от състезател в дадена секунда <code>t</code>, радиопредавателят на пункт <code>u</code> веднага изпраща прогноза до всеки пункт <code>v</code>, до който води директна отсечка от <code>u</code> с време за пробягване <code>w</code>, че там се очаква пристигане в секунда <code>t + w</code>. При получаване на такава прогноза на таблото на пункт <code>v</code>:
+                            </p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>ако таблото все още е <strong>празно</strong>, на него се изписва числото <code>t + w</code> <em>(това НЕ е корекция)</em>;</li>
+                                <li>ако на таблото вече има изписано число и <code>t + w</code> е <strong>строго по-малко</strong> от него, старата стойност се заменя с <code>t + w</code> и това се отчита като <strong>една корекция на таблото</strong>;</li>
+                                <li>ако <code>t + w</code> е по-голямо или равно на текущо изписаното число, прогнозата се пренебрегва.</li>
+                            </ul>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Ако в една и съща секунда няколко различни пункта бъдат достигнати за първи път от състезатели, техните радиопредаватели изпращат прогнозите си последователно по <strong>нарастващ ред на номерата на пунктовете</strong>. Системата продължава да работи, докато не бъдат достигнати всички пунктове, до които изобщо съществува маршрут от старта <code>s</code> <em>(включително и след като първият състезател вече е достигнал финала <code>f</code>)</em>.
+                        </p>
+
+                        <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+                            Напишете програма <code>orient</code>, която намира най-краткото време за достигане от стартовия пункт <code>s</code> до финалния пункт <code>f</code>, както и общия брой направени корекции по информационните табла на всички пунктове до края на отчитането.
+                        </p>
+                    </div>
+
+                    <!-- Карти за Вход, Изход, Ограничения и Подзадачи -->
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Вход</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    От първия ред се въвеждат четири цели числа <code>n</code>, <code>m</code>, <code>s</code> и <code>f</code> — броят на пунктовете, броят на еднопосочните отсечки, стартовият пункт и финалният пункт. От следващите <code>m</code> реда се въвеждат по три цели числа <code>u</code>, <code>v</code> и <code>w</code> — еднопосочна отсечка <code>u &rarr; v</code> за <code>w</code> секунди.
+                                </p>
+                            </div>
+                            <hr class="border-slate-100">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">Изход</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    На единствения ред на стандартния изход изведете две цели числа, разделени с един интервал: <strong>най-краткото време</strong> (в секунди) от <code>s</code> до <code>f</code> и <strong>общия брой корекции</strong> на информационните табла.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">Ограничения</h3>
+                                <ul class="text-xs font-mono text-slate-700 space-y-1">
+                                    <li>&bull; 2 &le; n &le; 100 000, &nbsp; 1 &le; m &le; 200 000</li>
+                                    <li>&bull; 1 &le; s, f &le; n, &nbsp; s &ne; f</li>
+                                    <li>&bull; 1 &le; u, v &le; n, &nbsp; u &ne; v, &nbsp; 1 &le; w &le; 10<sup>9</sup></li>
+                                </ul>
+                                <p class="text-[11px] text-slate-500 mt-1">Между два пункта в една посока има най-много една отсечка. Гарантиран е поне един път от <code>s</code> до <code>f</code>.</p>
+                            </div>
+                            <hr class="border-slate-100">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Оценяване (Подзадачи)</h3>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
+                                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200"><strong>П1 (20 т.):</strong> <code>n &le; 10, m &le; 20, w &le; 100</code></div>
+                                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200"><strong>П2 (30 т.):</strong> <code>n &le; 2000, m &le; 10 000, w &le; 10<sup>5</sup></code></div>
+                                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200"><strong>П3 (20 т.):</strong> <code>w &le; 1000</code></div>
+                                    <div class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>П4 (30 т.):</strong> Без доп. ограничения</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Двата официални примера от условието -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-lg font-bold text-slate-900">Официални примери от условието</h3>
+                            <span class="text-xs text-slate-500">Заредете всеки пример директно в интерактивния симулатор на таблата</span>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <!-- Пример 1 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 1 (s = 2, f = 4)</span>
+                                        <button type="button" onclick="copyTextByKey('sample1_in', this)" class="text-xs font-semibold text-emerald-700 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2.5 font-mono text-xs">
+                                        <div class="col-span-7 rounded-lg bg-slate-900 text-amber-300 p-3">
+                                            <div class="text-[10px] text-slate-400 mb-1">Примерен вход</div>
+                                            <pre>4 4 2 4
+2 1 4
+2 4 15
+1 3 3
+3 4 5</pre>
+                                        </div>
+                                        <div class="col-span-5 rounded-lg bg-slate-900 text-emerald-400 p-3 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-lg font-extrabold">12 1</div>
+                                            <div class="text-[10px] font-sans text-slate-400">време 12 с., 1 корекция</div>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        В <code>t = 0</code> пункт <code>2</code> записва <code>4</code> на табло <code>1</code> и <code>15</code> на табло <code>4</code>. В <code>t = 4</code> пункт <code>1</code> записва <code>7</code> на табло <code>3</code>. В <code>t = 7</code> пункт <code>3</code> изпраща прогноза <code>7 + 5 = 12 &lt; 15</code> към табло <code>4</code> — <strong>1 корекция</strong>!
+                                    </p>
+                                </div>
+                                <button type="button" onclick="jumpToSandboxScenario(0)" class="w-full py-2 px-3 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 font-semibold text-xs transition">
+                                    Симулирай Пример 1 върху таблата &rarr;
+                                </button>
+                            </div>
+
+                            <!-- Пример 2 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 2 ★ (s = 5, f = 3)</span>
+                                        <button type="button" onclick="copyTextByKey('sample2_in', this)" class="text-xs font-semibold text-emerald-700 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2.5 font-mono text-xs">
+                                        <div class="col-span-7 rounded-lg bg-slate-900 text-amber-300 p-3">
+                                            <div class="text-[10px] text-slate-400 mb-1">Примерен вход</div>
+                                            <pre>6 8 5 3
+5 1 4
+5 2 4
+5 3 20
+1 4 6
+2 4 2
+4 3 3
+2 6 15
+3 6 2</pre>
+                                        </div>
+                                        <div class="col-span-5 rounded-lg bg-slate-900 text-emerald-400 p-3 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-lg font-extrabold">9 3</div>
+                                            <div class="text-[10px] font-sans text-slate-400">време 9 с., 3 корекции</div>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        В <code>t = 4</code> пунктове <code>1</code> и <code>2</code> се достигат едновременно: <code>1</code> предава преди <code>2</code> (записва <code>10</code> на табло <code>4</code>, а веднага след него <code>2</code> го коригира на <code>6</code> — <strong>корекция #1</strong>). После в <code>t = 6</code> пункт <code>4</code> коригира финала <code>3</code> от <code>20</code> на <code>9</code> (<strong>#2</strong>), а в <code>t = 9</code> финалът <code>3</code> коригира табло <code>6</code> от <code>19</code> на <code>11</code> (<strong>#3</strong>)!
+                                    </p>
+                                </div>
+                                <button type="button" onclick="jumpToSandboxScenario(1)" class="w-full py-2 px-3 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 font-semibold text-xs transition">
+                                    Симулирай Пример 2 върху таблата &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: ИНТЕРАКТИВЕН СИМУЛАТОР НА ТАБЛАТА И РАДИОПРЕДАВАТЕЛИТЕ
+                ========================================================== -->
+                <section id="sec-sandbox" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивен симулатор на таблата и радиопредавателите</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <div class="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Горският парк в действие: Празни табла, Първи записвания и Корекции</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Разгледайте трите сценария — третият показва нагледно защо правилото „по нарастващ ред на номерата при равна секунда“ променя броя на корекциите!</p>
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-2.5">
+                                <button type="button" id="sb-tab-0" onclick="selectSandboxScenario(0)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 1 &bull; Пример 1</span>
+                                    <span class="font-bold text-xs sm:text-sm">4 пункта (s=2, f=4) &rarr; 12 1</span>
+                                </button>
+                                <button type="button" id="sb-tab-1" onclick="selectSandboxScenario(1)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 2 ★ &bull; Пример 2</span>
+                                    <span class="font-bold text-xs sm:text-sm">Равенство в t=4 (1 преди 2) &rarr; 9 3</span>
+                                </button>
+                                <button type="button" id="sb-tab-2" onclick="selectSandboxScenario(2)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 3 ! &bull; Контрапример</span>
+                                    <span class="font-bold text-xs sm:text-sm">Грешен ред в t=4 (2 преди 1) &rarr; 9 2 (WA)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Контролна лента на симулатора -->
+                        <div class="px-5 py-3.5 bg-emerald-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" id="sbPrevBtn" onclick="stepSandbox(-1)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition shadow-sm">
+                                    &larr; Предишно радиосъбитие
+                                </button>
+                                <button type="button" id="sbNextBtn" onclick="stepSandbox(1)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 transition shadow-sm">
+                                    Следващо радиосъбитие &rarr;
+                                </button>
+                                <button type="button" onclick="resetSandbox()" class="px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-medium text-slate-700 transition">
+                                    &#8634; Нулиране
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
+                                <span id="sbTimeBadge" class="px-3 py-1.5 rounded-lg bg-slate-900 text-emerald-400 font-bold">t = 0 с.</span>
+                                <span id="sbCorrBadge" class="px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold">Корекции: 0</span>
+                                <span id="sbStepBadge" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold">1 / 5</span>
+                            </div>
+                        </div>
+
+                        <!-- Сцена: SVG карта на парка вляво + Радиодневник вдясно -->
+                        <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <div class="lg:col-span-7 p-5 bg-slate-50/50 space-y-3">
+                                <div id="sandboxSvgHolder" class="rounded-xl bg-white border border-slate-200 p-2 overflow-x-auto"></div>
+                                <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 px-1">
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>Достигнат пункт (излъчил)</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>Активен радиопредавател</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-500 text-white font-mono text-[10px] font-bold">[12]</span>Току-що коригирано табло</span>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-5 p-5 bg-white space-y-4">
+                                <div id="sandboxEventCard" class="p-4 rounded-xl bg-amber-50/85 border border-amber-200 space-y-1.5"></div>
+
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Състояние на информационните табла:</div>
+                                    <div id="sandboxBoardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                                </div>
+
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Дневник на радиопрогнозите на тази стъпка:</div>
+                                    <div id="sandboxForecastList" class="space-y-1.5 text-xs"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: АЛГОРИТМИЧЕН МОДЕЛ И ТЕОРЕМАТА КОРЕКЦИИ == SKIPPED
+                ========================================================== -->
+                <section id="sec-idea" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Алгоритмичен модел и Теоремата <code>Корекции == skipped</code></h2>
+                    </div>
+
+                    <!-- 3.1 Речник: Превод от историята към Дейкстра -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">3.1 Превод на условието на езика на Теорията на графите</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Всяко изречение в условието на „Спортно ориентиране“ описва с физическа метафора един точен елемент от стандартния <strong>алгоритъм на Дейкстра с приоритетна опашка (Min-Heap)</strong>:
+                        </p>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="py-3 px-4 font-bold">Елемент от историята в парка</th>
+                                        <th class="py-3 px-4 font-bold text-emerald-800">Точен еквивалент в C++ кода (<code>orient.cpp</code>)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="py-2.5 px-4">Контролни пунктове <code>1..n</code> и еднопосочни отсечки <code>u &rarr; v (w)</code></td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">Ориентиран граф: <code>adj[u].push_back({v, w});</code></td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4">Празно табло в началото / Число на таблото на пункт <code>v</code></td>
+                                        <td class="py-2.5 px-4 font-mono text-xs"><code>dist[v] = INF</code> (празно) / текущо <code>dist[v] &lt; INF</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4">Първият състезател пристига на пункт <code>u</code> в секунда <code>t</code></td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">Първото валидно изваждане на <code>u</code> от <code>pq.top()</code> с <code>d == dist[u]</code></td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4">При равна секунда <code>t</code> предава по-малкият номер на пункт</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">Лексикографският <code>greater&lt;pair&lt;long long, int&gt;&gt;</code> за <code>{d, u}</code>!</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4">Радиопрогноза <code>t + w &lt; табло[v]</code> обновява таблото</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">Релаксация: <code>if (dist[u] + w &lt; dist[v]) { dist[v] = ...; pq.push(...); }</code></td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4">Работи, докато се достигнат всички достижими пунктове</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">Пълен цикъл <code>while (!pq.empty())</code> БЕЗ ранен <code>break</code> при <code>u == f</code>!</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 3.2 Теоремата и доказателството защо skipped == общ брой корекции -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="space-y-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-100 text-amber-900">Теорема на решението</span>
+                            <h3 class="text-xl font-bold text-slate-900">3.2 Защо броят на остарелите двойки <code>skipped</code> е равен на броя на корекциите?</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                На пръв поглед в <code>orient.cpp</code> изобщо не проверяваме при релаксацията дали таблото е било празно (<code>dist[v] == INF</code>) или вече записано (<code>dist[v] &lt; INF</code>). Вместо това броим само колко пъти сме попаднали на остаряла двойка на ред 39: <code>if (d &gt; dist[u]) { skipped++; continue; }</code>. Защо двете числа са <strong>винаги идентични</strong>?
+                            </p>
+                        </div>
+
+                        <!-- Визуална схема на биекцията за произволен пункт v -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                            <div class="text-xs font-mono font-bold uppercase text-slate-500">Визуално доказателство за един достижим пункт <code>v &ne; s</code> (напр. 3 промени на таблото: INF &rarr; 25 &rarr; 18 &rarr; 12)</div>
+
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <!-- Ляво: Какво се случва при записване (push) -->
+                                <div class="p-4 rounded-xl bg-white border-2 border-indigo-200 space-y-2.5">
+                                    <div class="text-xs font-bold uppercase text-indigo-700">А) Влизания в пирамидата <code>pq.push</code> (k = 3 пъти)</div>
+                                    <div class="space-y-1.5 font-mono text-xs">
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200">
+                                            <span>1. INF &rarr; 25</span>
+                                            <span class="font-sans font-bold text-sky-800">Първо записване (0 кор.)</span>
+                                        </div>
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300">
+                                            <span>2. 25 &rarr; 18</span>
+                                            <span class="font-sans font-bold text-amber-800">Корекция #1 ★</span>
+                                        </div>
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300">
+                                            <span>3. 18 &rarr; 12</span>
+                                            <span class="font-sans font-bold text-amber-800">Корекция #2 ★</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600">
+                                        От <code>k</code> промени на таблото на <code>v</code> първата е върху празно табло, а останалите <strong><code>k &minus; 1</code> са корекции</strong>.
+                                    </p>
+                                </div>
+
+                                <!-- Дясно: Какво се случва при изваждане (pop) -->
+                                <div class="p-4 rounded-xl bg-white border-2 border-emerald-300 space-y-2.5">
+                                    <div class="text-xs font-bold uppercase text-emerald-700">Б) Изваждания от пирамидата <code>pq.pop</code> (същите k = 3 пъти)</div>
+                                    <div class="space-y-1.5 font-mono text-xs">
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300">
+                                            <span>1. pop {12, v} (12 == 12)</span>
+                                            <span class="font-sans font-bold text-emerald-800">Истинско пристигане!</span>
+                                        </div>
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-300">
+                                            <span>2. pop {18, v} (18 &gt; 12)</span>
+                                            <span class="font-sans font-bold text-rose-700">skipped++ (#1) ★</span>
+                                        </div>
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-300">
+                                            <span>3. pop {25, v} (25 &gt; 12)</span>
+                                            <span class="font-sans font-bold text-rose-700">skipped++ (#2) ★</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600">
+                                        Докато <code>pq</code> се изпразни докрай, точно 1 двойка финализира <code>v</code>, а останалите <strong><code>k &minus; 1</code> двойки са остарели</strong>!
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-emerald-950 text-emerald-50 text-xs sm:text-sm leading-relaxed">
+                                <strong>Формула за всеки връх:</strong> Стартовият пункт <code>s</code> влиза веднъж с <code>{0, s}</code> (0 корекции, 0 остарели двойки). Недостижимите пунктове влизат 0 пъти (0 корекции, 0 остарели). Всеки друг достижим пункт с <code>k</code> промени добавя <code>k &minus; 1</code> корекции и точно <code>k &minus; 1</code> към <code>skipped</code>. Сумирано по целия граф: <strong><code>Общ брой корекции == skipped</code></strong>!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3.3 Сложност и покритие на подзадачите -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">3.3 Анализ на подзадачите и сложността</h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="py-3 px-4 font-bold">Решение / Подход</th>
+                                        <th class="py-3 px-4 font-bold">Сложност</th>
+                                        <th class="py-3 px-4 font-bold">Покрити подзадачи</th>
+                                        <th class="py-3 px-4 font-bold">Точки</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="py-2.5 px-4">Пълно обхождане на всички пътища с DFS (бектракинг)</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">Експоненциална</td>
+                                        <td class="py-2.5 px-4">Само Подзадача 1 (и то без броя корекции по време)</td>
+                                        <td class="py-2.5 px-4 font-semibold text-slate-600">0 – 20 т.</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60">
+                                        <td class="py-2.5 px-4">Квадратичен Дейкстра без пирамида</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">O(n<sup>2</sup> + m)</td>
+                                        <td class="py-2.5 px-4">Подзадачи 1 и 2 (TLE при <code>n = 100 000</code>)</td>
+                                        <td class="py-2.5 px-4 font-semibold text-amber-700">50 т.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-4">Дейкстра с <code>priority_queue</code>, но с 32-битов <code>int dist[]</code></td>
+                                        <td class="py-2.5 px-4 font-mono text-xs">O((n + m) log n)</td>
+                                        <td class="py-2.5 px-4">Подзадачи 1, 2 и 3 (препълва на П4 при <code>w &le; 10<sup>9</sup></code>)</td>
+                                        <td class="py-2.5 px-4 font-semibold text-rose-700">70 т.</td>
+                                    </tr>
+                                    <tr class="bg-emerald-50/70">
+                                        <td class="py-2.5 px-4 font-bold text-emerald-950">Авторско решение <code>orient.cpp</code> (Min-Heap + <code>long long</code> + <code>skipped</code>)</td>
+                                        <td class="py-2.5 px-4 font-mono text-xs font-bold text-emerald-800">O((n + m) log n)</td>
+                                        <td class="py-2.5 px-4 font-semibold text-emerald-900">Всички 4 подзадачи (~0.05 с., ~6 MB памет &ll; 64 MB)</td>
+                                        <td class="py-2.5 px-4 font-extrabold text-emerald-700">100 т.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: ПЪЛНО АВТОРСКО РЕШЕНИЕ (orient.cpp — 54 РЕДА)
+                ========================================================== -->
+                <section id="sec-code" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Авторско решение на C++ (<code class="font-mono text-emerald-700">orient.cpp</code>)</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-6">
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            По-долу е пълният 54-редов авторски код за <strong>100 точки</strong>. Забележете колко естествено стандартният Min-Heap за <code>pair&lt;long long, int&gt;</code> изпълнява едновременно и подреждането по най-ранна секунда, и правилото за по-малък номер на пункт при равенство!
+                        </p>
+
+                        <!-- Контейнер за точния 54-редов код -->
+                        <div id="code-orient-author" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"></div>
+
+                        <!-- 5 обяснителни карти за ключовите редове -->
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-emerald-700">Ред 5 и Ред 8: <code>pli</code> и <code>INF = 1e18</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Псевдонимът <code>using pli = pair&lt;long long, int&gt;;</code> пази 64-битовата секунда в <code>.first</code> и номера на пункта в <code>.second</code>. Стойността <code>10<sup>18</sup></code> е недостижима (максималният път е <code>10<sup>5</sup> &middot; 10<sup>9</sup> = 10<sup>14</sup></code>).
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-emerald-700">Ред 25: Еднопосочни отсечки</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Добавяме единствено <code>adj[u].push_back({v, w});</code> без обратно ребро, защото горските отсечки в турнира са строго еднопосочни.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-emerald-700">Ред 29: <code>greater&lt;pli&gt;</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Сравнява двойките лексикографски: първо избира най-малката секунда <code>d</code>, а при равни секунди автоматично избира <strong>по-малкия номер на пункт <code>u</code></strong>!
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-mono font-bold text-emerald-700">Редове 39 – 43: Броячът <code>skipped</code></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Когато <code>d &gt; dist[u]</code>, двойката е остаряла (след нея таблото на <code>u</code> е било коригирано с по-малко време). Увеличаваме <code>skipped++</code> и прескачаме с <code>continue</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 sm:col-span-2 lg:col-span-2">
+                                <div class="text-xs font-mono font-bold text-emerald-900">Редове 46 – 50 и Ред 53: Строга релаксация и финален изход</div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Условието <code>if (dist[u] + w &lt; dist[v])</code> е със <strong>строго</strong> неравенство <code>&lt;</code> — точно както по условие при равна прогноза <code>t + w == dist[v]</code> таблото НЕ се променя и не влиза излишна двойка в <code>pq</code>. Накрая ред 53 извежда <code>dist[f]</code> и <code>skipped</code>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: 4-ТЕ КРИТИЧНИ СЪСТЕЗАТЕЛНИ КАПАНА
+                ========================================================== -->
+                <section id="sec-pitfalls" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">4-те критични състезателни капана в „Спортно ориентиране“</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-rose-50/90 border-2 border-rose-300 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-rose-900">Защо леки отклонения от стандартния код водят до Wrong Answer?</h3>
+                                <p class="text-xs text-rose-700">Тази задача е специално проектирана да проверява дълбокото разбиране на приоритетната опашка в Дейкстра:</p>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <!-- Капан 1 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">1. Ранно прекъсване <code>if (u == f) break;</code> &rarr; Двоен провал!</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    В обикновена задача за най-къс път до <code>f</code> често спираме веднага щом извадим <code>f</code> от <code>pq</code>. Тук това руши отговора по <strong>две причини</strong>: 1) в Пример 2 самият финал <code>f = 3</code> в <code>t = 9</code> изпраща прогноза <code>3 &rarr; 6</code>, която прави 3-тата корекция на табло <code>6</code>; 2) старите двойки <code>{10, 4}</code> и <code>{20, 3}</code> стоят по-надолу в <code>pq</code> и ако прекъснем при <code>t = 9</code>, <code>skipped</code> ще остане <strong><code>0</code> вместо <code>3</code></strong>!
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2 py-1 rounded bg-rose-50 text-rose-800">ГРЕШНО: if (u == f) break;</span>
+                                    <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 font-bold">ПРАВИЛНО: Оставяме while(!pq.empty()) докрай!</span>
+                                </div>
+                            </div>
+
+                            <!-- Капан 2 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">2. Max-Heap трикът <code>{-dist[v], v}</code> обръща реда при равенство!</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Ако ползвате стандартна <code>priority_queue</code> (Max-Heap) и слагате само минус пред времето <code>{-4, 1}</code> и <code>{-4, 2}</code>, при равенство <code>-4 == -4</code> Max-Heap избира <strong>по-голямото второ поле</strong>: <code>{-4, 2} &gt; {-4, 1}</code>! Така в Пример 2 пункт <code>2</code> ще излъчи преди пункт <code>1</code> и ще получите <strong><code>9 2</code> (WA)</strong> вместо <code>9 3</code>!
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2 py-1 rounded bg-rose-50 text-rose-800">ГРЕШНО в Max-Heap: pq.push({-dist[v], v});</span>
+                                    <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 font-bold">ПРАВИЛНО: Min-Heap с greater&lt;pli&gt; за {dist[v], v}</span>
+                                </div>
+                            </div>
+
+                            <!-- Капан 3 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">3. Нестрого неравенство <code>&lt;=</code> при релаксация (Ред 46)</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    По условие, ако новата прогноза <code>t + w</code> е <strong>равна</strong> на числото върху таблото, тя се пренебрегва. Ако по грешка напишете <code>if (dist[u] + w &lt;= dist[v])</code>, ще вкарате дублираща двойка със същото време в <code>pq</code> (която дори няма да се улови от <code>d &gt; dist[u]</code> и ще размножи съседите повторно!).
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2 py-1 rounded bg-rose-50 text-rose-800">ГРЕШНО: if (dist[u] + w &lt;= dist[v])</span>
+                                    <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 font-bold">ПРАВИЛНО: if (dist[u] + w &lt; dist[v])</span>
+                                </div>
+                            </div>
+
+                            <!-- Капан 4 -->
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 space-y-2">
+                                <div class="font-bold text-rose-700">4. Двупосочни ребра или 32-битов <code>int</code> за времената</div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    1) Добавяне на <code>adj[v].push_back({u, w})</code> по навик превръща еднопосочните горски пътеки в двупосочни и променя както <code>dist[f]</code>, така и корекциите.<br>
+                                    2) При <code>w &le; 10<sup>9</sup></code> в Подзадача 4 времето достига <code>10<sup>14</sup></code> секунди — <code>dist[]</code> и първото поле на <code>pli</code> задължително са <code>long long</code>!
+                                </p>
+                                <div class="flex flex-col gap-1 font-mono text-xs">
+                                    <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 font-bold">using pli = pair&lt;long long, int&gt;;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ПЪЛНО ИНТЕРАКТИВНО ТРАСИРАНЕ РЕД ПО РЕД (4 СИМУЛАЦИИ)
+                ========================================================== -->
+                <section id="sec-tracing" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">Секция 6 &bull; Интерактивна лаборатория за трасиране ред по ред</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Пълно трасиране на <code class="font-mono">orient.cpp</code> ред по ред (4 симулации)</h2>
+                        <p class="text-sm text-emerald-50 max-w-3xl leading-relaxed">
+                            Изберете един от четирите теста и проследете <strong>всяко отделно изпълнение на ред</strong> от 54-редовата програма — от четенето на <code>n, m, s, f</code> и отсечките, през всяко изваждане <code>auto [d, u] = pq.top()</code>, всяка проверка <code>if(d &gt; dist[u])</code> и всяка релаксация във вътрешния цикъл, до финалния <code>cout</code>! Следете на живо и лентата на биекцията: <code>Корекции == skipped + чакащи остарели в pq</code>.
+                        </p>
+                    </div>
+
+                    <!-- 4 Таба за избор на трасировчик -->
+                    <div id="tracerTabs" class="flex flex-wrap gap-2 p-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                        <button type="button" onclick="selectTracerTab(0)" id="tracer-tab-0" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 1 &bull; Пример 1</span>
+                            4 4 2 4 &rarr; Изход: 12 1
+                        </button>
+                        <button type="button" onclick="selectTracerTab(1)" id="tracer-tab-1" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 2 ★ &bull; Пример 2</span>
+                            6 8 5 3 &rarr; Изход: 9 3
+                        </button>
+                        <button type="button" onclick="selectTracerTab(2)" id="tracer-tab-2" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 3 &bull; Каскада</span>
+                            Каскадни корекции + INF
+                        </button>
+                        <button type="button" onclick="selectTracerTab(3)" id="tracer-tab-3" class="tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 4 ★ &bull; Подзадача 4</span>
+                            64-битов long long (&gt; 2&middot;10<sup>9</sup>)
+                        </button>
+                    </div>
+
+                    <!-- Панели за 4-те симулации -->
+                    <div id="trace-panel-0" class="trace-panel"></div>
+                    <div id="trace-panel-1" class="trace-panel hidden"></div>
+                    <div id="trace-panel-2" class="trace-panel hidden"></div>
+                    <div id="trace-panel-3" class="trace-panel hidden"></div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (6 ВЪПРОСА)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Мини тест за самопроверка (6 въпроса)</h2>
+                                <p class="text-sm text-slate-500">Проверете дали сте овладели всички тънкости на задача „Спортно ориентиране“.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-800">
+                                Резултат: 0 / 6 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                                &#8634; Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-6"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: СИМУЛАТОР, ДЕТЕРМИНИСТИЧЕН ТРАСИРОВЧИК РЕД ПО РЕД И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ДЕТЕРМИНИСТИЧЕН SCROLLSPY
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-problem';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 165) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-emerald-50', 'text-emerald-800', 'font-bold');
+                } else {
+                    link.classList.remove('bg-emerald-50', 'text-emerald-800', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('DOMContentLoaded', handleScroll);
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           2. ТОЧНИЯТ 54-РЕДОВ АВТОРСКИ КОД НА orient.cpp И ОЦВЕТЯВАНЕ
+        --------------------------------------------------------- */
+        const ORIENT_CPP_LINES = [
+            '#include <iostream>',
+            '#include <vector>',
+            '#include <queue>',
+            'using namespace std;',
+            'using pli = pair<long long, int>;',
+            '',
+            'const int MAXN = 100005;',
+            'const long long INF = 1e18;',
+            '',
+            'vector<pair<int, int>> adj[MAXN];',
+            'long long dist[MAXN];',
+            '',
+            'int main()',
+            '{',
+            '    ios_base::sync_with_stdio(false);',
+            '    cin.tie(NULL);',
+            '',
+            '    int n, m, s, f;',
+            '    cin >> n >> m >> s >> f;',
+            '',
+            '    for(int i = 0; i < m; i++)',
+            '    {',
+            '        int u, v, w;',
+            '        cin >> u >> v >> w;',
+            '        adj[u].push_back({v, w});',
+            '    }',
+            '    for(int i = 1; i <= n; i++) dist[i] = INF;',
+            '',
+            '    priority_queue<pli, vector<pli>, greater<pli>> pq;',
+            '    dist[s] = 0;',
+            '    pq.push({0, s});',
+            '    int skipped = 0;',
+            '',
+            '    while(!pq.empty())',
+            '    {',
+            '        auto [d, u] = pq.top();',
+            '        pq.pop();',
+            '',
+            '        if(d > dist[u])',
+            '        {',
+            '            skipped++;',
+            '            continue;',
+            '        }',
+            '        for(auto [v, w] : adj[u])',
+            '        {',
+            '            if(dist[u] + w < dist[v])',
+            '            {',
+            '                dist[v] = dist[u] + w;',
+            '                pq.push({dist[v], v});',
+            '            }',
+            '        }',
+            '    }',
+            '    cout << dist[f] << " " << skipped << "\\n";',
+            '}'
+        ];
+
+        const rawCodeStore = {
+            sample1_in: '4 4 2 4\n2 1 4\n2 4 15\n1 3 3\n3 4 5',
+            sample2_in: '6 8 5 3\n5 1 4\n5 2 4\n5 3 20\n1 4 6\n2 4 2\n4 3 3\n2 6 15\n3 6 2'
+        };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function formatNumCompact(val) {
+            if (val === 'INF' || val === null || val === undefined) return 'INF';
+            const num = Number(val);
+            if (!Number.isFinite(num)) return String(val);
+            if (num >= 1e9 && num % 1e8 === 0) {
+                return (num / 1e9).toString() + 'B';
+            }
+            return String(num);
+        }
+
+        function highlightCppLine(rawLine) {
+            let codePart = rawLine;
+            let commentPart = '';
+            let inQuotes = false;
+            let quoteChar = '';
+            for (let i = 0; i < rawLine.length; i++) {
+                const ch = rawLine[i];
+                if ((ch === '"' || ch === "'") && (i === 0 || rawLine[i - 1] !== '\\')) {
+                    if (!inQuotes) {
+                        inQuotes = true;
+                        quoteChar = ch;
+                    } else if (ch === quoteChar) {
+                        inQuotes = false;
+                    }
+                }
+                if (!inQuotes && ch === '/' && rawLine[i + 1] === '/') {
+                    codePart = rawLine.slice(0, i);
+                    commentPart = rawLine.slice(i);
+                    break;
+                }
+            }
+
+            const literals = [];
+            codePart = codePart.replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g, (match) => {
+                literals.push(escapeHtml(match));
+                return `___LIT_${literals.length - 1}___`;
+            });
+
+            if (/^\s*#/.test(codePart)) {
+                let escapedDir = escapeHtml(codePart);
+                escapedDir = escapedDir.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+                const comHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+                return `<span class="code-kw">${escapedDir}</span>${comHtml}`;
+            }
+
+            let html = escapeHtml(codePart);
+
+            html = html.replace(/\b(int|long|bool|void|auto|const|return|if|else|for|while|continue|break|using|namespace|std|NULL|false|true)\b/g, '<span class="code-kw">$1</span>');
+            html = html.replace(/\b(pair|vector|priority_queue|greater|pli|ios_base|cin|cout|MAXN|INF)\b/g, '<span class="code-type">$1</span>');
+            html = html.replace(/\b(\d+(?:e\d+|LL)?)\b/g, '<span class="code-num">$1</span>');
+            html = html.replace(/___LIT_(\d+)___/g, (_, idx) => `<span class="code-str">${literals[Number(idx)]}</span>`);
+
+            const commentHtml = commentPart ? `<span class="code-com">${escapeHtml(commentPart)}</span>` : '';
+            return html + commentHtml;
+        }
+
+        window.copyTextByKey = function(key, btnEl) {
+            const text = rawCodeStore[key];
+            if (!text) return;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '<span class="text-emerald-600 font-bold">&#10003; Копирано!</span>';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1500);
+            } catch (e) {}
+            document.body.removeChild(tempArea);
+        };
+
+        function renderStaticCodeBlock(containerId, title, lines) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            rawCodeStore[containerId] = lines.join('\n');
+
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="flex font-mono text-xs sm:text-[13px] leading-6 hover:bg-slate-100/80">
+                    <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${idx + 1}</span>
+                    <pre class="pl-3 pr-4 overflow-x-auto whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-100 border-b border-slate-200 gap-2">
+                    <span class="text-xs font-mono font-semibold text-slate-700 truncate">${escapeHtml(title)}</span>
+                    <button type="button" onclick="copyTextByKey('${containerId}', this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-sans font-semibold text-slate-700 transition">
+                        Копирай кода
+                    </button>
+                </div>
+                <div class="py-2 overflow-x-auto">${rowsHtml}</div>
+            `;
+        }
+
+        renderStaticCodeBlock('code-orient-author', 'orient.cpp — Пълно авторско решение (54 реда, 100 точки)', ORIENT_CPP_LINES);
+
+        /* ---------------------------------------------------------
+           3. ОБЩ SVG РЕНДЕР ЗА ОРИЕНТИРАНИЯ ПАРК С ЕЛЕКТРОННИ ТАБЛА
+        --------------------------------------------------------- */
+        function buildOrientGraphSvg(graphCfg, stateObj, svgIdPrefix) {
+            const nodeMap = {};
+            graphCfg.nodes.forEach(nd => { nodeMap[nd.id] = nd; });
+
+            const edgesSvg = graphCfg.edges.map(e => {
+                const a = nodeMap[e.u];
+                const b = nodeMap[e.v];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const ux = dx / len;
+                const uy = dy / len;
+
+                // Начало и край по контура на кръгчетата (радиус 20), така че стрелката винаги да се вижда чисто
+                const startR = 21;
+                const endR = 24;
+                const x1 = a.x + ux * startR;
+                const y1 = a.y + uy * startR;
+                const x2 = b.x - ux * endR;
+                const y2 = b.y - uy * endR;
+
+                const isAct = stateObj.activeEdge && stateObj.activeEdge[0] === e.u && stateObj.activeEdge[1] === e.v;
+                const isBroadcast = stateObj.broadcastEdges && stateObj.broadcastEdges.some(be => be[0] === e.u && be[1] === e.v);
+
+                let stroke = '#cbd5e1';
+                let width = 2.3;
+                let marker = `url(#${svgIdPrefix}-arr-norm)`;
+                let badgeBg = '#475569';
+
+                if (isAct) {
+                    stroke = '#f59e0b';
+                    width = 4;
+                    marker = `url(#${svgIdPrefix}-arr-act)`;
+                    badgeBg = '#d97706';
+                } else if (isBroadcast) {
+                    stroke = '#10b981';
+                    width = 3.4;
+                    marker = `url(#${svgIdPrefix}-arr-ok)`;
+                    badgeBg = '#059669';
+                }
+
+                // Позиция на етикета на теглото (леко изместена при нужда чрез e.lx / e.ly)
+                const mx = e.lx !== undefined ? e.lx : (a.x + b.x) / 2;
+                const my = e.ly !== undefined ? e.ly : (a.y + b.y) / 2;
+                const wLabel = formatNumCompact(e.w);
+                const boxW = Math.max(26, wLabel.length * 7.5 + 10);
+
+                return `
+                    <g>
+                        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${width}" marker-end="${marker}" />
+                        <rect x="${(mx - boxW / 2).toFixed(1)}" y="${(my - 9.5).toFixed(1)}" width="${boxW.toFixed(1)}" height="19" rx="5" fill="${badgeBg}" />
+                        <text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(wLabel)}</text>
+                    </g>
+                `;
+            }).join('');
+
+            const nodesSvg = graphCfg.nodes.map(nd => {
+                const rawVal = stateObj.boards[nd.id];
+                const isEmpty = rawVal === null || rawVal === undefined || rawVal === 'INF';
+                const dispVal = isEmpty ? '—' : formatNumCompact(rawVal);
+
+                const isActU = stateObj.activeU === nd.id;
+                const isStaleU = stateObj.staleU === nd.id;
+                const isReached = stateObj.reached && stateObj.reached.includes(nd.id);
+                const isCorrectedNow = stateObj.correctedNodes && stateObj.correctedNodes.includes(nd.id);
+                const isFirstWrittenNow = stateObj.firstWriteNodes && stateObj.firstWriteNodes.includes(nd.id);
+
+                let circleFill = '#e2e8f0';
+                let circleStroke = '#94a3b8';
+                let textFill = '#1e293b';
+
+                if (isStaleU) {
+                    circleFill = '#ffe4e6';
+                    circleStroke = '#e11d48';
+                    textFill = '#9f1239';
+                } else if (isActU) {
+                    circleFill = '#f59e0b';
+                    circleStroke = '#b45309';
+                    textFill = '#ffffff';
+                } else if (isReached) {
+                    circleFill = '#059669';
+                    circleStroke = '#065f46';
+                    textFill = '#ffffff';
+                } else if (!isEmpty) {
+                    circleFill = '#eef2ff';
+                    circleStroke = '#6366f1';
+                    textFill = '#312e81';
+                }
+
+                // Електронно информационно табло НАД пункта
+                let boardFill = '#f8fafc';
+                let boardStroke = '#cbd5e1';
+                let boardText = '#64748b';
+                if (isCorrectedNow) {
+                    boardFill = '#f59e0b';
+                    boardStroke = '#b45309';
+                    boardText = '#ffffff';
+                } else if (isFirstWrittenNow) {
+                    boardFill = '#0ea5e9';
+                    boardStroke = '#0369a1';
+                    boardText = '#ffffff';
+                } else if (!isEmpty) {
+                    boardFill = '#0f172a';
+                    boardStroke = '#334155';
+                    boardText = '#34d399';
+                }
+
+                const bWidth = Math.max(44, dispVal.length * 8 + 16);
+                const roleTag = nd.id === graphCfg.s ? 'СТАРТ S' : (nd.id === graphCfg.f ? 'ФИНАЛ F' : '');
+                const roleColor = nd.id === graphCfg.s ? '#047857' : '#4f46e5';
+
+                const radioWave = isActU && !isStaleU
+                    ? `<circle cx="${nd.x}" cy="${nd.y}" r="26" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />`
+                    : '';
+
+                return `
+                    <g>
+                        ${radioWave}
+                        <!-- Електронно табло над пункта -->
+                        <rect x="${nd.x - bWidth / 2}" y="${nd.y - 43}" width="${bWidth}" height="19" rx="5" fill="${boardFill}" stroke="${boardStroke}" stroke-width="1.5" />
+                        <text x="${nd.x}" y="${nd.y - 30}" text-anchor="middle" fill="${boardText}" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700">[${escapeHtml(dispVal)}]</text>
+
+                        <!-- Кръг на контролния пункт -->
+                        <circle cx="${nd.x}" cy="${nd.y}" r="19" fill="${circleFill}" stroke="${circleStroke}" stroke-width="2.5" />
+                        <text x="${nd.x}" y="${nd.y + 4.5}" text-anchor="middle" fill="${textFill}" font-size="13" font-family="JetBrains Mono, monospace" font-weight="800">${nd.id}</text>
+
+                        ${roleTag ? `<text x="${nd.x}" y="${nd.y + 32}" text-anchor="middle" fill="${roleColor}" font-size="9.5" font-family="Inter, sans-serif" font-weight="800">${roleTag}</text>` : ''}
+                    </g>
+                `;
+            }).join('');
+
+            return `
+                <svg viewBox="0 0 490 265" class="w-full min-w-[360px] h-auto select-none">
+                    <defs>
+                        <marker id="${svgIdPrefix}-arr-norm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+                        </marker>
+                        <marker id="${svgIdPrefix}-arr-act" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+                        </marker>
+                        <marker id="${svgIdPrefix}-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                        </marker>
+                    </defs>
+                    ${edgesSvg}
+                    ${nodesSvg}
+                </svg>
+            `;
+        }
+
+        /* ---------------------------------------------------------
+           4. СЕКЦИЯ 2: ИНТЕРАКТИВЕН СИМУЛАТОР НА ГОРСКИЯ ПАРК
+        --------------------------------------------------------- */
+        const graphSample1 = {
+            n: 4, s: 2, f: 4,
+            nodes: [
+                { id: 2, x: 70, y: 145 },
+                { id: 1, x: 205, y: 68 },
+                { id: 3, x: 325, y: 68 },
+                { id: 4, x: 420, y: 165 }
+            ],
+            edges: [
+                { u: 2, v: 1, w: 4, lx: 130, ly: 98 },
+                { u: 2, v: 4, w: 15, lx: 245, ly: 175 },
+                { u: 1, v: 3, w: 3, lx: 265, ly: 55 },
+                { u: 3, v: 4, w: 5, lx: 382, ly: 112 }
+            ]
+        };
+
+        const graphSample2 = {
+            n: 6, s: 5, f: 3,
+            nodes: [
+                { id: 5, x: 58, y: 145 },
+                { id: 1, x: 175, y: 62 },
+                { id: 2, x: 175, y: 215 },
+                { id: 4, x: 292, y: 125 },
+                { id: 3, x: 395, y: 62 },
+                { id: 6, x: 430, y: 215 }
+            ],
+            edges: [
+                { u: 5, v: 1, w: 4, lx: 110, ly: 95 },
+                { u: 5, v: 2, w: 4, lx: 110, ly: 190 },
+                { u: 5, v: 3, w: 20, lx: 235, ly: 35 },
+                { u: 1, v: 4, w: 6, lx: 238, ly: 86 },
+                { u: 2, v: 4, w: 2, lx: 238, ly: 176 },
+                { u: 4, v: 3, w: 3, lx: 346, ly: 86 },
+                { u: 2, v: 6, w: 15, lx: 300, ly: 230 },
+                { u: 3, v: 6, w: 2, lx: 422, ly: 140 }
+            ]
+        };
+
+        const sandboxScenarios = [
+            // Сценарий 1: Пример 1
+            {
+                graph: graphSample1,
+                events: [
+                    {
+                        time: 0,
+                        title: 'Секунда t = 0: Старт на пункт s = 2 и първо радиоизлъчване',
+                        desc: 'На таблото на пункт 2 се изписва 0. Радиопредавателят на 2 изпраща две прогнози върху празни табла: към пункт 1 (0 + 4 = 4) и към финала 4 (0 + 15 = 15). Корекции все още няма (0).',
+                        activeU: 2,
+                        reached: [2],
+                        boards: { 1: 4, 2: 0, 3: null, 4: 15 },
+                        firstWriteNodes: [1, 4],
+                        correctedNodes: [],
+                        broadcastEdges: [[2, 1], [2, 4]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: '2 → 1 (4 с.): Празно табло → изписва се [4] (първо записване)', type: 'first' },
+                            { text: '2 → 4 (15 с.): Празно табло → изписва се [15] (първо записване)', type: 'first' }
+                        ]
+                    },
+                    {
+                        time: 4,
+                        title: 'Секунда t = 4: Първи състезател достига пункт 1',
+                        desc: 'Пункт 1 е достигнат в секунда 4 и радиопредавателят му изпраща прогноза 4 + 3 = 7 към празното табло на пункт 3.',
+                        activeU: 1,
+                        reached: [2, 1],
+                        boards: { 1: 4, 2: 0, 3: 7, 4: 15 },
+                        firstWriteNodes: [3],
+                        correctedNodes: [],
+                        broadcastEdges: [[1, 3]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: '1 → 3 (3 с.): Празно табло → изписва се [7] (първо записване)', type: 'first' }
+                        ]
+                    },
+                    {
+                        time: 7,
+                        title: 'Секунда t = 7: Пункт 3 коригира таблото на финала 4 (15 → 12) ★!',
+                        desc: 'Състезател достига пункт 3 в секунда 7. Предавателят му изпраща прогноза 7 + 5 = 12 до пункт 4. Тъй като на табло 4 вече пише 15 и 12 < 15, стойността се заменя с 12 — КОРЕКЦИЯ #1!',
+                        activeU: 3,
+                        reached: [2, 1, 3],
+                        boards: { 1: 4, 2: 0, 3: 7, 4: 12 },
+                        firstWriteNodes: [],
+                        correctedNodes: [4],
+                        broadcastEdges: [[3, 4]],
+                        corrections: 1,
+                        forecasts: [
+                            { text: '3 → 4 (5 с.): 12 < 15 → Табло 4 се презаписва [15] → [12] (КОРЕКЦИЯ #1!)', type: 'corr' }
+                        ]
+                    },
+                    {
+                        time: 12,
+                        title: 'Секунда t = 12: Финалният пункт f = 4 е достигнат (Край на отчитането)',
+                        desc: 'Всички достижими от старта пунктове са достигнати. Най-краткото време до финала 4 е 12 сек., а общият брой корекции е 1. Изход: 12 1.',
+                        activeU: 4,
+                        reached: [2, 1, 3, 4],
+                        boards: { 1: 4, 2: 0, 3: 7, 4: 12 },
+                        firstWriteNodes: [],
+                        correctedNodes: [],
+                        broadcastEdges: [],
+                        corrections: 1,
+                        forecasts: [
+                            { text: 'От пункт 4 не излизат отсечки. Финален отговор: 12 1', type: 'info' }
+                        ]
+                    }
+                ]
+            },
+
+            // Сценарий 2: Пример 2 (Верен ред 1 преди 2 при t = 4)
+            {
+                graph: graphSample2,
+                events: [
+                    {
+                        time: 0,
+                        title: 'Секунда t = 0: Старт от пункт s = 5',
+                        desc: 'Пункт 5 изписва 0 на своето табло и изпраща три първоначални прогнози върху празни табла: към 1 (4 с.), към 2 (4 с.) и директно към финала 3 (20 с.).',
+                        activeU: 5,
+                        reached: [5],
+                        boards: { 1: 4, 2: 4, 3: 20, 4: null, 5: 0, 6: null },
+                        firstWriteNodes: [1, 2, 3],
+                        correctedNodes: [],
+                        broadcastEdges: [[5, 1], [5, 2], [5, 3]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: '5 → 1 (4 с.): Празно табло → [4]', type: 'first' },
+                            { text: '5 → 2 (4 с.): Празно табло → [4]', type: 'first' },
+                            { text: '5 → 3 (20 с.): Празно табло → [20]', type: 'first' }
+                        ]
+                    },
+                    {
+                        time: 4,
+                        title: 'Секунда t = 4 (Първи по номер): Пункт 1 предава ПРЕДИ пункт 2!',
+                        desc: 'Пунктове 1 и 2 са достигнати едновременно в секунда 4! По правилото за нарастващ номер първо предава пункт 1 и изписва 4 + 6 = 10 върху ПРАЗНОТО табло на пункт 4.',
+                        activeU: 1,
+                        reached: [5, 1],
+                        boards: { 1: 4, 2: 4, 3: 20, 4: 10, 5: 0, 6: null },
+                        firstWriteNodes: [4],
+                        correctedNodes: [],
+                        broadcastEdges: [[1, 4]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: '1 → 4 (6 с.): Празно табло → изписва се [10] (първо записване)', type: 'first' }
+                        ]
+                    },
+                    {
+                        time: 4,
+                        title: 'Секунда t = 4 (Втори по номер): Пункт 2 коригира табло 4 (10 → 6) ★!',
+                        desc: 'Веднага в същата секунда 4 предава пункт 2: изпраща 4 + 2 = 6 към табло 4 (6 < 10 → КОРЕКЦИЯ #1!) и записва 4 + 15 = 19 на празното табло на пункт 6.',
+                        activeU: 2,
+                        reached: [5, 1, 2],
+                        boards: { 1: 4, 2: 4, 3: 20, 4: 6, 5: 0, 6: 19 },
+                        firstWriteNodes: [6],
+                        correctedNodes: [4],
+                        broadcastEdges: [[2, 4], [2, 6]],
+                        corrections: 1,
+                        forecasts: [
+                            { text: '2 → 4 (2 с.): 6 < 10 → Табло 4 се коригира [10] → [6] (КОРЕКЦИЯ #1!)', type: 'corr' },
+                            { text: '2 → 6 (15 с.): Празно табло → изписва се [19]', type: 'first' }
+                        ]
+                    },
+                    {
+                        time: 6,
+                        title: 'Секунда t = 6: Пункт 4 коригира таблото на финала 3 (20 → 9) ★!',
+                        desc: 'В секунда 6 състезател достига пункт 4 и радиопредавателят му праща прогноза 6 + 3 = 9 до финала 3 (9 < 20 → КОРЕКЦИЯ #2!).',
+                        activeU: 4,
+                        reached: [5, 1, 2, 4],
+                        boards: { 1: 4, 2: 4, 3: 9, 4: 6, 5: 0, 6: 19 },
+                        firstWriteNodes: [],
+                        correctedNodes: [3],
+                        broadcastEdges: [[4, 3]],
+                        corrections: 2,
+                        forecasts: [
+                            { text: '4 → 3 (3 с.): 9 < 20 → Табло 3 се коригира [20] → [9] (КОРЕКЦИЯ #2!)', type: 'corr' }
+                        ]
+                    },
+                    {
+                        time: 9,
+                        title: 'Секунда t = 9: Финалът f = 3 е достигнат и коригира табло 6 (19 → 11) ★!',
+                        desc: 'Въпреки че финалът f = 3 вече е достигнат в секунда 9, системата НЕ спира! Предавателят на пункт 3 праща прогноза 9 + 2 = 11 към пункт 6 (11 < 19 → КОРЕКЦИЯ #3!).',
+                        activeU: 3,
+                        reached: [5, 1, 2, 4, 3],
+                        boards: { 1: 4, 2: 4, 3: 9, 4: 6, 5: 0, 6: 11 },
+                        firstWriteNodes: [],
+                        correctedNodes: [6],
+                        broadcastEdges: [[3, 6]],
+                        corrections: 3,
+                        forecasts: [
+                            { text: '3 → 6 (2 с.): 11 < 19 → Табло 6 се коригира [19] → [11] (КОРЕКЦИЯ #3!)', type: 'corr' }
+                        ]
+                    },
+                    {
+                        time: 11,
+                        title: 'Секунда t = 11: Достигнат е и последният пункт 6 (Финален изход: 9 3)',
+                        desc: 'Всички достижими пунктове са обходени. Времето до финала f = 3 е 9 сек., а корекциите са 3!',
+                        activeU: 6,
+                        reached: [5, 1, 2, 4, 3, 6],
+                        boards: { 1: 4, 2: 4, 3: 9, 4: 6, 5: 0, 6: 11 },
+                        firstWriteNodes: [],
+                        correctedNodes: [],
+                        broadcastEdges: [],
+                        corrections: 3,
+                        forecasts: [
+                            { text: 'Всички достижими пунктове са финализирани. Изход: 9 3', type: 'info' }
+                        ]
+                    }
+                ]
+            },
+
+            // Сценарий 3: Контрапример с грешен ред в t = 4 (Max-Heap {-d, u})
+            {
+                graph: graphSample2,
+                events: [
+                    {
+                        time: 0,
+                        title: 'Секунда t = 0: Старт от пункт 5 (както в Пример 2)',
+                        desc: 'Таблата на 1, 2 и 3 получават първоначални стойности 4, 4 и 20. Нека видим какво ще се обърка в t = 4 при Max-Heap с {-dist, u}!',
+                        activeU: 5,
+                        reached: [5],
+                        boards: { 1: 4, 2: 4, 3: 20, 4: null, 5: 0, 6: null },
+                        firstWriteNodes: [1, 2, 3],
+                        correctedNodes: [],
+                        broadcastEdges: [[5, 1], [5, 2], [5, 3]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: 'В Max-Heap влизат {-4, 1} и {-4, 2}. Понеже {-4, 2} > {-4, 1}, връх 2 излиза ПЪРВИ!', type: 'info' }
+                        ]
+                    },
+                    {
+                        time: 4,
+                        title: 'ГРЕШЕН РЕД в t = 4: Пункт 2 предава ПРЕДИ пункт 1!',
+                        desc: 'Пункт 2 изписва директно 4 + 2 = 6 върху ПРАЗНОТО табло на пункт 4 (това се брои за първо записване, 0 корекции!) и 19 на табло 6.',
+                        activeU: 2,
+                        reached: [5, 2],
+                        boards: { 1: 4, 2: 4, 3: 20, 4: 6, 5: 0, 6: 19 },
+                        firstWriteNodes: [4, 6],
+                        correctedNodes: [],
+                        broadcastEdges: [[2, 4], [2, 6]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: '2 → 4 (2 с.): Празно табло → изписва се директно [6] (0 корекции!)', type: 'first' },
+                            { text: '2 → 6 (15 с.): Празно табло → [19]', type: 'first' }
+                        ]
+                    },
+                    {
+                        time: 4,
+                        title: 'Секунда t = 4: Пункт 1 предава ВТОРИ — прогнозата му 10 се пренебрегва!',
+                        desc: 'Когато пункт 1 изпрати 4 + 6 = 10 към табло 4, там вече пише 6! Тъй като 10 >= 6, прогнозата се игнорира и НЕ влиза остаряла двойка в pq — загубихме 1 корекция!',
+                        activeU: 1,
+                        reached: [5, 2, 1],
+                        boards: { 1: 4, 2: 4, 3: 20, 4: 6, 5: 0, 6: 19 },
+                        firstWriteNodes: [],
+                        correctedNodes: [],
+                        broadcastEdges: [[1, 4]],
+                        corrections: 0,
+                        forecasts: [
+                            { text: '1 → 4 (6 с.): Прогноза 10 >= текущо [6] → ПРЕНЕБРЕГВА СЕ (изгубена корекция!)', type: 'skip' }
+                        ]
+                    },
+                    {
+                        time: 11,
+                        title: 'Финал на контрапримера: Грешен изход "9 2" (WA) вместо "9 3"!',
+                        desc: 'До края се случват само корекциите на табло 3 (20 → 9) и табло 6 (19 → 11). Това доказва защо greater<pair<long long, int>> (или {-d, -u}) е задължителен за 100 точки!',
+                        activeU: 6,
+                        reached: [5, 2, 1, 4, 3, 6],
+                        boards: { 1: 4, 2: 4, 3: 9, 4: 6, 5: 0, 6: 11 },
+                        firstWriteNodes: [],
+                        correctedNodes: [3, 6],
+                        broadcastEdges: [[4, 3], [3, 6]],
+                        corrections: 2,
+                        forecasts: [
+                            { text: 'Резултат при обърнат ред на равните времена: 9 2 (Wrong Answer!)', type: 'skip' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let sbScenarioIdx = 1; // По подразбиране Пример 2 (най-богат на събития)
+        let sbEventIdx = 0;
+
+        window.jumpToSandboxScenario = function(idx) {
+            sbScenarioIdx = idx;
+            sbEventIdx = 0;
+            renderSandbox();
+            const sec = document.getElementById('sec-sandbox');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.selectSandboxScenario = function(idx) {
+            sbScenarioIdx = idx;
+            sbEventIdx = 0;
+            renderSandbox();
+        };
+
+        window.stepSandbox = function(delta) {
+            const sc = sandboxScenarios[sbScenarioIdx];
+            const next = sbEventIdx + delta;
+            if (next >= 0 && next < sc.events.length) {
+                sbEventIdx = next;
+                renderSandbox();
+            }
+        };
+
+        window.resetSandbox = function() {
+            sbEventIdx = 0;
+            renderSandbox();
+        };
+
+        function renderSandbox() {
+            const sc = sandboxScenarios[sbScenarioIdx];
+            const ev = sc.events[sbEventIdx];
+
+            for (let i = 0; i < sandboxScenarios.length; i++) {
+                const btn = document.getElementById(`sb-tab-${i}`);
+                if (i === sbScenarioIdx) {
+                    btn.className = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-left shadow-sm transition';
+                } else {
+                    btn.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-left transition';
+                }
+            }
+
+            document.getElementById('sbPrevBtn').disabled = (sbEventIdx === 0);
+            document.getElementById('sbNextBtn').disabled = (sbEventIdx === sc.events.length - 1);
+            document.getElementById('sbTimeBadge').textContent = `t = ${ev.time} с.`;
+            document.getElementById('sbCorrBadge').textContent = `Корекции: ${ev.corrections}`;
+            document.getElementById('sbStepBadge').textContent = `${sbEventIdx + 1} / ${sc.events.length}`;
+
+            document.getElementById('sandboxSvgHolder').innerHTML = buildOrientGraphSvg(sc.graph, ev, 'sb');
+
+            document.getElementById('sandboxEventCard').innerHTML = `
+                <div class="text-xs font-mono font-bold uppercase text-amber-800">${escapeHtml(ev.title)}</div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(ev.desc)}</p>
+            `;
+
+            // Табла 1..n
+            let boardsHtml = '';
+            for (let id = 1; id <= sc.graph.n; id++) {
+                const val = ev.boards[id];
+                const isCorr = ev.correctedNodes.includes(id);
+                const isFirst = ev.firstWriteNodes.includes(id);
+                const boxStyle = isCorr
+                    ? 'changed-field bg-amber-50 border-2 border-amber-400 text-amber-950'
+                    : (isFirst ? 'changed-field bg-sky-50 border-2 border-sky-300 text-sky-950' : 'bg-slate-50 border border-slate-200 text-slate-700');
+                boardsHtml += `
+                    <div class="p-2 rounded-xl font-mono text-xs flex items-center justify-between ${boxStyle}">
+                        <span class="font-bold">Пункт ${id}</span>
+                        <span class="px-2 py-0.5 rounded ${val === null ? 'bg-slate-200 text-slate-500' : 'bg-slate-900 text-emerald-400 font-bold'}">${val === null ? '—' : val}</span>
+                    </div>
+                `;
+            }
+            document.getElementById('sandboxBoardsGrid').innerHTML = boardsHtml;
+
+            // Радиопрогнози
+            document.getElementById('sandboxForecastList').innerHTML = ev.forecasts.map(f => {
+                const cls = f.type === 'corr'
+                    ? 'bg-amber-50 border-amber-300 text-amber-950 font-semibold'
+                    : (f.type === 'first' ? 'bg-sky-50 border-sky-200 text-sky-900' : (f.type === 'skip' ? 'bg-rose-50 border-rose-300 text-rose-900 font-semibold' : 'bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold'));
+                return `<div class="px-3 py-2 rounded-xl border ${cls}">${escapeHtml(f.text)}</div>`;
+            }).join('');
+        }
+
+        renderSandbox();
+
+        /* ---------------------------------------------------------
+           5. СЕКЦИЯ 6: ДЕТЕРМИНИСТИЧЕН ГЕНЕРАТОР ЗА ТРАСИРАНЕ РЕД ПО РЕД НА orient.cpp
+              Симулира 100% достоверно всеки изпълнен ред от 54-редовия код!
+        --------------------------------------------------------- */
+        function simulateOrientCppLineByLine(cfg) {
+            const { n, m, s, f, rawEdges } = cfg;
+            const adj = Array.from({ length: n + 1 }, () => []);
+            const dist = Array(n + 1).fill('INF');
+            let pq = []; // сортиран масив от { d: Number, u: Number } по (d ASC, u ASC)
+            let skipped = 0;
+            let boardCorrections = 0;
+            const reached = [];
+            const steps = [];
+
+            function clonePq() {
+                return pq.map(item => ({
+                    d: item.d,
+                    u: item.u,
+                    stale: dist[item.u] !== 'INF' && item.d > dist[item.u]
+                }));
+            }
+
+            function cloneBoards() {
+                const obj = {};
+                for (let i = 1; i <= n; i++) obj[i] = dist[i];
+                return obj;
+            }
+
+            function countStaleInPq() {
+                let c = 0;
+                for (const item of pq) {
+                    if (dist[item.u] !== 'INF' && item.d > dist[item.u]) c++;
+                }
+                return c;
+            }
+
+            function pushStep(line, action, explanation, extras = {}) {
+                steps.push({
+                    stepNum: steps.length + 1,
+                    line,
+                    action,
+                    explanation,
+                    boards: cloneBoards(),
+                    pq: clonePq(),
+                    skipped,
+                    boardCorrections,
+                    staleWaiting: countStaleInPq(),
+                    reached: [...reached],
+                    activeU: extras.activeU ?? null,
+                    staleU: extras.staleU ?? null,
+                    activeEdge: extras.activeEdge ?? null,
+                    correctedNodes: extras.correctedNodes ?? [],
+                    firstWriteNodes: extras.firstWriteNodes ?? [],
+                    vars: extras.vars ?? [],
+                    console: extras.console ?? ''
+                });
+            }
+
+            // 1) Ред 19: cin >> n >> m >> s >> f;
+            pushStep(
+                19,
+                `cin >> n >> m >> s >> f; → n=${n}, m=${m}, s=${s}, f=${f}`,
+                `Прочитаме от първия ред на входа броя на пунктовете n = ${n}, броя на еднопосочните отсечки m = ${m}, стартовия пункт s = ${s} и финалния пункт f = ${f}.`,
+                { vars: [{ k: 'n', v: n, changed: true }, { k: 'm', v: m, changed: true }, { k: 's', v: s, changed: true }, { k: 'f', v: f, changed: true }] }
+            );
+
+            // 2) Ред 25: Четене на m-те еднопосочни ребра в adj[u]
+            for (const [u, v, w] of rawEdges) {
+                adj[u].push({ v, w });
+            }
+            const adjSummary = [];
+            for (let i = 1; i <= n; i++) {
+                if (adj[i].length > 0) {
+                    adjSummary.push(`${i}:[${adj[i].map(x => `${x.v}(${formatNumCompact(x.w)})`).join(',')}]`);
+                }
+            }
+            pushStep(
+                25,
+                `Цикълът (редове 21–26) прочита ${m}-те еднопосочни отсечки в adj[u].`,
+                `Всяка отсечка се записва само в едната посока с adj[u].push_back({v, w}). Списъци на съседство: ${adjSummary.join(' | ')}.`,
+                { vars: [{ k: 'n', v: n }, { k: 'm', v: m }, { k: 's', v: s }, { k: 'f', v: f }] }
+            );
+
+            // 3) Ред 27: for(int i = 1; i <= n; i++) dist[i] = INF;
+            pushStep(
+                27,
+                `for(int i = 1; i <= ${n}; i++) dist[i] = INF;`,
+                `Всички информационни табла от 1 до ${n} се инициализират с INF (10^18 — празно табло).`,
+                { vars: [{ k: 'dist[1..n]', v: 'INF', changed: true }] }
+            );
+
+            // 4) Ред 30..32: dist[s] = 0; pq.push({0, s}); int skipped = 0;
+            dist[s] = 0;
+            pushStep(
+                30,
+                `dist[${s}] = 0; — На таблото на стартовия пункт ${s} се изписва 0.`,
+                `При старта в секунда 0 таблото на пункт s = ${s} получава стойност 0.`,
+                { firstWriteNodes: [s], vars: [{ k: `dist[${s}]`, v: 0, changed: true }] }
+            );
+
+            pq.push({ d: 0, u: s });
+            pq.sort((a, b) => (a.d !== b.d ? a.d - b.d : a.u - b.u));
+            pushStep(
+                31,
+                `pq.push({0, ${s}});`,
+                `Поставяме стартовата двойка {0, ${s}} в Min-Heap пирамидата pq.`,
+                { vars: [{ k: 'pq.top()', v: `{0, ${s}}`, changed: true }] }
+            );
+
+            pushStep(
+                32,
+                `int skipped = 0;`,
+                `Инициализираме брояча на прескочените остарели двойки skipped = 0.`,
+                { vars: [{ k: 'skipped', v: 0, changed: true }] }
+            );
+
+            // 5) Основен цикъл while(!pq.empty()) — Ред по ред!
+            while (pq.length > 0) {
+                pushStep(
+                    34,
+                    `while(!pq.empty()) → pq има ${pq.length} елемент(а) (условието е true).`,
+                    `Приоритетната опашка не е празна — най-отгоре стои двойката {${formatNumCompact(pq[0].d)}, ${pq[0].u}}.`,
+                    { vars: [{ k: 'pq.size()', v: pq.length }, { k: 'skipped', v: skipped }] }
+                );
+
+                const topPair = pq.shift();
+                const d = topPair.d;
+                const u = topPair.u;
+
+                pushStep(
+                    36,
+                    `auto [d, u] = pq.top(); pq.pop(); → d = ${formatNumCompact(d)}, u = ${u}`,
+                    `Изваждаме от върха на Min-Heap пирамидата двойката с най-малко време (и най-малък номер при равенство): d = ${d}, u = ${u}.`,
+                    {
+                        activeU: d === dist[u] ? u : null,
+                        staleU: d > dist[u] ? u : null,
+                        vars: [{ k: 'd', v: formatNumCompact(d), changed: true }, { k: 'u', v: u, changed: true }, { k: `dist[${u}]`, v: formatNumCompact(dist[u]) }]
+                    }
+                );
+
+                if (d > dist[u]) {
+                    pushStep(
+                        39,
+                        `if(d > dist[${u}]) → ${formatNumCompact(d)} > ${formatNumCompact(dist[u])} е TRUE (остаряла двойка)!`,
+                        `На таблото на пункт ${u} вече пише по-малкото число ${dist[u]}! Това означава, че старата прогноза ${d} е била коригирана по-рано.`,
+                        {
+                            staleU: u,
+                            vars: [{ k: 'd', v: formatNumCompact(d) }, { k: `dist[${u}]`, v: formatNumCompact(dist[u]) }, { k: 'd > dist[u]', v: 'true ★', changed: true }]
+                        }
+                    );
+
+                    skipped++;
+                    pushStep(
+                        41,
+                        `skipped++; continue; → skipped става ${skipped}!`,
+                        `Увеличаваме брояча skipped на ${skipped} и с continue се връщаме директно към условието на while на ред 34, без да обхождаме съседите на пункт ${u}.`,
+                        {
+                            staleU: u,
+                            vars: [{ k: 'skipped', v: skipped, changed: true }, { k: 'u (прескочен)', v: u }]
+                        }
+                    );
+                    continue;
+                }
+
+                // Валидно първо достигане на пункт u!
+                if (!reached.includes(u)) reached.push(u);
+                pushStep(
+                    39,
+                    `if(d > dist[${u}]) → ${formatNumCompact(d)} > ${formatNumCompact(dist[u])} е FALSE (първо пристигане в пункт ${u}!).`,
+                    `Пункт ${u} е достигнат за първи път точно в секунда t = ${d}! Неговият радиопредавател се задейства (${adj[u].length} изходящи отсечки).`,
+                    {
+                        activeU: u,
+                        vars: [{ k: 'd', v: formatNumCompact(d) }, { k: 'u', v: u }, { k: 'skipped', v: skipped }]
+                    }
+                );
+
+                if (adj[u].length === 0) {
+                    pushStep(
+                        44,
+                        `for(auto [v, w] : adj[${u}]) → adj[${u}] е празен (0 изходящи отсечки).`,
+                        `От пункт ${u} не тръгват еднопосочни горски отсечки, затова вътрешният цикъл приключва веднага.`,
+                        { activeU: u, vars: [{ k: 'u', v: u }, { k: 'adj[u].size()', v: 0 }] }
+                    );
+                } else {
+                    for (const edge of adj[u]) {
+                        const v = edge.v;
+                        const w = edge.w;
+                        const cand = dist[u] + w;
+                        const curDv = dist[v];
+                        const isBetter = curDv === 'INF' || cand < curDv;
+
+                        pushStep(
+                            46,
+                            `Отсечка ${u} → ${v} (w=${formatNumCompact(w)}): проверка ${formatNumCompact(dist[u])} + ${formatNumCompact(w)} < ${formatNumCompact(curDv)} → ${isBetter ? 'TRUE' : 'FALSE'}`,
+                            isBetter
+                                ? (curDv === 'INF'
+                                    ? `Таблото на пункт ${v} е празно (INF), затова прогнозата ${cand} влиза в if блока (първо записване — 0 корекции).`
+                                    : `Прогнозата ${cand} е строго по-малка от числото ${curDv} върху таблото на пункт ${v} — предстои КОРЕКЦИЯ на табло ${v}!`)
+                                : `Прогнозата ${cand} НЕ е по-малка от текущото число ${curDv} на табло ${v} — пренебрегва се.`,
+                            {
+                                activeU: u,
+                                activeEdge: [u, v],
+                                vars: [
+                                    { k: 'u → v', v: `${u} → ${v}`, changed: true },
+                                    { k: 'w', v: formatNumCompact(w), changed: true },
+                                    { k: 'dist[u]+w', v: formatNumCompact(cand), changed: true },
+                                    { k: `dist[${v}]`, v: formatNumCompact(curDv) }
+                                ]
+                            }
+                        );
+
+                        if (isBetter) {
+                            const wasAlreadyWritten = curDv !== 'INF';
+                            if (wasAlreadyWritten) boardCorrections++;
+                            dist[v] = cand;
+                            pq.push({ d: cand, u: v });
+                            pq.sort((a, b) => (a.d !== b.d ? a.d - b.d : a.u - b.u));
+
+                            pushStep(
+                                49,
+                                `dist[${v}] = ${formatNumCompact(cand)}; pq.push({${formatNumCompact(cand)}, ${v}});`,
+                                wasAlreadyWritten
+                                    ? `КОРЕКЦИЯ #${boardCorrections} на табло ${v} (${formatNumCompact(curDv)} → ${formatNumCompact(cand)})! Новата двойка {${formatNumCompact(cand)}, ${v}} влиза в pq, а старата {${formatNumCompact(curDv)}, ${v}} вече е маркирана като остаряла!`
+                                    : `Първо изписване на [${formatNumCompact(cand)}] върху празното табло на пункт ${v} и добавяне на {${formatNumCompact(cand)}, ${v}} в pq.`,
+                                {
+                                    activeU: u,
+                                    activeEdge: [u, v],
+                                    correctedNodes: wasAlreadyWritten ? [v] : [],
+                                    firstWriteNodes: !wasAlreadyWritten ? [v] : [],
+                                    vars: [
+                                        { k: `dist[${v}]`, v: formatNumCompact(cand), changed: true },
+                                        { k: 'pq.push', v: `{${formatNumCompact(cand)}, ${v}}`, changed: true },
+                                        { k: 'skipped', v: skipped }
+                                    ]
+                                }
+                            );
+                        }
+                    }
+                }
+            }
+
+            // Край на while(!pq.empty()) -> false
+            pushStep(
+                34,
+                `while(!pq.empty()) → pq вече е празна (условието е false, излизаме от цикъла).`,
+                `Всички достижими пунктове са обходени и всички остарели двойки в pq са преброени: skipped = ${skipped} (точно колкото са корекциите на таблата: ${boardCorrections}!).`,
+                { vars: [{ k: 'pq.empty()', v: 'true', changed: true }, { k: `dist[${f}]`, v: formatNumCompact(dist[f]) }, { k: 'skipped', v: skipped }] }
+            );
+
+            // Ред 53: cout << dist[f] << " " << skipped << "\n";
+            const finalOut = `${dist[f]} ${skipped}`;
+            pushStep(
+                53,
+                `cout << dist[${f}] << " " << skipped << "\\n"; → Отпечатва "${finalOut}"`,
+                `Програмата извежда най-краткото време до финалния пункт f = ${f} (${dist[f]} сек.) и общия брой корекции на таблата (${skipped}).`,
+                {
+                    vars: [{ k: `dist[${f}]`, v: dist[f], changed: true }, { k: 'skipped', v: skipped, changed: true }],
+                    console: finalOut
+                }
+            );
+
+            return steps;
+        }
+
+        const traceConfigs = [
+            // Трасиране 1: Официален Пример 1
+            {
+                id: 'tr1',
+                panelId: 'trace-panel-0',
+                badge: 'Трасиране 1 • Официален Пример 1 (Ред по ред)',
+                title: 'Пълно трасиране на Пример 1 (Вход: 4 4 2 4 → Изход: 12 1)',
+                goal: 'Проследяваме ред по ред как директната отсечка 2 → 4 записва 15 на табло 4, как по-бързият маршрут 2 → 1 → 3 → 4 го коригира на 12 и как остарялата двойка {15, 4} увеличава skipped от 0 на 1 на ред 41!',
+                stdinText: '4 4 2 4\n2 1 4\n2 4 15\n1 3 3\n3 4 5',
+                expectedOutput: '12 1',
+                n: 4, m: 4, s: 2, f: 4,
+                rawEdges: [[2, 1, 4], [2, 4, 15], [1, 3, 3], [3, 4, 5]],
+                graph: graphSample1
+            },
+
+            // Трасиране 2: Официален Пример 2
+            {
+                id: 'tr2',
+                panelId: 'trace-panel-1',
+                badge: 'Трасиране 2 ★ • Официален Пример 2 (Равенство в t=4 + След финала)',
+                title: 'Пълно трасиране на Пример 2 (Вход: 6 8 5 3 → Изход: 9 3)',
+                goal: 'Най-важният тест от условието! Вижте ред по ред как greater<pli> вади {4, 1} преди {4, 2}, как след достигането на финала f = 3 в t = 9 отсечката 3 → 6 прави трета корекция и как накрая от pq се изчистват точно 3 остарели двойки: {10, 4}, {19, 6} и {20, 3}!',
+                stdinText: '6 8 5 3\n5 1 4\n5 2 4\n5 3 20\n1 4 6\n2 4 2\n4 3 3\n2 6 15\n3 6 2',
+                expectedOutput: '9 3',
+                n: 6, m: 8, s: 5, f: 3,
+                rawEdges: [[5, 1, 4], [5, 2, 4], [5, 3, 20], [1, 4, 6], [2, 4, 2], [4, 3, 3], [2, 6, 15], [3, 6, 2]],
+                graph: graphSample2
+            },
+
+            // Трасиране 3: Каскадни корекции на едно и също табло + Недостижим пункт
+            {
+                id: 'tr3',
+                panelId: 'trace-panel-2',
+                badge: 'Трасиране 3 • Двойна каскадна корекция + Недостижим пункт',
+                title: 'Таблото на финала 4 се променя 3 пъти (INF → 25 → 18 → 12), а пункт 5 е недостижим',
+                goal: 'Проследяваме как един и същ пункт 4 търпи 2 последователни корекции (вкарвайки 3 двойки в pq: {25,4}, {18,4} и {12,4} → 1 валидна + 2 остарели), докато недостижимият пункт 5 остава с празно табло INF и не добавя нищо към skipped!',
+                stdinText: '5 6 1 4\n1 4 25\n1 2 3\n2 4 15\n2 3 4\n3 4 5\n5 4 1',
+                expectedOutput: '12 2',
+                n: 5, m: 6, s: 1, f: 4,
+                rawEdges: [[1, 4, 25], [1, 2, 3], [2, 4, 15], [2, 3, 4], [3, 4, 5], [5, 4, 1]],
+                graph: {
+                    n: 5, s: 1, f: 4,
+                    nodes: [
+                        { id: 1, x: 60, y: 155 },
+                        { id: 2, x: 175, y: 70 },
+                        { id: 3, x: 300, y: 70 },
+                        { id: 4, x: 415, y: 155 },
+                        { id: 5, x: 240, y: 222 }
+                    ],
+                    edges: [
+                        { u: 1, v: 4, w: 25, lx: 235, ly: 162 },
+                        { u: 1, v: 2, w: 3, lx: 112, ly: 105 },
+                        { u: 2, v: 4, w: 15, lx: 295, ly: 122 },
+                        { u: 2, v: 3, w: 4, lx: 238, ly: 56 },
+                        { u: 3, v: 4, w: 5, lx: 365, ly: 105 },
+                        { u: 5, v: 4, w: 1, lx: 335, ly: 198 }
+                    ]
+                }
+            },
+
+            // Трасиране 4: Подзадача 4 — Стрес тест за 64-битов long long
+            {
+                id: 'tr4',
+                panelId: 'trace-panel-3',
+                badge: 'Трасиране 4 ★ • Подзадача 4 (64-битов long long > INT_MAX)',
+                title: 'Големи отсечки w = 10^9 → Времена 2.5 млрд. и 3 млрд. секунди (Изход: 2500000000 1)',
+                goal: 'Отсечките са с дължина до 1 000 000 000 сек. (на графа са показани съкратено като 1B и 0.5B). Пътят 1→2→3→5 записва 3 000 000 000 на табло 5 (надхвърля 32-битов int!), а маршрутът 1→2→4→5 го коригира на 2 500 000 000!',
+                stdinText: '5 5 1 5\n1 2 1000000000\n2 3 1000000000\n2 4 1000000000\n3 5 1000000000\n4 5 500000000',
+                expectedOutput: '2500000000 1',
+                n: 5, m: 5, s: 1, f: 5,
+                rawEdges: [
+                    [1, 2, 1000000000],
+                    [2, 3, 1000000000],
+                    [2, 4, 1000000000],
+                    [3, 5, 1000000000],
+                    [4, 5, 500000000]
+                ],
+                graph: {
+                    n: 5, s: 1, f: 5,
+                    nodes: [
+                        { id: 1, x: 58, y: 145 },
+                        { id: 2, x: 175, y: 145 },
+                        { id: 3, x: 300, y: 72 },
+                        { id: 4, x: 300, y: 215 },
+                        { id: 5, x: 425, y: 145 }
+                    ],
+                    edges: [
+                        { u: 1, v: 2, w: 1000000000, lx: 116, ly: 132 },
+                        { u: 2, v: 3, w: 1000000000, lx: 232, ly: 98 },
+                        { u: 2, v: 4, w: 1000000000, lx: 232, ly: 192 },
+                        { u: 3, v: 5, w: 1000000000, lx: 368, ly: 98 },
+                        { u: 4, v: 5, w: 500000000, lx: 368, ly: 192 }
+                    ]
+                }
+            }
+        ];
+
+        const traceExamples = traceConfigs.map(cfg => ({
+            ...cfg,
+            code: ORIENT_CPP_LINES,
+            steps: simulateOrientCppLineByLine(cfg)
+        }));
+
+        const tracerState = {};
+        const tracerTimers = {};
+        const tracerSpeeds = {};
+        let activeTracerTabIdx = 0;
+
+        function stopTraceAuto(exampleId) {
+            if (tracerTimers[exampleId]) {
+                clearInterval(tracerTimers[exampleId]);
+                tracerTimers[exampleId] = null;
+            }
+            const btn = document.getElementById(`${exampleId}-playBtn`);
+            if (btn) {
+                btn.innerHTML = '&#9654; Авто-трасиране';
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+            }
+        }
+
+        window.toggleTraceAuto = function(exampleId) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            if (tracerTimers[exampleId]) {
+                stopTraceAuto(exampleId);
+                return;
+            }
+
+            if (tracerState[exampleId] >= example.steps.length - 1) {
+                tracerState[exampleId] = 0;
+                updateTraceView(exampleId);
+            }
+
+            const btn = document.getElementById(`${exampleId}-playBtn`);
+            if (btn) {
+                btn.innerHTML = '&#9208; Пауза';
+                btn.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+                btn.classList.add('bg-amber-600', 'text-white');
+            }
+
+            const delayMs = tracerSpeeds[exampleId] || 1100;
+            tracerTimers[exampleId] = setInterval(() => {
+                if (tracerState[exampleId] < example.steps.length - 1) {
+                    tracerState[exampleId]++;
+                    updateTraceView(exampleId);
+                } else {
+                    stopTraceAuto(exampleId);
+                }
+            }, delayMs);
+        };
+
+        window.changeTraceSpeed = function(exampleId, msVal) {
+            tracerSpeeds[exampleId] = Number(msVal);
+            if (tracerTimers[exampleId]) {
+                stopTraceAuto(exampleId);
+                toggleTraceAuto(exampleId);
+            }
+        };
+
+        window.jumpTraceLandmark = function(exampleId, mode) {
+            stopTraceAuto(exampleId);
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            const cur = tracerState[exampleId];
+            if (mode === 'while') {
+                const idx = example.steps.findIndex(s => s.line === 34);
+                if (idx !== -1) setTraceStep(exampleId, idx);
+            } else if (mode === 'pop') {
+                const idx = example.steps.findIndex((s, i) => i > cur && s.line === 36);
+                if (idx !== -1) setTraceStep(exampleId, idx);
+                else setTraceStep(exampleId, example.steps.length - 1);
+            } else if (mode === 'cout') {
+                setTraceStep(exampleId, example.steps.length - 1);
+            }
+        };
+
+        window.selectTracerTab = function(tabIndex) {
+            activeTracerTabIdx = tabIndex;
+            traceExamples.forEach(ex => stopTraceAuto(ex.id));
+            for (let i = 0; i < traceExamples.length; i++) {
+                const panel = document.getElementById(`trace-panel-${i}`);
+                const btn = document.getElementById(`tracer-tab-${i}`);
+                if (i === tabIndex) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-emerald-600 text-white shadow-md';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tracer-tab-btn flex-1 min-w-[165px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            }
+        };
+
+        function buildTraceExample(example) {
+            const root = document.getElementById(example.panelId);
+            if (!root) return;
+
+            tracerState[example.id] = 0;
+            tracerSpeeds[example.id] = 1100;
+            rawCodeStore[example.id] = example.code.join('\n');
+            rawCodeStore[example.id + '_in'] = example.stdinText;
+
+            const codeLinesHtml = example.code.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="${example.id}-line-${lineNum}" class="trace-line flex font-mono text-xs sm:text-[12.5px] leading-5 sm:leading-6">
+                        <span class="w-10 shrink-0 select-none text-right pr-3 text-slate-400 border-r border-slate-200">${lineNum}</span>
+                        <pre class="pl-3 pr-4 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `;
+            }).join('');
+
+            const tableRowsHtml = example.steps.map((st, idx) => {
+                const boardsSummary = [];
+                for (let i = 1; i <= example.n; i++) {
+                    boardsSummary.push(st.boards[i] === 'INF' ? '—' : formatNumCompact(st.boards[i]));
+                }
+                const pqSummary = st.pq.length === 0
+                    ? '∅'
+                    : st.pq.map(p => `{${formatNumCompact(p.d)},${p.u}}${p.stale ? '*' : ''}`).join(' ');
+                const skipOut = st.console ? `cout: "${st.console}"` : `skip=${st.skipped} (кор=${st.boardCorrections})`;
+
+                return `
+                    <tr id="${example.id}-trow-${idx}" class="transition-colors hover:bg-slate-50 cursor-pointer" onclick="setTraceStep('${example.id}', ${idx})" title="Кликнете за преход към тази стъпка">
+                        <td class="py-2 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">#${st.stepNum}</td>
+                        <td class="py-2 px-3 font-mono text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100">Ред ${st.line}</span></td>
+                        <td class="py-2 px-3 text-slate-700">${escapeHtml(st.action)}</td>
+                        <td class="py-2 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">[${escapeHtml(boardsSummary.join(', '))}]</td>
+                        <td class="py-2 px-3 font-mono text-xs text-indigo-700">${escapeHtml(pqSummary)}</td>
+                        <td class="py-2 px-3 font-mono text-xs font-bold text-emerald-800 whitespace-nowrap">${escapeHtml(skipOut)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            root.innerHTML = `
+                <article class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                    <!-- Заглавна част + Вход и Очакван Изход -->
+                    <div class="p-6 border-b border-slate-200 bg-slate-50/70 space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${escapeHtml(example.badge)}</span>
+                                <button type="button" onclick="copyTextByKey('${example.id}', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                                    Копирай кода (orient.cpp)
+                                </button>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(example.title)}</h3>
+                            <p class="text-sm text-slate-600">${escapeHtml(example.goal)}</p>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs border border-slate-800">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1.5 mb-2">
+                                    <span>Вход на програмата (cin)</span>
+                                    <button type="button" onclick="copyTextByKey('${example.id}_in', this)" class="text-amber-300 hover:underline font-sans font-semibold">Копирай входа</button>
+                                </div>
+                                <pre class="text-amber-300 leading-5 whitespace-pre-wrap">${escapeHtml(example.stdinText)}</pre>
+                            </div>
+                            <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs border border-slate-800 flex flex-col justify-between">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1.5 mb-2">
+                                    <span>Очакван финален изход (cout)</span>
+                                    <span class="text-emerald-400">dist[f] skipped</span>
+                                </div>
+                                <pre class="text-emerald-400 text-lg font-extrabold leading-6">${escapeHtml(example.expectedOutput)}</pre>
+                                <div class="text-[11px] font-sans text-slate-400 pt-1">Общо ${example.steps.length} детерминистични стъпки ред по ред</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Контролна лента на трасировчика -->
+                    <div class="px-4 sm:px-6 py-3.5 bg-emerald-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            <button type="button" id="${example.id}-prevBtn" onclick="changeTraceStep('${example.id}', -1)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                &larr; Предишен ред
+                            </button>
+                            <button type="button" id="${example.id}-nextBtn" onclick="changeTraceStep('${example.id}', 1)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                Следващ ред &rarr;
+                            </button>
+                            <button type="button" id="${example.id}-playBtn" onclick="toggleTraceAuto('${example.id}')" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold hover:opacity-90 transition">
+                                &#9654; Авто-трасиране
+                            </button>
+                            <select aria-label="Скорост" onchange="changeTraceSpeed('${example.id}', this.value)" class="px-2 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+                                <option value="1700">0.7x</option>
+                                <option value="1100" selected>1.0x</option>
+                                <option value="550">2.0x</option>
+                            </select>
+                            <button type="button" onclick="jumpTraceLandmark('${example.id}', 'while')" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition" title="Скок към началото на while цикъла">
+                                Към while
+                            </button>
+                            <button type="button" onclick="jumpTraceLandmark('${example.id}', 'pop')" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition" title="Скок към следващото pq.pop()">
+                                Следващ pop()
+                            </button>
+                            <button type="button" onclick="jumpTraceLandmark('${example.id}', 'cout')" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition" title="Скок към ред 53 (cout)">
+                                Към cout
+                            </button>
+                            <button type="button" onclick="setTraceStep('${example.id}', 0)" class="px-2.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs font-medium text-slate-700 transition">
+                                &#8634; Нулиране
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs font-mono">
+                            <span id="${example.id}-stepIndicator" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold text-emerald-800">
+                                Стъпка 1 / ${example.steps.length}
+                            </span>
+                            <span id="${example.id}-lineIndicator" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
+                                Ред: 19
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ляво: Пълният 54-редов orient.cpp | Дясно: Жив граф с табла, Биекция, pq и dist[] -->
+                    <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <div class="lg:col-span-6 bg-slate-50/50">
+                            <div class="px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs font-mono text-slate-500">
+                                <span>orient.cpp (редове 1..54)</span>
+                                <span class="text-amber-600 font-semibold">&#9679; Изпълняван ред</span>
+                            </div>
+                            <div id="${example.id}-codeScroll" class="py-2 max-h-[680px] overflow-y-auto overflow-x-auto">${codeLinesHtml}</div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-5 space-y-4 flex flex-col justify-between bg-white">
+                            <div class="space-y-3.5">
+                                <!-- Обяснение на текущия ред -->
+                                <div class="p-3.5 rounded-xl bg-amber-50/85 border border-amber-200 space-y-1">
+                                    <div id="${example.id}-actionTitle" class="text-xs font-mono font-bold text-amber-900"></div>
+                                    <p id="${example.id}-explanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+
+                                <!-- Жив ориентиран граф с електронни табла -->
+                                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2">
+                                    <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-0.5">
+                                        <span>Карта на пунктовете и електронните табла [dist]</span>
+                                        <span class="font-mono text-emerald-700">s=${example.s} &rarr; f=${example.f}</span>
+                                    </div>
+                                    <div id="${example.id}-graphSvg"></div>
+                                </div>
+
+                                <!-- ЖИВА БИЕКЦИЯ: Табла срещу skipped + остарели в pq -->
+                                <div id="${example.id}-bijectionStrip" class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200"></div>
+
+                                <!-- Min-Heap pq -->
+                                <div>
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Min-Heap <code>priority_queue&lt;pli, ..., greater&lt;pli&gt;&gt; pq</code>:</div>
+                                    <div id="${example.id}-pqBoxes" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 min-h-[40px]"></div>
+                                </div>
+
+                                <!-- Табла dist[1..n] и локални променливи -->
+                                <div class="grid sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-7">
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Масив <code>dist[1..${example.n}]</code>:</div>
+                                        <div id="${example.id}-distBoxes" class="grid grid-cols-3 gap-1.5"></div>
+                                    </div>
+                                    <div class="sm:col-span-5">
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Активни променливи:</div>
+                                        <div id="${example.id}-varBoxes" class="space-y-1"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Текущ конзолен изход -->
+                            <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 border border-slate-800 font-mono text-xs space-y-1">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                                    <span>Стандартен изход на текущата стъпка (stdout)</span>
+                                    <span class="text-emerald-400">Ред 53</span>
+                                </div>
+                                <pre id="${example.id}-console" class="min-h-[1.8rem] whitespace-pre-wrap text-emerald-400 text-sm font-extrabold pt-1"></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Пълна трасировъчна таблица -->
+                    <div class="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/40 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-base font-bold text-slate-900">Пълна трасировъчна таблица (${example.steps.length} стъпки ред по ред)</h4>
+                            <span class="text-xs text-slate-500">Кликнете върху произволен ред от таблицата за мигновен преход (* отбелязва остаряла двойка в pq)</span>
+                        </div>
+                        <div class="max-h-80 overflow-y-auto overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="sticky top-0 z-10">
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-2.5 px-3 font-bold">Стъпка</th>
+                                        <th class="py-2.5 px-3 font-bold">Ред</th>
+                                        <th class="py-2.5 px-3 font-bold">Изпълнена операция</th>
+                                        <th class="py-2.5 px-3 font-bold">Табла dist[1..${example.n}]</th>
+                                        <th class="py-2.5 px-3 font-bold">Опашка pq</th>
+                                        <th class="py-2.5 px-3 font-bold">skipped / Изход</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    ${tableRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            updateTraceView(example.id, false);
+        }
+
+        function updateTraceView(exampleId, shouldScrollCode = true) {
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+
+            const stepIdx = tracerState[exampleId];
+            const step = example.steps[stepIdx];
+
+            document.getElementById(`${exampleId}-prevBtn`).disabled = (stepIdx === 0);
+            document.getElementById(`${exampleId}-nextBtn`).disabled = (stepIdx === example.steps.length - 1);
+            document.getElementById(`${exampleId}-stepIndicator`).textContent = `Стъпка ${step.stepNum} / ${example.steps.length}`;
+            document.getElementById(`${exampleId}-lineIndicator`).textContent = `Ред: ${step.line}`;
+
+            let activeLineEl = null;
+            for (let i = 1; i <= example.code.length; i++) {
+                const lineEl = document.getElementById(`${exampleId}-line-${i}`);
+                if (lineEl) {
+                    if (i === step.line) {
+                        lineEl.classList.add('active-line');
+                        activeLineEl = lineEl;
+                    } else {
+                        lineEl.classList.remove('active-line');
+                    }
+                }
+            }
+
+            if (shouldScrollCode && activeLineEl) {
+                const scrollBox = document.getElementById(`${exampleId}-codeScroll`);
+                if (scrollBox) {
+                    const targetTop = activeLineEl.offsetTop - scrollBox.offsetTop - scrollBox.clientHeight / 2 + 24;
+                    scrollBox.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+                }
+            }
+
+            document.getElementById(`${exampleId}-actionTitle`).textContent = `Стъпка ${step.stepNum} (Ред ${step.line}): ${step.action}`;
+            document.getElementById(`${exampleId}-explanation`).textContent = step.explanation;
+
+            // SVG граф
+            document.getElementById(`${exampleId}-graphSvg`).innerHTML = buildOrientGraphSvg(example.graph, step, exampleId);
+
+            // Жива лента на биекцията: Корекции == skipped + чакащи остарели в pq
+            document.getElementById(`${exampleId}-bijectionStrip`).innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-emerald-950">Инвариант на теоремата:</span>
+                    <div class="flex flex-wrap items-center gap-1.5 font-mono">
+                        <span class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-900 font-bold">Корекции дотук: ${step.boardCorrections}</span>
+                        <span class="font-bold text-emerald-800">==</span>
+                        <span class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-900 font-bold">skipped: ${step.skipped}</span>
+                        <span class="font-bold text-emerald-800">+</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-50 border border-rose-300 text-rose-800 font-bold">остарели в pq: ${step.staleWaiting}</span>
+                    </div>
+                </div>
+            `;
+
+            // Пирамида pq
+            const pqEl = document.getElementById(`${exampleId}-pqBoxes`);
+            if (!step.pq || step.pq.length === 0) {
+                pqEl.innerHTML = `<span class="text-xs font-mono text-slate-400">(празна пирамида pq)</span>`;
+            } else {
+                pqEl.innerHTML = step.pq.map((item, idx) => `
+                    <span class="px-2.5 py-1 rounded-lg font-mono text-xs border ${item.stale ? 'bg-rose-50 border-rose-300 text-rose-700' : (idx === 0 ? 'bg-emerald-600 border-emerald-700 text-white font-bold shadow-sm' : 'bg-white border-slate-300 text-slate-800')}">
+                        {${formatNumCompact(item.d)}, ${item.u}}${item.stale ? ' (остаряла)' : (idx === 0 ? ' ★top' : '')}
+                    </span>
+                `).join('');
+            }
+
+            // Масив dist[1..n]
+            const distEl = document.getElementById(`${exampleId}-distBoxes`);
+            let distHtml = '';
+            for (let i = 1; i <= example.n; i++) {
+                const val = step.boards[i];
+                const isCorr = step.correctedNodes.includes(i);
+                const isFirst = step.firstWriteNodes.includes(i);
+                const cls = isCorr
+                    ? 'changed-field bg-amber-50 border-amber-400 text-amber-950 font-bold'
+                    : (isFirst ? 'changed-field bg-sky-50 border-sky-300 text-sky-950 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700');
+                distHtml += `
+                    <div class="px-2 py-1 rounded-lg border font-mono text-[11px] flex items-center justify-between ${cls}">
+                        <span class="text-slate-400">[${i}]</span>
+                        <span class="font-bold">${val === 'INF' ? 'INF' : formatNumCompact(val)}</span>
+                    </div>
+                `;
+            }
+            distEl.innerHTML = distHtml;
+
+            // Активни локални променливи
+            const varEl = document.getElementById(`${exampleId}-varBoxes`);
+            varEl.innerHTML = step.vars.map(v => `
+                <div class="px-2.5 py-1 rounded-lg border font-mono text-[11px] flex items-center justify-between ${v.changed ? 'changed-field bg-amber-50 border-amber-400 text-amber-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                    <span>${escapeHtml(v.k)}</span>
+                    <span class="font-bold text-emerald-800">${escapeHtml(String(v.v))}</span>
+                </div>
+            `).join('');
+
+            // Конзола
+            const consoleEl = document.getElementById(`${exampleId}-console`);
+            consoleEl.textContent = step.console ? step.console : '(изпълнението още не е стигнало ред 53)';
+            if (!step.console) {
+                consoleEl.classList.remove('text-emerald-400', 'text-sm');
+                consoleEl.classList.add('text-slate-500', 'text-xs');
+            } else {
+                consoleEl.classList.remove('text-slate-500', 'text-xs');
+                consoleEl.classList.add('text-emerald-400', 'text-sm');
+            }
+
+            // Активен ред в таблицата
+            example.steps.forEach((_, idx) => {
+                const row = document.getElementById(`${exampleId}-trow-${idx}`);
+                if (!row) return;
+                if (idx === stepIdx) {
+                    row.classList.add('bg-amber-50/95');
+                } else {
+                    row.classList.remove('bg-amber-50/95');
+                }
+            });
+        }
+
+        window.changeTraceStep = function(exampleId, delta) {
+            stopTraceAuto(exampleId);
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            const next = tracerState[exampleId] + delta;
+            if (next >= 0 && next < example.steps.length) {
+                tracerState[exampleId] = next;
+                updateTraceView(exampleId, true);
+            }
+        };
+
+        window.setTraceStep = function(exampleId, index) {
+            stopTraceAuto(exampleId);
+            const example = traceExamples.find(e => e.id === exampleId);
+            if (!example) return;
+            if (index >= 0 && index < example.steps.length) {
+                tracerState[exampleId] = index;
+                updateTraceView(exampleId, true);
+            }
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+                return;
+            }
+            const traceSec = document.getElementById('sec-tracing');
+            if (!traceSec) return;
+            const rect = traceSec.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.75 && rect.bottom > 150) {
+                const activeEx = traceExamples[activeTracerTabIdx];
+                if (!activeEx) return;
+                if (e.key === 'ArrowRight') {
+                    changeTraceStep(activeEx.id, 1);
+                } else if (e.key === 'ArrowLeft') {
+                    changeTraceStep(activeEx.id, -1);
+                }
+            }
+        });
+
+        traceExamples.forEach(buildTraceExample);
+        selectTracerTab(0);
+
+        /* ---------------------------------------------------------
+           6. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (6 ВЪПРОСА)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Въпрос 1: Първо изписване на празно табло срещу корекция на таблото',
+                snippet: [
+                    '// В хода на състезанието към пункт v пристигат последователно',
+                    '// четири радиопрогнози: първо 30, после 22, после 15 и накрая отново 15.',
+                    '// (В началото таблото на v е празно: dist[v] = INF).'
+                ],
+                question: 'Колко корекции са направени на таблото на пункт v и колко двойки за v са влезли в pq?',
+                options: [
+                    '3 корекции и 4 двойки в pq',
+                    '2 корекции и 3 двойки в pq',
+                    '3 корекции и 3 двойки в pq',
+                    '2 корекции и 4 двойки в pq'
+                ],
+                correctIndex: 1,
+                explanation: 'Прогнозата 30 е първо изписване върху празно табло (0 корекции, 1-ва двойка {30, v}). Прогнозите 22 < 30 и 15 < 22 са СТРОГО по-малки и правят 2 корекции (вкарват 2-ра двойка {22, v} и 3-та двойка {15, v}). Четвъртата прогноза 15 НЕ е строго по-малка (15 < 15 е false) и се игнорира. От 3-те двойки в pq една финализира v, а останалите 2 увеличават skipped!'
+            },
+            {
+                id: 'q2',
+                title: 'Въпрос 2: Защо добавянето на if (u == f) break; проваля решението?',
+                snippet: [
+                    'while(!pq.empty()) {',
+                    '    auto [d, u] = pq.top(); pq.pop();',
+                    '    if(d > dist[u]) { skipped++; continue; }',
+                    '    if(u == f) break; // <-- Какво се обърква тук на Пример 2?',
+                    '    ...',
+                    '}'
+                ],
+                question: 'Кои две неща се объркват едновременно в Пример 2 при прекъсване на цикъла с break при u == f?',
+                options: [
+                    'Променя се най-краткото време dist[f] и програмата не се компилира',
+                    'Пропускат се радиопрогнозите след достигане на финала (напр. 3 -> 6) И остарелите двойки в pq с време > dist[f] изобщо не се изваждат и не се броят в skipped!',
+                    'Увеличава се паметта над 64 MB',
+                    'Алгоритъмът става квадратичен O(n^2)'
+                ],
+                correctIndex: 1,
+                explanation: 'В Пример 2 при u = f = 3 (в секунда 9) в pq все още чакат старите двойки {10, 4} и {20, 3}, а самият пункт 3 трябва да излъчи прогнозата 3 -> 6 (9 + 2 = 11 < 19), която създава третата корекция! С break при u == f програмата спира веднага със skipped = 0 вместо 3.'
+            },
+            {
+                id: 'q3',
+                title: 'Въпрос 3: Скритият капан с Max-Heap и {-dist[v], v}',
+                snippet: [
+                    '// Вместо Min-Heap с greater<pli>, ученик пише:',
+                    'priority_queue<pair<long long, int>> pq;',
+                    '// и при релаксация добавя само минус пред времето:',
+                    'pq.push({-dist[v], v});'
+                ],
+                question: 'Какво ще изведе тази програма върху Официален Пример 2 (където верният изход е "9 3")?',
+                options: [
+                    'Пак ще изведе верния отговор 9 3',
+                    'Ще изведе 9 2 (Wrong Answer), защото при t = 4 двойката {-4, 2} е по-голяма от {-4, 1} и пункт 2 ще излъчи ПРЕДИ пункт 1!',
+                    'Ще изведе 20 0',
+                    'Ще влезе в безкраен цикъл'
+                ],
+                correctIndex: 1,
+                explanation: 'Стандартната priority_queue е Max-Heap: при равни първи полета (-4 == -4) тя избира ПО-ГОЛЯМОТО второ поле (2 > 1). Когато пункт 2 излъчи преди 1, той записва 6 директно на празното табло на пункт 4, а по-късната прогноза 10 от пункт 1 се игнорира без корекция! За да работи Max-Heap вярно, трябва да се сложи минус и пред двата елемента: {-dist[v], -v}.'
+            },
+            {
+                id: 'q4',
+                title: 'Въпрос 4: Какво става при замяна на строго < с нестрого <= на ред 46?',
+                snippet: [
+                    'for(auto [v, w] : adj[u]) {',
+                    '    if(dist[u] + w <= dist[v]) { // <-- <= вместо <',
+                    '        dist[v] = dist[u] + w;',
+                    '        pq.push({dist[v], v});',
+                    '    }',
+                    '}'
+                ],
+                question: 'Какъв ефект има тази промяна, когато два различни маршрута стигат до пункт v за еднакво най-кратко време t?',
+                options: [
+                    'Няма никакъв ефект — работи идентично и по време, и по отговор',
+                    'В pq се вкарва дублираща двойка {t, v} със същото време t; при изваждането ѝ проверката t > dist[v] (t > t) е FALSE, съседите на v се обработват повторно и в каскада може да причини TLE и фалшиви операции!',
+                    'Само намалява skipped с 1',
+                    'Води до компилационна грешка'
+                ],
+                correctIndex: 1,
+                explanation: 'Тъй като на ред 39 проверката е d > dist[u], дублираща двойка с d == dist[u] НЕ се разпознава като остаряла! Тя минава през continue и повторно обхожда всички изходящи ребра на u, което в мрежа от ромбове води до експоненциален взрив (TLE).'
+            },
+            {
+                id: 'q5',
+                title: 'Въпрос 5: Поведение при недостижими контролни пунктове',
+                snippet: [
+                    '// В графа има изолиран контролен пункт 7 (до него не води нито един',
+                    '// маршрут от старта s, но по условие до финала f път съществува).'
+                ],
+                question: 'Каква стойност остава в dist[7] след края на while(!pq.empty()) и колко добавя пункт 7 към skipped?',
+                options: [
+                    'dist[7] остава INF (10^18) и пункт 7 добавя 0 към skipped',
+                    'dist[7] става -1 и пункт 7 добавя 1 към skipped',
+                    'dist[7] става 0 и не променя skipped',
+                    'Алгоритъмът зависва, ако има недостижим пункт'
+                ],
+                correctIndex: 0,
+                explanation: 'До недостижим пункт никога не пристига радиопрогноза, така че dist[7] остава INF, за него в pq влизат 0 двойки и приносът му към skipped е точно 0.'
+            },
+            {
+                id: 'q6',
+                title: 'Въпрос 6: Типове данни и ограничения в Подзадача 4 (100 точки)',
+                snippet: [
+                    '// Ограничения за Подзадача 4:',
+                    '// n <= 100 000, m <= 200 000, 1 <= w <= 10^9',
+                    'using pli = pair<long long, int>;',
+                    'const long long INF = 1e18;'
+                ],
+                question: 'Колко най-много може да бъде истинското време dist[f] и колко най-много двойки могат да влязат общо в pq?',
+                options: [
+                    'dist[f] <= 2 * 10^9 (побира се в int) и най-много n двойки в pq',
+                    'dist[f] може да достигне ~10^14 секунди (изисква long long), а в pq влизат най-много m + 1 двойки (по най-много една за всяка релаксирана отсечка + старта)',
+                    'dist[f] достига 10^19 и препълва long long',
+                    'В pq влизат n^2 двойки и паметта от 64 MB се надвишава'
+                ],
+                correctIndex: 1,
+                explanation: 'Верига от n - 1 = 99 999 отсечки с време 10^9 дава ~10^14 сек. (нужен е long long и INF = 1e18 > 10^14). Тъй като всеки връх се финализира най-много веднъж, всяка от m-те отсечки се проверява за релаксация най-много веднъж, така че в pq влизат най-много m + 1 = 200 001 двойки (~3.2 MB памет << 64 MB)!'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            if (!container) return;
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const codeHtml = q.snippet.map((line, lIdx) => `
+                    <div class="flex font-mono text-xs sm:text-[13px] leading-6">
+                        <span class="w-8 shrink-0 select-none text-right pr-2.5 text-slate-400 border-r border-slate-200">${lIdx + 1}</span>
+                        <pre class="pl-3 pr-3 whitespace-pre text-slate-800">${highlightCppLine(line) || ' '}</pre>
+                    </div>
+                `).join('');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-emerald-500 transition flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span><strong class="font-mono text-emerald-700 mr-2">${letters[optIdx]})</strong><span>${escapeHtml(opt)}</span></span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-sans font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(q.title)}</h3>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 py-2.5 overflow-x-auto">
+                            ${codeHtml}
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800">${escapeHtml(q.question)}</p>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            if (!q) return;
+
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-sans font-bold text-emerald-700 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-sans font-bold text-rose-600 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+
+            feedbackEl.innerHTML = `
+                <strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Обяснение на решението:'}</strong>
+                ${escapeHtml(q.explanation)}
+            `;
+
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
