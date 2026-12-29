@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="bg" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача 1: Група C. Веломаратон (velo) | Визуално условие и алгоритмична идея</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E409LEYXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-5E409LEYXB');
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Панели Header и Footer на Algorithma 13 — ЗЕЛЕНА ТЕМА ЗА ГРУПА C */
+        .alg-top-header {
+            background: linear-gradient(90deg, rgba(6, 36, 28, 0.98), rgba(11, 27, 32, 0.98));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 2px 14px rgba(16, 185, 129, 0.12);
+            height: 56px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .alg-logo span {
+            color: #34d399;
+        }
+        .alg-logo svg {
+            width: 23px;
+            height: 23px;
+            color: #10b981;
+            flex-shrink: 0;
+        }
+        .alg-center-badge {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            padding: 0.24rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .alg-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .alg-back-btn:hover {
+            background: #10b981;
+            color: #06241c;
+            border-color: #10b981;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+        }
+        .alg-footer {
+            background: linear-gradient(90deg, rgba(6, 36, 28, 0.99), rgba(11, 27, 32, 0.99));
+            border-top: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.85rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .alg-footer p {
+            margin: 0;
+            opacity: 0.88;
+        }
+        @media (max-width: 940px) {
+            .alg-center-badge { display: none; }
+        }
+        @media (max-width: 480px) {
+            .alg-top-header { padding: 0 0.9rem; }
+            .alg-logo { font-size: 1.15rem; }
+            .alg-back-btn { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+        }
+
+        /* Активен линк в лявата странична навигация */
+        .toc-link.active-toc {
+            background-color: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            font-weight: 700;
+            border-left-color: #059669;
+        }
+
+        /* Стилно горно меню (Glassmorphism + Pill Track + No-wrap защита) */
+        .top-glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .top-nav-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-nav-pill.active-top-nav {
+            background-color: #ffffff;
+            color: #047857;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(5, 150, 105, 0.12);
+        }
+
+        /* Пулсиращ ефект при обновяване на табло на база */
+        @keyframes pulseCard {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+            50% { transform: scale(1.025); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .pulse-card {
+            animation: pulseCard 0.55s ease-out;
+        }
+
+        /* Персонализиран скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-600 selection:text-white">
+
+    <!-- ГОРЕН ПАНЕЛ HEADER НА ALGORITHMA 13 — ЗЕЛЕНА ТЕМА ЗА ГРУПА C -->
+    <header class="alg-top-header">
+        <a href="../../index.html" class="alg-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            <span>Algorithma 13</span>
+        </a>
+        <span class="alg-center-badge">Група C &bull; Самостоятелна задача: Графи</span>
+        <a href="../../group-c.html" class="alg-back-btn">
+            &larr; Обратно към Група C
+        </a>
+    </header>
+
+    <!-- ВТОРА ФИКСИРАНА НАВИГАЦИОННА ЛЕНТА НА ЗАДАЧАТА С GLASSMORPHISM И ПРОГРЕС БАР -->
+    <div class="top-glass-header sticky top-[56px] z-50 bg-white/90 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3 flex-nowrap">
+                <!-- Икона на планински велосипед/карта и заглавие -->
+                <a href="#sec-statement" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 shrink-0 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+                        </svg>
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 block leading-none mb-0.5">Визуално условие и идея &bull; Без код</span>
+                        <h1 class="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">Задача 1. Веломаратон (velo)</h1>
+                    </div>
+                </a>
+
+                <!-- Хоризонтална капсуловидна навигация (Pill Track - показва се при >= 1180px, гарантиран един ред) -->
+                <nav aria-label="Основна навигация" class="hidden min-[1180px]:flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 gap-0.5 shrink-0 flex-nowrap whitespace-nowrap">
+                    <a href="#sec-statement" data-section="sec-statement" class="top-nav-pill active-top-nav px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">1. Условие</a>
+                    <a href="#sec-simulator" data-section="sec-simulator" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">2. Планинска карта</a>
+                    <a href="#sec-idea" data-section="sec-idea" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">3. Основна идея</a>
+                    <a href="#sec-trace" data-section="sec-trace" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">4. Визуално трасиране</a>
+                    <a href="#sec-hints" data-section="sec-hints" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">5. Подсказки</a>
+                    <a href="#sec-trainer" data-section="sec-trainer" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">6. Тренажор</a>
+                    <a href="#sec-quiz" data-section="sec-quiz" class="top-nav-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900">7. Самопроверка</a>
+                </nav>
+
+                <!-- Бутон за мобилно меню (за екрани под 1180px) -->
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap min-[1180px]:hidden">
+                    <button id="mobileMenuBtn" type="button" aria-label="Отвори менюто" class="p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Индикатор за прогрес при скролване -->
+        <div class="w-full h-[3px] bg-slate-200/60">
+            <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-indigo-600 w-0 transition-all duration-75"></div>
+        </div>
+
+        <!-- Мобилно падащо меню (за екрани под 1180px) -->
+        <div id="mobileMenu" class="hidden min-[1180px]:hidden border-t border-slate-200 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium shadow-lg">
+            <a href="#sec-statement" data-section="sec-statement" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">1. Условие</a>
+            <a href="#sec-simulator" data-section="sec-simulator" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">2. Планинска карта</a>
+            <a href="#sec-idea" data-section="sec-idea" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">3. Основна идея</a>
+            <a href="#sec-trace" data-section="sec-trace" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">4. Визуално трасиране</a>
+            <a href="#sec-hints" data-section="sec-hints" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">5. Подсказки</a>
+            <a href="#sec-trainer" data-section="sec-trainer" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">6. Тренажор</a>
+            <a href="#sec-quiz" data-section="sec-quiz" class="mobile-link block px-3 py-2 rounded-xl hover:bg-slate-100">7. Самопроверка</a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВОДЕЩ БАНЕР (HERO SECTION)
+    ========================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-emerald-50/75 via-white to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                            Школа МГ &bull; Група C
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">Време: 0.2 с. &bull; Памет: 64 MB</span>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-200">Програма: velo &bull; Самостоятелна работа (без код)</span>
+                    </div>
+
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Задача 1. Веломаратон
+                    </h2>
+
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Лидерите в националния планински веломаратон потеглят от стартова база <strong>s</strong> по двупосочни горски велотрасета. На спринтовата премия (база <strong>a</strong>) и на финала (база <strong>b</strong>) чакат телевизионни екипи, които трябва предварително да насочат обективите си точно към съседната база, от която ще излязат най-бързите състезатели!
+                    </p>
+                    <p class="text-xs sm:text-sm text-emerald-800 bg-emerald-50/80 border border-emerald-200/90 px-4 py-2.5 rounded-xl leading-relaxed max-w-2xl">
+                        <strong>Страница за самостоятелна работа:</strong> Тук няма да откриеш готов програмен код. Разгледай интерактивната планинска карта, открий защо двете правила при равенство се изпълняват с едно-единствено елегантно наблюдение и напиши своето 100-точково решение сам!
+                    </p>
+
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="#sec-statement" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                            <span>Прочети условието</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </a>
+                        <a href="#sec-simulator" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm transition">
+                            Интерактивна планинска карта
+                        </a>
+                        <a href="#sec-hints" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-sm transition">
+                            Подсказки за решението
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Дясна илюстрирана карта: Какво търсят ТВ екипите? (Пример 1) -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xl p-5 space-y-3">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Какво търсят ТВ екипите? (Пример 1)</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-100 text-emerald-800 font-bold">Изход: 3 5</span>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-50 border-2 border-emerald-500/35">
+                            <svg viewBox="0 0 380 215" class="w-full h-auto select-none">
+                                <!-- Светлинни конуси на ТВ камерите от база 2 към 3 и от база 4 към 5 -->
+                                <polygon points="215,52 178,108 214,122" fill="#f59e0b" opacity="0.24" />
+                                <polygon points="335,148 282,66 318,56" fill="#e11d48" opacity="0.22" />
+
+                                <!-- Бавни директни трасета (пунктир) -->
+                                <line x1="52" y1="95" x2="215" y2="52" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="5 4" />
+                                <rect x="112" y="55" width="44" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
+                                <text x="134" y="67" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="JetBrains Mono, monospace">12 с. ✕</text>
+
+                                <line x1="168" y1="158" x2="335" y2="148" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="5 4" />
+                                <rect x="232" y="158" width="44" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
+                                <text x="254" y="170" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="JetBrains Mono, monospace">15 с. ✕</text>
+
+                                <!-- Оптимално велотрасе 1 — 3 — 2 — 5 — 4 -->
+                                <line x1="52" y1="95" x2="168" y2="158" stroke="#10b981" stroke-width="3.8" />
+                                <line x1="168" y1="158" x2="215" y2="52" stroke="#10b981" stroke-width="3.8" />
+                                <line x1="215" y1="52" x2="305" y2="45" stroke="#10b981" stroke-width="3.8" />
+                                <line x1="305" y1="45" x2="335" y2="148" stroke="#10b981" stroke-width="3.8" />
+
+                                <!-- Етикети на бързите трасета -->
+                                <rect x="92" y="119" width="32" height="17" rx="4" fill="#065f46" />
+                                <text x="108" y="131" text-anchor="middle" fill="#ffffff" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700">4 с.</text>
+
+                                <rect x="176" y="96" width="32" height="17" rx="4" fill="#065f46" />
+                                <text x="192" y="108" text-anchor="middle" fill="#ffffff" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700">5 с.</text>
+
+                                <rect x="245" y="34" width="32" height="17" rx="4" fill="#065f46" />
+                                <text x="261" y="46" text-anchor="middle" fill="#ffffff" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700">3 с.</text>
+
+                                <rect x="307" y="88" width="32" height="17" rx="4" fill="#065f46" />
+                                <text x="323" y="100" text-anchor="middle" fill="#ffffff" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700">2 с.</text>
+
+                                <!-- База 1 (Старт S) -->
+                                <circle cx="52" cy="95" r="19" fill="#059669" stroke="#064e3b" stroke-width="2.5" />
+                                <text x="52" y="99" text-anchor="middle" fill="#ffffff" font-size="13" font-family="JetBrains Mono, monospace" font-weight="800">1</text>
+                                <text x="52" y="126" text-anchor="middle" fill="#047857" font-size="9.5" font-family="Inter, sans-serif" font-weight="800">СТАРТ s</text>
+
+                                <!-- База 3 -->
+                                <circle cx="168" cy="158" r="18" fill="#4f46e5" stroke="#312e81" stroke-width="2" />
+                                <text x="168" y="162" text-anchor="middle" fill="#ffffff" font-size="12" font-family="JetBrains Mono, monospace" font-weight="800">3</text>
+                                <text x="168" y="188" text-anchor="middle" fill="#4338ca" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700">4 сек.</text>
+
+                                <!-- База 2 (Спринт a + ТВ Камера) -->
+                                <circle cx="215" cy="52" r="20" fill="#f59e0b" stroke="#b45309" stroke-width="2.5" />
+                                <text x="215" y="56" text-anchor="middle" fill="#ffffff" font-size="13" font-family="JetBrains Mono, monospace" font-weight="800">2</text>
+                                <text x="215" y="23" text-anchor="middle" fill="#b45309" font-size="9.5" font-family="Inter, sans-serif" font-weight="800">СПРИНТ a (9с) &rarr; от 3</text>
+
+                                <!-- База 5 -->
+                                <circle cx="305" cy="45" r="18" fill="#4f46e5" stroke="#312e81" stroke-width="2" />
+                                <text x="305" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-family="JetBrains Mono, monospace" font-weight="800">5</text>
+                                <text x="305" y="19" text-anchor="middle" fill="#4338ca" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700">12 сек.</text>
+
+                                <!-- База 4 (Финал b + ТВ Камера) -->
+                                <circle cx="335" cy="148" r="20" fill="#e11d48" stroke="#881337" stroke-width="2.5" />
+                                <text x="335" y="152" text-anchor="middle" fill="#ffffff" font-size="13" font-family="JetBrains Mono, monospace" font-weight="800">4</text>
+                                <text x="322" y="184" text-anchor="middle" fill="#be123c" font-size="9.5" font-family="Inter, sans-serif" font-weight="800">ФИНАЛ b (14с) &rarr; от 5</text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Директното трасе <strong>1 &mdash; 2</strong> отнема 12 сек., но през база <strong>3</strong> лидерите пристигат на Спринта за <strong>4 + 5 = 9 сек.</strong> (камерата на база 2 гледа към <strong>3</strong>). На Финала (база 4) лидерите идват от база <strong>5</strong> за <strong>14 сек.</strong>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         ОСНОВНО СЪДЪРЖАНИЕ С ЛЯВО СТРАНИЧНО МЕНЮ
+    ========================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЯВО СТРАНИЧНО МЕНЮ (Sticky Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-36 space-y-4">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Пътят към решението</h3>
+                    <ul id="tocList" class="space-y-1 text-xs sm:text-[13px]">
+                        <li>
+                            <a href="#sec-statement" data-section="sec-statement" class="toc-link active-toc block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                1. Условие на задачата
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-simulator" data-section="sec-simulator" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                2. Интерактивна планинска карта
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-idea" data-section="sec-idea" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                3. Основна идея (4 стъпки)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-trace" data-section="sec-trace" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                4. Визуално трасиране
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-hints" data-section="sec-hints" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                5. Подзадачи и подсказки
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-trainer" data-section="sec-trainer" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                6. Тренажор: ТВ режисьор
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sec-quiz" data-section="sec-quiz" class="toc-link block pl-3 pr-2 py-2 rounded-r-xl border-l-2 border-transparent text-slate-700 hover:bg-slate-100 transition">
+                                7. Мини тест за самопроверка
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Стратегия за самостоятелна работа -->
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 shadow-md space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">Как да работиш със страницата</div>
+                    <p class="text-xs leading-relaxed text-emerald-50">
+                        1) Изследвай картите в Секция 2, особено <strong>Пример 2</strong> с равните маршрути.<br>
+                        2) Разбери в Секция 3 защо редът на обработване решава равенствата автоматично.<br>
+                        3) Провери се на тренажора и напиши програмата <strong>velo</strong> сам!
+                    </p>
+                </div>
+
+                <!-- Клавишни комбинации -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm flex items-center gap-3 text-xs text-slate-600">
+                    <div class="flex items-center gap-1 shrink-0 font-mono font-bold text-slate-700">
+                        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300">&larr;</kbd>
+                        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300">&rarr;</kbd>
+                    </div>
+                    <span class="leading-snug">В Секция 4 превъртай стъпките на визуалното трасиране със стрелките.</span>
+                </div>
+            </aside>
+
+            <!-- ДЯСНА КОЛОНА СЪС СЕДЕМТЕ СЕКЦИИ -->
+            <div class="lg:col-span-9 space-y-14">
+
+                <!-- =========================================================
+                     СЕКЦИЯ 1: ОФИЦИАЛНО УСЛОВИЕ НА ЗАДАЧАТА
+                ========================================================== -->
+                <section id="sec-statement" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Официално условие на задачата (Група C. Веломаратон)</h2>
+                    </div>
+
+                    <!-- Основен текст на условието -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">Програма: velo</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">Време: 0.2 с. &bull; Памет: 64 MB</span>
+                            </div>
+                            <span class="text-xs font-medium text-slate-500">Школа МГ &bull; Задача 1, Група C</span>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            За националния планински веломаратон в природен парк са обособени <strong>n</strong> контролни бази, номерирани с числата от <strong>1</strong> до <strong>n</strong>. Между някои от тях са прокарани <strong>m двупосочни планински велотрасета</strong>, като за всяко трасе е известно точното време (в секунди), необходимо на състезателите да го преминат в коя да е от двете посоки.
+                        </p>
+
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            Състезанието започва от стартова база <strong>s</strong>. База <strong>a</strong> е определена за <strong>спринтова премия</strong>, а база <strong>b</strong> — за <strong>финал</strong> на веломаратона. На базите <strong>a</strong> и <strong>b</strong> са разположени телевизионни екипи, всеки от които трябва предварително да насочи камерите си точно към трасето, по което ще се появят лидерите, движещи се по възможно най-бърз маршрут от старта <strong>s</strong>.
+                        </p>
+
+                        <!-- Специално визуално каре за дефиницията на Предшестваща база и 2-те правила при равенство -->
+                        <div class="p-5 rounded-2xl bg-emerald-50/75 border-2 border-emerald-300 space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase">Точно определение</span>
+                                <h3 class="text-base font-bold text-emerald-950">Коя база наричаме „предшестваща база“ на база v (v &ne; s)?</h3>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                                <div class="p-3.5 rounded-xl bg-white border border-emerald-200 space-y-1">
+                                    <div class="font-bold text-emerald-800">1. Основно правило (Най-бърз маршрут)</div>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        Онази съседна на <strong>v</strong> база <strong>u</strong>, която стои непосредствено преди <strong>v</strong> по най-бърз маршрут от старта <strong>s</strong> до <strong>v</strong>.
+                                    </p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-white border border-amber-300 space-y-1">
+                                    <div class="font-bold text-amber-800">2. Първо правило при равенство</div>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        Ако до <strong>v</strong> има няколко най-бързи маршрута с еднакво минимално общо време през различни съседни бази, избира се онази съседна база <strong>u</strong>, до която <strong>най-краткото време от старта s е най-малко</strong>.
+                                    </p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-white border border-indigo-200 space-y-1">
+                                    <div class="font-bold text-indigo-800">3. Второ правило при равенство</div>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        Ако и най-краткото време от старта <strong>s</strong> до тези съседни бази е еднакво, за предшестваща база на <strong>v</strong> се избира тази от тях с <strong>най-малък номер</strong>.
+                                    </p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-white border border-rose-200 space-y-1">
+                                    <div class="font-bold text-rose-800">4. Недостижима база (Затворен участък)</div>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        Поради затворени високопланински участъци е възможно до дадена база изобщо да няма маршрут от <strong>s</strong> — тогава тя няма предшестваща база и за нея се записва <strong>&minus;1</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+                            Напишете програма <strong>velo</strong>, която определя номерата на предшестващите бази съответно за спринтовата премия (база <strong>a</strong>) и за финала (база <strong>b</strong>).
+                        </p>
+                    </div>
+
+                    <!-- Карти за Вход, Изход, Ограничения и Оценяване -->
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Формат на входа</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    От първия ред на стандартния вход се въвеждат пет цели числа: <strong>n, m, s, a</strong> и <strong>b</strong> — броят на контролните бази, броят на двупосочните велотрасета, номерът на стартовата база, номерът на базата за спринтова премия и номерът на финалната база.
+                                </p>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1.5">
+                                    От следващите <strong>m</strong> реда се въвеждат по три цели числа <strong>u, v</strong> и <strong>w</strong> — двупосочно велотрасе между база <strong>u</strong> и база <strong>v</strong>, което се изминава за <strong>w</strong> секунди.
+                                </p>
+                            </div>
+                            <hr class="border-slate-100">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">Формат на изхода</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    На единствен ред на стандартния изход изведете <strong>две цели числа, разделени с един интервал</strong>: номера на предшестващата база за база <strong>a</strong> и номера на предшестващата база за база <strong>b</strong> (или <strong>-1</strong> за съответната база, ако до нея няма маршрут от <strong>s</strong>).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">Ограничения</h3>
+                                <ul class="text-xs sm:text-sm font-mono text-slate-700 space-y-1">
+                                    <li>&bull; 3 &le; n &le; 100 000</li>
+                                    <li>&bull; 1 &le; m &le; 200 000</li>
+                                    <li>&bull; 1 &le; s, a, b &le; n (s, a и b са две по две различни)</li>
+                                    <li>&bull; 1 &le; u, v &le; n, &nbsp; u &ne; v</li>
+                                    <li>&bull; 1 &le; w &le; 10<sup>9</sup></li>
+                                </ul>
+                                <p class="text-xs text-slate-500 mt-1.5">Между две контролни бази има най-много едно директно велотрасе.</p>
+                            </div>
+                            <hr class="border-slate-100">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Оценяване по подзадачи</h3>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                                        <strong class="text-slate-800">Подзадача 1 (20 т.):</strong><br>
+                                        <span class="font-mono text-[11px] text-slate-600">n &le; 10, m &le; 20, w &le; 100</span>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                                        <strong class="text-slate-800">Подзадача 2 (30 т.):</strong><br>
+                                        <span class="font-mono text-[11px] text-slate-600">n &le; 2000, m &le; 10 000, w &le; 10<sup>5</sup></span>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-sky-50/70 border border-sky-200">
+                                        <strong class="text-sky-900">Подзадача 3 (20 т.):</strong><br>
+                                        <span class="font-mono text-[11px] text-sky-800">w = 1 за всички трасета</span>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+                                        <strong class="text-emerald-900">Подзадача 4 (30 т.):</strong><br>
+                                        <span class="text-[11px] text-emerald-800">Без доп. ограничения</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Трите официални примера от условието -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-lg font-bold text-slate-900">Примери от официалното условие</h3>
+                            <span class="text-xs text-slate-500">Заредете всеки пример с един клик върху интерактивната планинска карта по-долу</span>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <!-- Пример 1 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 1</span>
+                                        <button type="button" onclick="copySampleInput('s1', this)" class="text-[11px] font-semibold text-emerald-700 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 font-mono text-xs">
+                                        <div class="col-span-8 rounded-lg bg-slate-900 text-amber-300 p-2.5">
+                                            <div class="text-[10px] text-slate-400 mb-1">Примерен вход</div>
+                                            <pre>5 6 1 2 4
+1 2 12
+1 3 4
+2 3 5
+3 4 15
+2 5 3
+4 5 2</pre>
+                                        </div>
+                                        <div class="col-span-4 rounded-lg bg-slate-900 text-emerald-400 p-2.5 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-base font-extrabold">3 5</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="jumpToMapScenario(0)" class="w-full py-2 px-3 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 font-semibold text-xs transition">
+                                    Отвори на картата &rarr;
+                                </button>
+                            </div>
+
+                            <!-- Пример 2 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 2 ★ (Равенства)</span>
+                                        <button type="button" onclick="copySampleInput('s2', this)" class="text-[11px] font-semibold text-emerald-700 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 font-mono text-xs">
+                                        <div class="col-span-8 rounded-lg bg-slate-900 text-amber-300 p-2.5">
+                                            <div class="text-[10px] text-slate-400 mb-1">Примерен вход</div>
+                                            <pre>6 7 5 4 6
+5 2 6
+5 1 6
+5 3 3
+3 4 7
+1 4 4
+2 6 5
+1 6 5</pre>
+                                        </div>
+                                        <div class="col-span-4 rounded-lg bg-slate-900 text-emerald-400 p-2.5 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-base font-extrabold">3 1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="jumpToMapScenario(1)" class="w-full py-2 px-3 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 font-semibold text-xs transition">
+                                    Отвори на картата &rarr;
+                                </button>
+                            </div>
+
+                            <!-- Пример 3 -->
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slate-700">Пример 3 (Недостижима)</span>
+                                        <button type="button" onclick="copySampleInput('s3', this)" class="text-[11px] font-semibold text-emerald-700 hover:underline">Копирай входа</button>
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 font-mono text-xs">
+                                        <div class="col-span-8 rounded-lg bg-slate-900 text-amber-300 p-2.5">
+                                            <div class="text-[10px] text-slate-400 mb-1">Примерен вход</div>
+                                            <pre>4 2 1 3 4
+1 2 5
+2 3 8</pre>
+                                        </div>
+                                        <div class="col-span-4 rounded-lg bg-slate-900 text-emerald-400 p-2.5 flex flex-col justify-between">
+                                            <div class="text-[10px] text-slate-400">Изход</div>
+                                            <div class="text-base font-extrabold">2 -1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="jumpToMapScenario(2)" class="w-full py-2 px-3 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 font-semibold text-xs transition">
+                                    Отвори на картата &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Обяснение на първия пример от условието -->
+                        <div class="p-4 rounded-xl bg-amber-50/75 border border-amber-200 text-xs sm:text-sm text-slate-800 space-y-1.5 leading-relaxed">
+                            <div class="font-bold text-amber-900">Обяснение на първия пример:</div>
+                            <p>Стартът е на база <strong>1</strong>, спринтовата премия е на база <strong>2</strong>, а финалът — на база <strong>4</strong>.</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>До база <strong>2</strong> има директно трасе от база <strong>1</strong> с време 12 сек., но маршрутът <strong>1 &rarr; 3 &rarr; 2</strong> отнема <strong>4 + 5 = 9 сек.</strong>, затова предшестващата база за <strong>2</strong> е <strong>3</strong>.</li>
+                                <li>До база <strong>4</strong> маршрутът <strong>1 &rarr; 3 &rarr; 4</strong> отнема <strong>4 + 15 = 19 сек.</strong>, но маршрутът <strong>1 &rarr; 3 &rarr; 2 &rarr; 5 &rarr; 4</strong> е по-бърз и отнема <strong>4 + 5 + 3 + 2 = 14 сек.</strong>, затова предшестващата база за <strong>4</strong> е <strong>5</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 2: ИНТЕРАКТИВНА ПЛАНИНСКА КАРТА И ТВ КАМЕРИ
+                ========================================================== -->
+                <section id="sec-simulator" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивна планинска карта и насочване на ТВ камерите</h2>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <!-- Табове за 4 сценария + бутон за дървото на най-бързите пътища -->
+                        <div class="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">Кликни върху коя да е база на картата, за да видиш най-бързия маршрут и посоката на камерата!</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600">Разгледай специално <strong>Пример 2</strong> — той демонстрира едновременно и двете правила при равенство на маршрутите.</p>
+                                </div>
+
+                                <button type="button" id="toggleTreeOnlyBtn" onclick="toggleTreeOnlyMode()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition shrink-0 self-start">
+                                    Режим: Всички трасета
+                                </button>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                <button type="button" id="map-tab-0" onclick="selectMapScenario(0)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Пример 1 &bull; Изход: 3 5</span>
+                                    <span class="font-bold text-xs sm:text-sm">Обиколният път печели</span>
+                                </button>
+                                <button type="button" id="map-tab-1" onclick="selectMapScenario(1)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Пример 2 ★ &bull; Изход: 3 1</span>
+                                    <span class="font-bold text-xs sm:text-sm">Двойният тест за равенства</span>
+                                </button>
+                                <button type="button" id="map-tab-2" onclick="selectMapScenario(2)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Пример 3 &bull; Изход: 2 -1</span>
+                                    <span class="font-bold text-xs sm:text-sm">Изолирана финална база</span>
+                                </button>
+                                <button type="button" id="map-tab-3" onclick="selectMapScenario(3)" class="p-3 rounded-xl border text-left transition">
+                                    <span class="block text-[10px] font-mono uppercase opacity-75">Сценарий 4 &bull; Изход: 4 3</span>
+                                    <span class="font-bold text-xs sm:text-sm">Двупосочно преминаване</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Карта вляво + Инспектор на избраната база и ТВ камерите вдясно -->
+                        <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <div class="lg:col-span-7 p-5 bg-slate-50/50 space-y-3">
+                                <div id="mapSvgHolder" class="rounded-xl bg-white border border-slate-200 p-2 overflow-x-auto"></div>
+                                <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 px-1">
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>Старт <strong>s</strong></span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>Спринт <strong>a</strong> (ТВ камера)</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span>Финал <strong>b</strong> (ТВ камера)</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-5 h-1 bg-emerald-500 rounded inline-block"></span>Избран най-бърз път</span>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-5 p-5 bg-white space-y-4 flex flex-col justify-between">
+                                <div class="space-y-4">
+                                    <!-- Табло на двата ТВ екипа (отговорът на задачата) -->
+                                    <div id="mapTvSummaryBox" class="p-4 rounded-xl bg-slate-900 text-white space-y-2.5"></div>
+
+                                    <!-- Детайлен разбор за кликнатата база -->
+                                    <div id="mapNodeInspector" class="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200 space-y-2"></div>
+                                </div>
+
+                                <!-- Бързи бутони за избор на база -->
+                                <div>
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Избери база за проверка на маршрута:</div>
+                                    <div id="mapNodeButtons" class="flex flex-wrap gap-1.5"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 3: ОСНОВНА АЛГОРИТМИЧНА ИДЕЯ В 4 СТЪПКИ (БЕЗ КОД)
+                ========================================================== -->
+                <section id="sec-idea" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Основна алгоритмична идея в 4 визуални стъпки</h2>
+                    </div>
+
+                    <!-- Стъпки 1, 2 и 3 -->
+                    <div class="grid md:grid-cols-3 gap-5">
+                        <!-- Стъпка 1 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Стъпка 1 &bull; Картата</span>
+                            <h3 class="text-base font-bold text-slate-900">Двупосочни планински трасета</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Всяко описано във входа велотрасе между база <strong>u</strong> и база <strong>v</strong> с време <strong>w</strong> може да бъде изминато от колоездачите както от <strong>u към v</strong>, така и от <strong>v към u</strong> за едни и същи <strong>w</strong> секунди.
+                            </p>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <svg viewBox="0 0 240 66" class="w-full h-auto">
+                                    <path d="M 48 24 Q 120 6 192 24" fill="none" stroke="#10b981" stroke-width="2.5" />
+                                    <polygon points="195,25 185,19 187,28" fill="#10b981" />
+                                    <path d="M 192 42 Q 120 60 48 42" fill="none" stroke="#0284c7" stroke-width="2.5" />
+                                    <polygon points="45,41 55,47 53,38" fill="#0284c7" />
+                                    <rect x="96" y="24" width="48" height="18" rx="4" fill="#0f172a" />
+                                    <text x="120" y="37" text-anchor="middle" fill="#34d399" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">w сек.</text>
+                                    <circle cx="32" cy="33" r="16" fill="#059669" />
+                                    <text x="32" y="37" text-anchor="middle" fill="#ffffff" font-size="12" font-family="JetBrains Mono, monospace" font-weight="800">u</text>
+                                    <circle cx="208" cy="33" r="16" fill="#0284c7" />
+                                    <text x="208" y="37" text-anchor="middle" fill="#ffffff" font-size="12" font-family="JetBrains Mono, monospace" font-weight="800">v</text>
+                                </svg>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                Когато записваме съседите в паметта, добавяме връзката и в списъка на <strong>u</strong>, и в списъка на <strong>v</strong>!
+                            </p>
+                        </div>
+
+                        <!-- Стъпка 2 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800">Стъпка 2 &bull; Бележникът</span>
+                            <h3 class="text-base font-bold text-slate-900">Две записки за всяка база</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Не е нужно да помним целия дълъг маршрут от старта до всяка база! За всяка база пазим само <strong>две числа</strong>:
+                            </p>
+                            <div class="p-3 rounded-xl bg-slate-50 border-2 border-indigo-200 space-y-2 text-xs">
+                                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
+                                    <span class="font-semibold text-slate-700">1. Най-добро време:</span>
+                                    <span class="font-mono font-bold text-indigo-700">начално &infin; (за s е 0)</span>
+                                </div>
+                                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
+                                    <span class="font-semibold text-slate-700">2. Предшественик:</span>
+                                    <span class="font-mono font-bold text-amber-700">начално &minus;1</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                Ако до края на търсенето някоя база остане недостигната, нейната втора записка си остава <strong>&minus;1</strong> — точно както изисква условието!
+                            </p>
+                        </div>
+
+                        <!-- Стъпка 3 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900">Стъпка 3 &bull; Хронометърът</span>
+                            <h3 class="text-base font-bold text-slate-900">Подредена чакалня по време и номер</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Тъй като всички времена на трасета са положителни, на всяка стъпка избираме от чакалнята онази непотвърдена база, която има:
+                            </p>
+                            <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1.5 text-xs">
+                                <div class="font-bold text-amber-950">Ред на излизане от чакалнята:</div>
+                                <div>1) <strong>Най-малко текущо време</strong> от старта;</div>
+                                <div>2) При равно време — <strong>най-малък номер на базата</strong>.</div>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                Щом една база излезе първа по това правило, нейното най-кратко време вече е 100% окончателно!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- СТЪПКА 4: ГОЛЯМОТО ПРОЗРЕНИЕ ("АХА!" МОМЕНТЪТ ЗА РАВЕНСТВАТА) -->
+                    <div class="rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-teal-50/70 border-2 border-emerald-400 p-6 shadow-md space-y-5">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold uppercase tracking-wide">Стъпка 4 ★ &bull; Голямото алгоритмично прозрение</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Защо двете сложни правила при равенство се изпълняват АВТОМАТИЧНО?</h3>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Много състезатели се плашат от дългото условие за равенствата и се опитват да пишат сложни допълнителни проверки. Но погледни какво се случва по естествен път, когато вадим базите от чакалнята по реда <strong>(първо най-малко време от старта, а при равенство — най-малък номер на базата)</strong> и обновяваме съседите <strong>САМО при СТРОГО по-малко ново време</strong>!
+                        </p>
+
+                        <!-- Двуколонна визуална демонстрация върху Пример 2 (База 4 и База 6) -->
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <!-- Демонстрация А: База 4 в Пример 2 -->
+                            <div class="p-4 rounded-2xl bg-white border border-emerald-300 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-amber-800">Случай А: Равенство 1 (База 4 в Пример 2)</span>
+                                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-xs font-bold">Два пътя за 10 сек.</span>
+                                </div>
+                                <svg viewBox="0 0 310 118" class="w-full h-auto">
+                                    <!-- Път през база 3: 3 + 7 = 10 -->
+                                    <line x1="40" y1="59" x2="150" y2="26" stroke="#10b981" stroke-width="3.4" />
+                                    <line x1="150" y1="26" x2="268" y2="59" stroke="#10b981" stroke-width="3.4" />
+                                    <text x="90" y="32" fill="#047857" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">3 с.</text>
+                                    <text x="215" y="32" fill="#047857" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">+ 7 с. = 10 с.</text>
+
+                                    <!-- Път през база 1: 6 + 4 = 10 -->
+                                    <line x1="40" y1="59" x2="150" y2="94" stroke="#94a3b8" stroke-width="2.3" stroke-dasharray="5 3" />
+                                    <line x1="150" y1="94" x2="268" y2="59" stroke="#94a3b8" stroke-width="2.3" stroke-dasharray="5 3" />
+                                    <text x="90" y="92" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">6 с.</text>
+                                    <text x="215" y="92" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">+ 4 с. = 10 с.</text>
+
+                                    <circle cx="40" cy="59" r="16" fill="#059669" />
+                                    <text x="40" y="63" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">5</text>
+
+                                    <circle cx="150" cy="26" r="16" fill="#10b981" />
+                                    <text x="150" y="30" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">3</text>
+
+                                    <circle cx="150" cy="94" r="16" fill="#64748b" />
+                                    <text x="150" y="98" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">1</text>
+
+                                    <circle cx="268" cy="59" r="17" fill="#f59e0b" />
+                                    <text x="268" y="63" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">4</text>
+                                </svg>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    До база <strong>3</strong> се стига за <strong>3 сек.</strong>, а до база <strong>1</strong> — за <strong>6 сек.</strong> Тъй като <strong>3 сек. &lt; 6 сек.</strong>, база <strong>3</strong> излиза от чакалнята ПЪРВА (още в 3-тата секунда!), записва <strong>10 сек.</strong> на таблото на база 4 и насочва камерата ѝ към <strong>3</strong>. По-късно (в 6-ата секунда) база 1 предлага същите <strong>10 сек.</strong> — но 10 не е строго по-малко от 10, затова не пипаме нищо!
+                                </p>
+                            </div>
+
+                            <!-- Демонстрация Б: База 6 в Пример 2 -->
+                            <div class="p-4 rounded-2xl bg-white border border-emerald-300 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-indigo-800">Случай Б: Равенство 2 (База 6 в Пример 2)</span>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-mono text-xs font-bold">Равни времена 6 с. == 6 с.</span>
+                                </div>
+                                <svg viewBox="0 0 310 118" class="w-full h-auto">
+                                    <!-- Път през база 1: 6 + 5 = 11 -->
+                                    <line x1="40" y1="59" x2="150" y2="26" stroke="#10b981" stroke-width="3.4" />
+                                    <line x1="150" y1="26" x2="268" y2="59" stroke="#10b981" stroke-width="3.4" />
+                                    <text x="90" y="32" fill="#047857" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">6 с.</text>
+                                    <text x="215" y="32" fill="#047857" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">+ 5 с. = 11 с.</text>
+
+                                    <!-- Път през база 2: 6 + 5 = 11 -->
+                                    <line x1="40" y1="59" x2="150" y2="94" stroke="#94a3b8" stroke-width="2.3" stroke-dasharray="5 3" />
+                                    <line x1="150" y1="94" x2="268" y2="59" stroke="#94a3b8" stroke-width="2.3" stroke-dasharray="5 3" />
+                                    <text x="90" y="92" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">6 с.</text>
+                                    <text x="215" y="92" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">+ 5 с. = 11 с.</text>
+
+                                    <circle cx="40" cy="59" r="16" fill="#059669" />
+                                    <text x="40" y="63" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">5</text>
+
+                                    <circle cx="150" cy="26" r="16" fill="#10b981" />
+                                    <text x="150" y="30" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">1</text>
+
+                                    <circle cx="150" cy="94" r="16" fill="#64748b" />
+                                    <text x="150" y="98" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">2</text>
+
+                                    <circle cx="268" cy="59" r="17" fill="#e11d48" />
+                                    <text x="268" y="63" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">6</text>
+                                </svg>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    И база <strong>1</strong>, и база <strong>2</strong> са на <strong>6 сек.</strong> от старта! Но понеже при равно време в чакалнята по-малкият номер излиза пръв (<strong>№1 преди №2</strong>), база <strong>1</strong> се обработва първа, записва <strong>11 сек.</strong> на таблото на финала 6 и насочва камерата към <strong>1</strong>. Секунда по-късно в същия момент 6 база 2 предлага <strong>11 сек.</strong> — отново равенство, което игнорираме!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-emerald-950 text-emerald-50 text-xs sm:text-sm leading-relaxed">
+                            <strong>Извод за твоята програма:</strong> Ако чакалнята ти винаги изважда първо базата с <strong>най-малко време</strong>, а при равно време — базата с <strong>най-малък номер</strong>, и ако пренасочваш камерата единствено при <strong>строго по-малко ново време</strong>, нямаш нужда от нито една допълнителна проверка за равенствата! Първият съсед, който запише оптималното време на таблото на <strong>v</strong>, винаги е точният победител и по двете правила!
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 4: ПОСТЪПКОВО ВИЗУАЛНО ТРАСИРАНЕ (БЕЗ КОД)
+                ========================================================== -->
+                <section id="sec-trace" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-white shadow-lg space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">Секция 4 &bull; Визуален симулатор стъпка по стъпка</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Постъпково визуално трасиране на хронометъра и камерите</h2>
+                        <p class="text-sm text-emerald-50 max-w-3xl leading-relaxed">
+                            Проследи хронологично как се попълват таблата на базите, как се въртят обективите на ТВ камерите при откриване на по-бърз маршрут и как чакалнята с прогнози прескача остарелите записи. Кликни върху произволен ред от таблицата отдолу за директен преход!
+                        </p>
+                    </div>
+
+                    <!-- Табове за 3-те примера -->
+                    <div class="flex flex-wrap gap-2 p-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                        <button type="button" onclick="selectVisualTraceTab(0)" id="vtr-tab-0" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 1 &bull; Пример 1</span>
+                            Пренасочване на камерите &rarr; 3 5
+                        </button>
+                        <button type="button" onclick="selectVisualTraceTab(1)" id="vtr-tab-1" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 2 ★ &bull; Пример 2</span>
+                            Двете равенства в действие &rarr; 3 1
+                        </button>
+                        <button type="button" onclick="selectVisualTraceTab(2)" id="vtr-tab-2" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Трасиране 3 &bull; Пример 3</span>
+                            Недостижим финал &rarr; 2 -1
+                        </button>
+                    </div>
+
+                    <!-- Основен панел на визуалния трасировчик -->
+                    <article class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <!-- Контролна лента -->
+                        <div class="px-4 sm:px-6 py-3.5 bg-emerald-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" id="vtrPrevBtn" onclick="stepVisualTrace(-1)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                    &larr; Предишна стъпка
+                                </button>
+                                <button type="button" id="vtrNextBtn" onclick="stepVisualTrace(1)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                    Следваща стъпка &rarr;
+                                </button>
+                                <button type="button" id="vtrPlayBtn" onclick="toggleVisualTraceAuto()" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold hover:opacity-90 transition">
+                                    &#9654; Авто-ход
+                                </button>
+                                <button type="button" onclick="setVisualTraceStep(0)" class="px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-medium text-slate-700 transition">
+                                    &#8634; Отначало
+                                </button>
+                            </div>
+
+                            <span id="vtrStepBadge" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs font-bold text-emerald-800">
+                                Стъпка 1 / 7
+                            </span>
+                        </div>
+
+                        <!-- Ляво: Жива SVG карта с въртящи се камери | Дясно: Обяснение, Чакалня и Табла на базите -->
+                        <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <div class="lg:col-span-6 p-5 bg-slate-50/50 flex flex-col justify-between space-y-3">
+                                <div id="vtrSvgHolder" class="rounded-xl bg-white border border-slate-200 p-2 overflow-x-auto"></div>
+                                <div id="vtrCamerasStatus" class="p-3.5 rounded-xl bg-slate-900 text-white text-xs"></div>
+                            </div>
+
+                            <div class="lg:col-span-6 p-5 bg-white space-y-4">
+                                <!-- Словесно описание на стъпката -->
+                                <div id="vtrExplainBox" class="p-4 rounded-xl bg-amber-50/85 border border-amber-200 space-y-1"></div>
+
+                                <!-- Чакалня с прогнози -->
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Подредена чакалня с прогнози (най-малко време, после номер):</div>
+                                    <div id="vtrWaitingList" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 min-h-[42px]"></div>
+                                </div>
+
+                                <!-- Табла на всички бази 1..n -->
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Бележници на базите (Най-добро време и Предшестваща база):</div>
+                                    <div id="vtrNotebooksGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Обобщена кликаема таблица на стъпките -->
+                        <div class="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/40 space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <h4 class="text-base font-bold text-slate-900">Хронологична таблица на трасирането</h4>
+                                <span class="text-xs text-slate-500">Кликни върху произволен ред за директен преход към съответната стъпка.</span>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                            <th class="py-2.5 px-3 font-bold">Стъпка</th>
+                                            <th class="py-2.5 px-3 font-bold">Събитие по хронометъра</th>
+                                            <th class="py-2.5 px-3 font-bold">Проверени трасета и камери</th>
+                                            <th class="py-2.5 px-3 font-bold">Камери (a / b)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vtrTableBody" class="divide-y divide-slate-200"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 5: ПЪТНА КАРТА ПО ПОДЗАДАЧИ И 5 СГЪВАЕМИ ПОДСКАЗКИ
+                ========================================================== -->
+                <section id="sec-hints" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">5</span>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Пътна карта по подзадачи и подсказки за самостоятелна работа</h2>
+                            <p class="text-sm text-slate-500">Отваряй подсказките само при нужда, докато проектираш своето решение!</p>
+                        </div>
+                    </div>
+
+                    <!-- Какво проверява всяка подзадача -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">Каква идея носи точки във всяка от четирите подзадачи?</h3>
+                        <div class="grid sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="font-bold text-slate-800">Подзадача 1 (20 т.) &bull; <span class="font-mono text-xs">n &le; 10, m &le; 20</span></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Малък парк за проверка на базовата логика — дори пълно преглеждане на всички прости маршрути от старта може да намери отговора, стига да спази двете правила при равенство.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="font-bold text-slate-800">Подзадача 2 (30 т.) &bull; <span class="font-mono text-xs">n &le; 2000, w &le; 10<sup>5</sup></span></div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Допуска на всяка стъпка да търсиш следващата най-близка непотвърдена база чрез обикновено преглеждане на всичките <strong>n</strong> бази (общо около <strong>n<sup>2</sup></strong> стъпки).
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+                                <div class="font-bold text-sky-900">Подзадача 3 (20 т.) &bull; <span class="font-mono text-xs">w = 1 навсякъде</span></div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Всяко трасе отнема точно 1 секунда! Времето е равно на броя трасета (слоеве от старта), но внимавай: при равен брой трасета до два съседа трябва първо да се обработва този с по-малък номер!
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-300 space-y-1">
+                                <div class="font-bold text-emerald-900">Подзадача 4 (30 т. &rarr; общо 100 т.) &bull; <span class="font-mono text-xs">n &le; 10<sup>5</sup>, w &le; 10<sup>9</sup></span></div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Изисква бърза подредена чакалня (пирамида за минимум), която вади най-ранната прогноза за логаритмично време, плюс достатъчно голям числов тип за големите суми от времена!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5 сгъваеми подсказки (ВСИЧКИ ЗАТВОРЕНИ ПО ПОДРАЗБИРАНЕ, 0% КОД) -->
+                    <div class="space-y-3">
+                        <!-- Подсказка 1 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHintCard(1)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold shrink-0">Подсказка 1</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Как да представим велотрасетата в паметта при до 100 000 бази?</span>
+                                </div>
+                                <svg id="hint-icon-1" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-content-1" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                                <p>
+                                    Квадратна таблица с размери <strong>100 000 &times; 100 000</strong> би изисквала милиарди клетки и не може да се побере в ограничението от <strong>64 MB</strong> памет! Вместо това за всяка база от <strong>1</strong> до <strong>n</strong> пази динамичен <strong>списък само на директните ѝ съседи</strong>, където всеки запис съдържа две числа: <em>номера на съседната база</em> и <em>времето за преминаване на трасето</em>.
+                                </p>
+                                <p class="text-emerald-800 font-medium">
+                                    Не забравяй: всяко от <strong>m</strong>-те трасета във входа е двупосочно — добавяй го и към списъка на първата база, и към списъка на втората база!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 2 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHintCard(2)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold shrink-0">Подсказка 2</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Колко голямо може да стане времето по един маршрут и каква „безкрайност“ да изберем?</span>
+                                </div>
+                                <svg id="hint-icon-2" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-content-2" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                                <p>
+                                    В Подзадача 4 едно трасе може да отнема до <strong>10<sup>9</sup> секунди</strong>, а маршрутът може да мине през почти всички <strong>100 000 бази</strong>. Така общото време достига около <strong>10<sup>5</sup> &times; 10<sup>9</sup> = 10<sup>14</sup> секунди</strong> (100 трилиона)!
+                                </p>
+                                <p>
+                                    Обикновените 32-битови цели числа побират само до около <strong>2,14 &times; 10<sup>9</sup></strong> и ще препълнят още на третото такова трасе. Затова за най-кратките времена задължително използвай <strong>64-битови цели числа</strong>, а за начална „безкрайност“ избери кръгло число, по-голямо от 10<sup>14</sup>, но безопасно далеч от тавана на типа — например <strong>10<sup>18</sup></strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 3 -->
+                        <div class="rounded-2xl bg-white border border-rose-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHintCard(3)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-rose-50/40 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold shrink-0">Подсказка 3 ★ Важно!</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Скритият капан при подреждане на чакалнята с отрицателни времена!</span>
+                                </div>
+                                <svg id="hint-icon-3" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-content-3" class="hidden px-5 pb-5 pt-2 border-t border-rose-100 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                                <p>
+                                    Някои състезатели използват структура за максимум и записват времето със знак минус, но оставят номера на базата положителен: например <strong>(&minus;6, база 1)</strong> и <strong>(&minus;6, база 2)</strong>. Тогава при равно време <strong>&minus;6 == &minus;6</strong> структурата за максимум избира <strong>по-големия втори елемент</strong> — и база <strong>2</strong> излиза ПРЕДИ база <strong>1</strong>!
+                                </p>
+                                <p class="text-rose-800 font-semibold">
+                                    В Пример 2 това веднага би насочило камерата на финалната база 6 към <strong>2</strong> вместо към <strong>1</strong> (грешен отговор)! Затова използвай истинска подредба за <strong>минимум</strong> по двойката <strong>(време, номер на база)</strong> — тя винаги избира първо по-малкото време, а при равенство — по-малкия номер на базата!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 4 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHintCard(4)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold shrink-0">Подсказка 4</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Кога пренасочваме камерата и как не губим време с остарели прогнози?</span>
+                                </div>
+                                <svg id="hint-icon-4" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-content-4" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                                <p>
+                                    1) Когато извадиш запис <strong>(време, база u)</strong> от чакалнята, първо свери дали това време не е <strong>по-голямо</strong> от вече записаното най-добро време в бележника на база <strong>u</strong>. Ако е по-голямо, записът е остарял — просто го игнорирай и мини към следващия, за да се вместиш с лекота в лимита от <strong>0.2 секунди</strong>!
+                                </p>
+                                <p>
+                                    2) При проверка на съседна база <strong>v</strong> обновявай времето ѝ, записвай <strong>u</strong> като нейна предшестваща база и добавяй нова прогноза в чакалнята <strong>само когато новото време е СТРОГО по-малко</strong> от текущото време на <strong>v</strong>. При равенство не променяй нищо!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка 5 -->
+                        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <button type="button" onclick="toggleHintCard(5)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800 text-xs font-extrabold shrink-0">Подсказка 5</span>
+                                    <span class="font-bold text-sm sm:text-base text-slate-900">Колко пъти пускаме алгоритъма за двете търсени бази a и b?</span>
+                                </div>
+                                <svg id="hint-icon-5" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="hint-content-5" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                                <p>
+                                    <strong>Само веднъж от стартовата база s!</strong> Едно-единствено пускане от <strong>s</strong> до изпразване на чакалнята намира най-кратките времена и точните предшестващи бази за <em>всички</em> бази в парка едновременно. Накрая просто отпечатваш записания предшественик за база <strong>a</strong>, един интервал и записания предшественик за база <strong>b</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 6: ИНТЕРАКТИВЕН ТРЕНАЖОР „ВЛЕЗ В РОЛЯТА НА ТВ РЕЖИСЬОРА“
+                ========================================================== -->
+                <section id="sec-trainer" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">6</span>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Интерактивен тренажор: „Влез в ролята на ТВ режисьора“</h2>
+                            <p class="text-sm text-slate-500">Реши на ръка 3 нови състезателни ситуации и провери дали насочваш камерите безпогрешно!</p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+                        <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2">
+                            <button type="button" id="trn-tab-0" onclick="selectTrainerPuzzle(0)" class="flex-1 min-w-[170px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                                <span class="block text-[10px] uppercase opacity-75">Предизвикателство 1</span>
+                                Заобикаляне и Равенство 1
+                            </button>
+                            <button type="button" id="trn-tab-1" onclick="selectTrainerPuzzle(1)" class="flex-1 min-w-[170px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                                <span class="block text-[10px] uppercase opacity-75">Предизвикателство 2</span>
+                                Симетричен ромб (Равенство 2)
+                            </button>
+                            <button type="button" id="trn-tab-2" onclick="selectTrainerPuzzle(2)" class="flex-1 min-w-[170px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left">
+                                <span class="block text-[10px] uppercase opacity-75">Предизвикателство 3</span>
+                                Скъсан мост в планината
+                            </button>
+                        </div>
+
+                        <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <div class="lg:col-span-7 p-5 bg-slate-50/40 flex flex-col justify-center">
+                                <div id="trainerSvgHolder" class="rounded-xl bg-white border border-slate-200 p-2 overflow-x-auto"></div>
+                            </div>
+
+                            <div class="lg:col-span-5 p-5 bg-white space-y-4">
+                                <div id="trainerPromptBox" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+
+                                <div class="space-y-3">
+                                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                                        <div id="trainerLabelA" class="text-xs font-bold text-amber-900"></div>
+                                        <div id="trainerChoicesA" class="flex flex-wrap gap-1.5"></div>
+                                    </div>
+
+                                    <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
+                                        <div id="trainerLabelB" class="text-xs font-bold text-rose-900"></div>
+                                        <div id="trainerChoicesB" class="flex flex-wrap gap-1.5"></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <button type="button" onclick="verifyTrainerPuzzle()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                        &#10003; Провери насочването
+                                    </button>
+                                    <button type="button" onclick="resetTrainerChoices()" class="px-3.5 py-2.5 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition">
+                                        &#8634; Изчисти
+                                    </button>
+                                </div>
+
+                                <div id="trainerFeedbackBox" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ВЪПРОСА БЕЗ КОД)
+                ========================================================== -->
+                <section id="sec-quiz" class="lesson-section scroll-mt-36 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm shrink-0">7</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Мини тест за проверка на разбирането</h2>
+                                <p class="text-sm text-slate-500">Пет бързи въпроса преди да отвориш средата за програмиране и да напишеш решението!</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="quizScoreBadge" class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-800">
+                                Резултат: 0 / 5 верни
+                            </div>
+                            <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-xs sm:text-sm font-semibold text-slate-700 transition">
+                                &#8634; Нулирай теста
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-5"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ДОЛЕН ПАНЕЛ FOOTER НА ALGORITHMA 13 -->
+    <footer class="alg-footer">
+        <p>Сайтът е разработен и се поддържа от Милен Мавродиев.</p>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: ИНТЕРАКТИВНА КАРТА, ТРАСИРАНЕ, ПОДСКАЗКИ, ТРЕНАЖОР И ТЕСТ
+    ========================================================== -->
+    <script>
+        /* ---------------------------------------------------------
+           1. МОБИЛНО МЕНЮ И ДЕТЕРМИНИСТИЧЕН SCROLLSPY
+        --------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        const sections = document.querySelectorAll('.lesson-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const topNavLinks = document.querySelectorAll('.top-nav-pill');
+        const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+        function handleScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = pct + '%';
+
+            let currentSectionId = 'sec-statement';
+            if (scrollTop >= 100) {
+                sections.forEach(sec => {
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= 165) {
+                        currentSectionId = sec.id;
+                    }
+                });
+            }
+
+            tocLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-toc');
+                } else {
+                    link.classList.remove('active-toc');
+                }
+            });
+
+            topNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('active-top-nav');
+                } else {
+                    link.classList.remove('active-top-nav');
+                }
+            });
+
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentSectionId) {
+                    link.classList.add('bg-emerald-50', 'text-emerald-800', 'font-bold');
+                } else {
+                    link.classList.remove('bg-emerald-50', 'text-emerald-800', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('DOMContentLoaded', handleScroll);
+        window.addEventListener('load', handleScroll);
+        handleScroll();
+
+        /* ---------------------------------------------------------
+           КОПИРАНЕ НА ПРИМЕРНИТЕ ВХОДОВЕ
+        --------------------------------------------------------- */
+        const sampleInputs = {
+            s1: '5 6 1 2 4\n1 2 12\n1 3 4\n2 3 5\n3 4 15\n2 5 3\n4 5 2',
+            s2: '6 7 5 4 6\n5 2 6\n5 1 6\n5 3 3\n3 4 7\n1 4 4\n2 6 5\n1 6 5',
+            s3: '4 2 1 3 4\n1 2 5\n2 3 8'
+        };
+
+        window.copySampleInput = function(key, btnEl) {
+            const text = sampleInputs[key];
+            if (!text) return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '<span class="text-emerald-700 font-bold">&#10003; Копирано!</span>';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1400);
+            } catch (e) {}
+            document.body.removeChild(ta);
+        };
+
+        /* ---------------------------------------------------------
+           ОБЩА ФУНКЦИЯ ЗА РИСУВАНЕ НА ПЛАНИНСКА КАРТА С ТВ КАМЕРИ (SVG)
+        --------------------------------------------------------- */
+        function renderMountainMapSvg(cfg, opts = {}) {
+            const nodeMap = {};
+            cfg.nodes.forEach(nd => { nodeMap[nd.id] = nd; });
+
+            const parentMap = opts.parentMap || {};
+            const distMap = opts.distMap || {};
+            const highlightPathEdges = opts.highlightPathEdges || new Set();
+            const treeOnly = Boolean(opts.treeOnly);
+            const activeEdge = opts.activeEdge || null;
+            const activeU = opts.activeU || null;
+            const finalizedSet = new Set(opts.finalized || []);
+            const clickableFn = opts.onClickNodeFn || null;
+            const selectedNode = opts.selectedNode || null;
+            const showCameras = opts.showCameras !== false;
+
+            // Светлинни конуси на ТВ камерите на бази a и b към техните текущи предшественици
+            let cameraConesSvg = '';
+            if (showCameras) {
+                const drawLensCone = (camNodeId, colorHex) => {
+                    const predId = parentMap[camNodeId];
+                    if (!predId || predId === -1 || !nodeMap[predId] || !nodeMap[camNodeId]) return '';
+                    const cam = nodeMap[camNodeId];
+                    const target = nodeMap[predId];
+                    const dx = target.x - cam.x;
+                    const dy = target.y - cam.y;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const ux = dx / len;
+                    const uy = dy / len;
+                    const px = -uy;
+                    const py = ux;
+                    const coneLen = Math.min(68, len * 0.62);
+                    const spread = 18;
+                    const xA = cam.x + ux * coneLen + px * spread;
+                    const yA = cam.y + uy * coneLen + py * spread;
+                    const xB = cam.x + ux * coneLen - px * spread;
+                    const yB = cam.y + uy * coneLen - py * spread;
+                    return `<polygon points="${cam.x},${cam.y} ${xA.toFixed(1)},${yA.toFixed(1)} ${xB.toFixed(1)},${yB.toFixed(1)}" fill="${colorHex}" opacity="0.24" />`;
+                };
+                cameraConesSvg += drawLensCone(cfg.a, '#f59e0b');
+                cameraConesSvg += drawLensCone(cfg.b, '#e11d48');
+            }
+
+            // Велотрасета (неориентирани)
+            const edgesSvg = cfg.edges.map(e => {
+                const n1 = nodeMap[e.u];
+                const n2 = nodeMap[e.v];
+                const isTreeEdge = parentMap[e.u] === e.v || parentMap[e.v] === e.u;
+                if (treeOnly && !isTreeEdge) return '';
+
+                const k1 = `${e.u}-${e.v}`;
+                const k2 = `${e.v}-${e.u}`;
+                const isOnPath = highlightPathEdges.has(k1) || highlightPathEdges.has(k2);
+                const isActEdge = activeEdge && ((activeEdge[0] === e.u && activeEdge[1] === e.v) || (activeEdge[0] === e.v && activeEdge[1] === e.u));
+
+                let stroke = '#cbd5e1';
+                let width = 2.5;
+                let dash = '';
+                let badgeFill = '#475569';
+
+                if (isActEdge) {
+                    stroke = '#f59e0b';
+                    width = 4.5;
+                    badgeFill = '#d97706';
+                } else if (isOnPath) {
+                    stroke = '#10b981';
+                    width = 4.3;
+                    badgeFill = '#059669';
+                } else if (isTreeEdge) {
+                    stroke = '#6ee7b7';
+                    width = 3.2;
+                    badgeFill = '#0f766e';
+                } else {
+                    dash = 'stroke-dasharray="5 4"';
+                }
+
+                const mx = e.lx !== undefined ? e.lx : (n1.x + n2.x) / 2;
+                const my = e.ly !== undefined ? e.ly : (n1.y + n2.y) / 2;
+                const wText = `${e.w} с.`;
+                const bw = Math.max(34, wText.length * 6.8 + 10);
+
+                return `
+                    <g>
+                        <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${stroke}" stroke-width="${width}" ${dash} stroke-linecap="round" />
+                        <rect x="${(mx - bw / 2).toFixed(1)}" y="${(my - 9.5).toFixed(1)}" width="${bw.toFixed(1)}" height="19" rx="5" fill="${badgeFill}" />
+                        <text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">${wText}</text>
+                    </g>
+                `;
+            }).join('');
+
+            // Контролни бази
+            const nodesSvg = cfg.nodes.map(nd => {
+                const isStart = nd.id === cfg.s;
+                const isSprint = nd.id === cfg.a;
+                const isFinish = nd.id === cfg.b;
+                const isAct = activeU === nd.id;
+                const isFin = finalizedSet.has(nd.id);
+                const dVal = distMap[nd.id];
+                const dLabel = (dVal === undefined || dVal === null || dVal === 'INF') ? '∞' : `${dVal}с`;
+
+                let fill = '#4f46e5';
+                let stroke = '#312e81';
+                if (isStart) {
+                    fill = '#059669';
+                    stroke = '#064e3b';
+                } else if (isSprint) {
+                    fill = '#f59e0b';
+                    stroke = '#b45309';
+                } else if (isFinish) {
+                    fill = '#e11d48';
+                    stroke = '#881337';
+                } else if (dLabel === '∞') {
+                    fill = '#94a3b8';
+                    stroke = '#64748b';
+                }
+
+                const selRing = (selectedNode === nd.id)
+                    ? `<circle cx="${nd.x}" cy="${nd.y}" r="26" fill="none" stroke="#10b981" stroke-width="2.6" stroke-dasharray="4 2" />`
+                    : '';
+                const actRing = isAct
+                    ? `<circle cx="${nd.x}" cy="${nd.y}" r="27" fill="none" stroke="#f59e0b" stroke-width="2.8" />`
+                    : (isFin ? `<circle cx="${nd.x}" cy="${nd.y}" r="23" fill="none" stroke="#10b981" stroke-width="1.8" opacity="0.7" />` : '');
+
+                let roleBadge = '';
+                if (isStart) roleBadge = 'СТАРТ s';
+                else if (isSprint) roleBadge = 'СПРИНТ a 🎥';
+                else if (isFinish) roleBadge = 'ФИНАЛ b 🎥';
+
+                const clickAttr = clickableFn ? `onclick="${clickableFn}(${nd.id})" class="cursor-pointer"` : '';
+
+                return `
+                    <g ${clickAttr}>
+                        ${selRing}
+                        ${actRing}
+                        ${roleBadge ? `<text x="${nd.x}" y="${nd.y - 26}" text-anchor="middle" fill="${stroke}" font-size="9.5" font-family="Inter, sans-serif" font-weight="800">${roleBadge}</text>` : ''}
+                        <circle cx="${nd.x}" cy="${nd.y}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="2.4" />
+                        <text x="${nd.x}" y="${nd.y + 4.5}" text-anchor="middle" fill="#ffffff" font-size="13" font-family="JetBrains Mono, monospace" font-weight="800">${nd.id}</text>
+                        <rect x="${nd.x - 22}" y="${nd.y + 22}" width="44" height="16" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+                        <text x="${nd.x}" y="${nd.y + 33}" text-anchor="middle" fill="#0f172a" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700">${dLabel}</text>
+                    </g>
+                `;
+            }).join('');
+
+            return `
+                <svg viewBox="0 0 490 265" class="w-full min-w-[360px] h-auto select-none">
+                    ${cameraConesSvg}
+                    ${edgesSvg}
+                    ${nodesSvg}
+                </svg>
+            `;
+        }
+
+        /* ---------------------------------------------------------
+           2. СЕКЦИЯ 2: ДАННИ И УПРАВЛЕНИЕ НА ИНТЕРАКТИВНАТА ПЛАНИНСКА КАРТА
+        --------------------------------------------------------- */
+        const mapScenarios = [
+            // Пример 1
+            {
+                title: 'Пример 1: Обиколният планински маршрут побеждава директните трасета',
+                s: 1, a: 2, b: 4,
+                nodes: [
+                    { id: 1, x: 65, y: 130 },
+                    { id: 3, x: 185, y: 205 },
+                    { id: 2, x: 225, y: 65 },
+                    { id: 5, x: 345, y: 58 },
+                    { id: 4, x: 425, y: 175 }
+                ],
+                edges: [
+                    { u: 1, v: 2, w: 12, lx: 138, ly: 82 },
+                    { u: 1, v: 3, w: 4, lx: 118, ly: 176 },
+                    { u: 2, v: 3, w: 5, lx: 215, ly: 138 },
+                    { u: 3, v: 4, w: 15, lx: 305, ly: 204 },
+                    { u: 2, v: 5, w: 3, lx: 285, ly: 48 },
+                    { u: 4, v: 5, w: 2, lx: 396, ly: 114 }
+                ],
+                dist: { 1: 0, 2: 9, 3: 4, 4: 14, 5: 12 },
+                parent: { 1: -1, 2: 3, 3: 1, 4: 5, 5: 2 },
+                explanations: {
+                    1: 'База 1 е стартовата база (време 0 сек., няма предшестваща база).',
+                    3: 'Най-бързият маршрут от старта 1 до база 3 е директното трасе 1 → 3 за 4 сек. (предшественик: 1).',
+                    2: 'Спринтова премия (база 2): директното трасе 1 → 2 отнема 12 сек., но маршрутът 1 → 3 → 2 отнема само 4 + 5 = 9 сек.! Затова ТВ камерата на база 2 се насочва към база 3.',
+                    5: 'До база 5 лидерите стигат най-бързо по маршрута 1 → 3 → 2 → 5 за 4 + 5 + 3 = 12 сек. (предшественик: 2).',
+                    4: 'Финал (база 4): маршрутът 1 → 3 → 4 отнема 4 + 15 = 19 сек., но 1 → 3 → 2 → 5 → 4 отнема 4 + 5 + 3 + 2 = 14 сек.! Затова ТВ камерата на финала се насочва към база 5.'
+                }
+            },
+
+            // Пример 2 (Двойният тест за равенствата)
+            {
+                title: 'Пример 2 ★: Демонстрация и на двете правила при равни маршрути',
+                s: 5, a: 4, b: 6,
+                nodes: [
+                    { id: 5, x: 65, y: 135 },
+                    { id: 3, x: 195, y: 52 },
+                    { id: 1, x: 215, y: 135 },
+                    { id: 2, x: 195, y: 218 },
+                    { id: 4, x: 385, y: 72 },
+                    { id: 6, x: 395, y: 198 }
+                ],
+                edges: [
+                    { u: 5, v: 3, w: 3, lx: 122, ly: 82 },
+                    { u: 5, v: 1, w: 6, lx: 140, ly: 123 },
+                    { u: 5, v: 2, w: 6, lx: 122, ly: 186 },
+                    { u: 3, v: 4, w: 7, lx: 290, ly: 49 },
+                    { u: 1, v: 4, w: 4, lx: 298, ly: 114 },
+                    { u: 1, v: 6, w: 5, lx: 312, ly: 156 },
+                    { u: 2, v: 6, w: 5, lx: 295, ly: 220 }
+                ],
+                dist: { 1: 6, 2: 6, 3: 3, 4: 10, 5: 0, 6: 11 },
+                parent: { 1: 5, 2: 5, 3: 5, 4: 3, 5: -1, 6: 1 },
+                explanations: {
+                    5: 'База 5 е стартовата база s (време 0 сек.).',
+                    3: 'Директно трасе 5 → 3 за 3 сек. (най-близката до старта база!).',
+                    1: 'Директно трасе 5 → 1 за 6 сек.',
+                    2: 'Директно трасе 5 → 2 за 6 сек. (равно време с база 1!).',
+                    4: 'СПРИНТ a (База 4) — РАВЕНСТВО 1: Има два маршрута за точно 10 сек.: 5 → 3 → 4 (3 + 7 = 10 с.) и 5 → 1 → 4 (6 + 4 = 10 с.). Сравняваме времената от старта до съседите 3 и 1: до база 3 е 3 сек., а до база 1 е 6 сек. Тъй като 3 < 6, избираме база 3!',
+                    6: 'ФИНАЛ b (База 6) — РАВЕНСТВО 2: Има два маршрута за точно 11 сек.: 5 → 1 → 6 (6 + 5 = 11 с.) и 5 → 2 → 6 (6 + 5 = 11 с.). Времената до съседите 1 и 2 също са равни (6 сек. == 6 сек.)! Задейства се второто правило — избираме съседа с по-малък номер: база 1!'
+                }
+            },
+
+            // Пример 3 (Изолирана база)
+            {
+                title: 'Пример 3: Затворен високопланински участък до финала (Изход: 2 -1)',
+                s: 1, a: 3, b: 4,
+                nodes: [
+                    { id: 1, x: 70, y: 135 },
+                    { id: 2, x: 195, y: 135 },
+                    { id: 3, x: 320, y: 135 },
+                    { id: 4, x: 430, y: 135 }
+                ],
+                edges: [
+                    { u: 1, v: 2, w: 5, lx: 132, ly: 118 },
+                    { u: 2, v: 3, w: 8, lx: 257, ly: 118 }
+                ],
+                dist: { 1: 0, 2: 5, 3: 13, 4: 'INF' },
+                parent: { 1: -1, 2: 1, 3: 2, 4: -1 },
+                explanations: {
+                    1: 'Стартова база 1 (0 сек.).',
+                    2: 'Достига се от база 1 за 5 сек.',
+                    3: 'Спринт a (База 3): достига се по маршрута 1 → 2 → 3 за 5 + 8 = 13 сек., така че ТВ камерата гледа към база 2.',
+                    4: 'Финал b (База 4): до нея не води нито едно отворено велотрасе! Времето остава ∞, няма предшестваща база и извеждаме -1.'
+                }
+            },
+
+            // Сценарий 4 (Двупосочност)
+            {
+                title: 'Сценарий 4: Двупосочно преминаване по трасета, записани в обратен ред',
+                s: 4, a: 1, b: 5,
+                nodes: [
+                    { id: 4, x: 70, y: 135 },
+                    { id: 2, x: 200, y: 65 },
+                    { id: 3, x: 225, y: 195 },
+                    { id: 1, x: 365, y: 65 },
+                    { id: 5, x: 415, y: 195 }
+                ],
+                edges: [
+                    { u: 1, v: 4, w: 4, lx: 215, ly: 35 },
+                    { u: 2, v: 4, w: 2, lx: 128, ly: 86 },
+                    { u: 1, v: 2, w: 5, lx: 282, ly: 82 },
+                    { u: 3, v: 2, w: 3, lx: 224, ly: 132 },
+                    { u: 5, v: 3, w: 4, lx: 320, ly: 212 }
+                ],
+                dist: { 1: 4, 2: 2, 3: 5, 4: 0, 5: 9 },
+                parent: { 1: 4, 2: 4, 3: 2, 4: -1, 5: 3 },
+                explanations: {
+                    4: 'Стартът тук е на база 4! Макар във входа трасето да е записано като „1 4 4“, то е двупосочно и позволява движение 4 → 1 за 4 сек.',
+                    2: 'Двупосочно преминаване 4 → 2 за 2 сек.',
+                    1: 'Спринт a (База 1): директно от база 4 за 4 сек. (по-бързо от 4 → 2 → 1 за 2 + 5 = 7 сек.) → предшественик 4.',
+                    3: 'Маршрут 4 → 2 → 3 за 2 + 3 = 5 сек. → предшественик 2.',
+                    5: 'Финал b (База 5): маршрут 4 → 2 → 3 → 5 за 2 + 3 + 4 = 9 сек. → ТВ камерата на база 5 гледа към база 3!'
+                }
+            }
+        ];
+
+        let mapIdx = 0;
+        let mapSelectedNode = 4;
+        let mapTreeOnly = false;
+
+        window.jumpToMapScenario = function(idx) {
+            selectMapScenario(idx);
+            const el = document.getElementById('sec-simulator');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.selectMapScenario = function(idx) {
+            mapIdx = idx;
+            mapSelectedNode = mapScenarios[idx].a;
+            renderMapSimulator();
+        };
+
+        window.toggleTreeOnlyMode = function() {
+            mapTreeOnly = !mapTreeOnly;
+            const btn = document.getElementById('toggleTreeOnlyBtn');
+            btn.textContent = mapTreeOnly ? 'Режим: Само най-бързи маршрути' : 'Режим: Всички трасета';
+            btn.className = mapTreeOnly
+                ? 'px-3.5 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-xs font-bold text-emerald-800 transition shrink-0 self-start'
+                : 'px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition shrink-0 self-start';
+            renderMapSimulator();
+        };
+
+        window.clickMapNode = function(nodeId) {
+            mapSelectedNode = nodeId;
+            renderMapSimulator();
+        };
+
+        function getPathList(parentObj, target) {
+            const path = [];
+            let cur = target;
+            let safety = 0;
+            while (cur !== undefined && cur !== -1 && safety < 20) {
+                path.push(cur);
+                cur = parentObj[cur];
+                safety++;
+            }
+            path.reverse();
+            return path;
+        }
+
+        function renderMapSimulator() {
+            const sc = mapScenarios[mapIdx];
+            for (let i = 0; i < mapScenarios.length; i++) {
+                const tab = document.getElementById(`map-tab-${i}`);
+                tab.className = (i === mapIdx)
+                    ? 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-left shadow-sm transition'
+                    : 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-left transition';
+            }
+
+            const pathEdges = new Set();
+            let routeText = '';
+            if (sc.dist[mapSelectedNode] === 'INF') {
+                routeText = 'Няма маршрут от старта (затворен участък)';
+            } else {
+                const pathNodes = getPathList(sc.parent, mapSelectedNode);
+                for (let i = 0; i < pathNodes.length - 1; i++) {
+                    pathEdges.add(`${pathNodes[i]}-${pathNodes[i + 1]}`);
+                }
+                routeText = pathNodes.join(' → ');
+            }
+
+            document.getElementById('mapSvgHolder').innerHTML = renderMountainMapSvg(sc, {
+                parentMap: sc.parent,
+                distMap: sc.dist,
+                highlightPathEdges: pathEdges,
+                treeOnly: mapTreeOnly,
+                selectedNode: mapSelectedNode,
+                onClickNodeFn: 'clickMapNode',
+                showCameras: true
+            });
+
+            document.getElementById('mapTvSummaryBox').innerHTML = `
+                <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-1.5">
+                    <span>Насочване на ТВ екипите (Старт s = ${sc.s})</span>
+                    <span class="font-mono text-emerald-400 font-bold">Изход: ${sc.parent[sc.a]} ${sc.parent[sc.b]}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 text-xs pt-0.5">
+                    <button type="button" onclick="clickMapNode(${sc.a})" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-left transition border border-amber-500/40">
+                        <div class="text-[10px] text-amber-300 font-bold uppercase">Спринт (база a = ${sc.a})</div>
+                        <div class="font-mono text-sm font-extrabold text-white mt-0.5">Камера &rarr; ${sc.parent[sc.a]}</div>
+                    </button>
+                    <button type="button" onclick="clickMapNode(${sc.b})" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-left transition border border-rose-500/40">
+                        <div class="text-[10px] text-rose-300 font-bold uppercase">Финал (база b = ${sc.b})</div>
+                        <div class="font-mono text-sm font-extrabold text-white mt-0.5">Камера &rarr; ${sc.parent[sc.b]}</div>
+                    </button>
+                </div>
+            `;
+
+            const dSel = sc.dist[mapSelectedNode];
+            const pSel = sc.parent[mapSelectedNode];
+            document.getElementById('mapNodeInspector').innerHTML = `
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                    <span class="text-xs font-extrabold uppercase text-emerald-900">Инспектор: База ${mapSelectedNode}</span>
+                    <span class="px-2 py-0.5 rounded bg-white border border-emerald-300 font-mono text-xs font-bold text-emerald-800">
+                        Време: ${dSel === 'INF' ? '∞' : dSel + ' сек.'} | Предшественик: ${pSel}
+                    </span>
+                </div>
+                <div class="text-xs font-mono font-bold text-slate-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-emerald-200">
+                    Маршрут: ${routeText}
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">${sc.explanations[mapSelectedNode]}</p>
+            `;
+
+            document.getElementById('mapNodeButtons').innerHTML = sc.nodes
+                .slice()
+                .sort((x, y) => x.id - y.id)
+                .map(nd => `
+                    <button type="button" onclick="clickMapNode(${nd.id})" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold border transition ${mapSelectedNode === nd.id ? 'bg-emerald-600 border-emerald-700 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                        База ${nd.id}
+                    </button>
+                `).join('');
+        }
+
+        renderMapSimulator();
+
+        /* ---------------------------------------------------------
+           4. СЕКЦИЯ 4: ПОСТЪПКОВО ВИЗУАЛНО ТРАСИРАНЕ (БЕЗ КОД)
+        --------------------------------------------------------- */
+        const visualTraces = [
+            // Трасиране 1: Пример 1
+            {
+                graph: mapScenarios[0],
+                steps: [
+                    {
+                        event: 'Старт в 0 сек. от база 1',
+                        detail: 'Записваме 0 сек. на стартовата база 1, а на всички останали бази — ∞ и предшественик −1. Слагаме (0 сек. → База 1) в чакалнята.',
+                        activeU: null, activeEdge: null, finalized: [],
+                        dist: { 1: 0, 2: 'INF', 3: 'INF', 4: 'INF', 5: 'INF' },
+                        parent: { 1: -1, 2: -1, 3: -1, 4: -1, 5: -1 },
+                        changed: [1],
+                        waiting: [{ t: 0, u: 1 }]
+                    },
+                    {
+                        event: 'Изваждаме База 1 (0 сек.) — проверяваме съседите 2 и 3',
+                        detail: 'По трасето 1—2 (12 с.) временно насочваме камерата на Спринта (база 2) към 1 (12 сек.). По трасето 1—3 (4 с.) записваме 4 сек. и предшественик 1 за база 3.',
+                        activeU: 1, activeEdge: [1, 3], finalized: [1],
+                        dist: { 1: 0, 2: 12, 3: 4, 4: 'INF', 5: 'INF' },
+                        parent: { 1: -1, 2: 1, 3: 1, 4: -1, 5: -1 },
+                        changed: [2, 3],
+                        waiting: [{ t: 4, u: 3 }, { t: 12, u: 2 }]
+                    },
+                    {
+                        event: 'Изваждаме База 3 (4 сек.) — камерата на Спринта се завърта към 3 ★!',
+                        detail: 'През трасето 3—2 (5 с.) предлагаме 4 + 5 = 9 сек. < 12 сек.! Строго подобрение: обновяваме база 2 на 9 сек. и завъртаме ТВ камерата ѝ от 1 към 3! За база 4 записваме временно 4 + 15 = 19 сек. (камера към 3).',
+                        activeU: 3, activeEdge: [3, 2], finalized: [1, 3],
+                        dist: { 1: 0, 2: 9, 3: 4, 4: 19, 5: 'INF' },
+                        parent: { 1: -1, 2: 3, 3: 1, 4: 3, 5: -1 },
+                        changed: [2, 4],
+                        waiting: [{ t: 9, u: 2 }, { t: 12, u: 2, stale: true }, { t: 19, u: 4 }]
+                    },
+                    {
+                        event: 'Изваждаме База 2 (9 сек.) — достигаме База 5 за 12 сек.',
+                        detail: 'База 2 вече е окончателна с време 9 сек. и предшественик 3. По трасето 2—5 (3 с.) записваме 9 + 3 = 12 сек. и предшественик 2 за база 5.',
+                        activeU: 2, activeEdge: [2, 5], finalized: [1, 3, 2],
+                        dist: { 1: 0, 2: 9, 3: 4, 4: 19, 5: 12 },
+                        parent: { 1: -1, 2: 3, 3: 1, 4: 3, 5: 2 },
+                        changed: [5],
+                        waiting: [{ t: 12, u: 2, stale: true }, { t: 12, u: 5 }, { t: 19, u: 4 }]
+                    },
+                    {
+                        event: 'Прескачаме остарялата прогноза (12 сек. → База 2)',
+                        detail: 'От чакалнята излиза старият запис 12 сек. за база 2, но в бележника ѝ вече пише 9 сек. (12 > 9) — пропускаме го веднага без никаква работа!',
+                        activeU: null, activeEdge: null, finalized: [1, 3, 2],
+                        dist: { 1: 0, 2: 9, 3: 4, 4: 19, 5: 12 },
+                        parent: { 1: -1, 2: 3, 3: 1, 4: 3, 5: 2 },
+                        changed: [],
+                        waiting: [{ t: 12, u: 5 }, { t: 19, u: 4 }]
+                    },
+                    {
+                        event: 'Изваждаме База 5 (12 сек.) — камерата на Финала се завърта към 5 ★!',
+                        detail: 'По трасето 5—4 (2 с.) предлагаме 12 + 2 = 14 сек. < 19 сек.! Строго подобрение: обновяваме финалната база 4 на 14 сек. и пренасочваме ТВ камерата ѝ от 3 към 5!',
+                        activeU: 5, activeEdge: [5, 4], finalized: [1, 3, 2, 5],
+                        dist: { 1: 0, 2: 9, 3: 4, 4: 14, 5: 12 },
+                        parent: { 1: -1, 2: 3, 3: 1, 4: 5, 5: 2 },
+                        changed: [4],
+                        waiting: [{ t: 14, u: 4 }, { t: 19, u: 4, stale: true }]
+                    },
+                    {
+                        event: 'Финализираме База 4 (14 сек.) и приключваме — Изход: 3 5',
+                        detail: 'База 4 се потвърждава, остарялото (19 сек. → База 4) се прескача и чакалнята се изпразва. Предшественик за Спринта (2) е 3, а за Финала (4) е 5!',
+                        activeU: 4, activeEdge: null, finalized: [1, 3, 2, 5, 4],
+                        dist: { 1: 0, 2: 9, 3: 4, 4: 14, 5: 12 },
+                        parent: { 1: -1, 2: 3, 3: 1, 4: 5, 5: 2 },
+                        changed: [],
+                        waiting: []
+                    }
+                ]
+            },
+
+            // Трасиране 2: Пример 2 (Равенства 1 и 2)
+            {
+                graph: mapScenarios[1],
+                steps: [
+                    {
+                        event: 'Старт от База 5 (0 сек.) — първи прогнози към 3, 1 и 2',
+                        detail: 'От стартовата база 5 откриваме: база 3 (3 сек.), база 1 (6 сек.) и база 2 (6 сек.). Забележи реда в чакалнята: първо е (3с → 3), след това (6с → 1) ПРЕДИ (6с → 2), защото номер 1 < номер 2!',
+                        activeU: 5, activeEdge: [5, 3], finalized: [5],
+                        dist: { 1: 6, 2: 6, 3: 3, 4: 'INF', 5: 0, 6: 'INF' },
+                        parent: { 1: 5, 2: 5, 3: 5, 4: -1, 5: -1, 6: -1 },
+                        changed: [1, 2, 3],
+                        waiting: [{ t: 3, u: 3 }, { t: 6, u: 1 }, { t: 6, u: 2 }]
+                    },
+                    {
+                        event: 'Изваждаме База 3 (3 сек.) — насочваме камерата на Спринта (4) към 3',
+                        detail: 'База 3 е най-ранна (3 сек.). По трасето 3—4 (7 с.) записваме време 3 + 7 = 10 сек. на база 4 и насочваме ТВ камерата ѝ към база 3.',
+                        activeU: 3, activeEdge: [3, 4], finalized: [5, 3],
+                        dist: { 1: 6, 2: 6, 3: 3, 4: 10, 5: 0, 6: 'INF' },
+                        parent: { 1: 5, 2: 5, 3: 5, 4: 3, 5: -1, 6: -1 },
+                        changed: [4],
+                        waiting: [{ t: 6, u: 1 }, { t: 6, u: 2 }, { t: 10, u: 4 }]
+                    },
+                    {
+                        event: 'Изваждаме База 1 (6 сек.) — Равенство 1 на База 4 и запис на База 6 ★',
+                        detail: '1) Към База 4: 6 + 4 = 10 сек. (равно на вече записаните 10 сек. от по-близката база 3!) — НЕ променяме камерата, тя остава към 3! 2) Към Финала (База 6): 6 + 5 = 11 сек. — записваме 11 сек. и насочваме камерата на 6 към База 1!',
+                        activeU: 1, activeEdge: [1, 6], finalized: [5, 3, 1],
+                        dist: { 1: 6, 2: 6, 3: 3, 4: 10, 5: 0, 6: 11 },
+                        parent: { 1: 5, 2: 5, 3: 5, 4: 3, 5: -1, 6: 1 },
+                        changed: [6],
+                        waiting: [{ t: 6, u: 2 }, { t: 10, u: 4 }, { t: 11, u: 6 }]
+                    },
+                    {
+                        event: 'Изваждаме База 2 (6 сек.) — Равенство 2 на Финала (6) се спазва автоматично ★',
+                        detail: 'База 2 предлага по трасето 2—6 (5 с.) време 6 + 5 = 11 сек. На таблото на база 6 обаче вече пише 11 сек. (записано от по-малкия номер База 1)! Тъй като 11 не е строго по-малко от 11, игнорираме и камерата на 6 остава към 1!',
+                        activeU: 2, activeEdge: [2, 6], finalized: [5, 3, 1, 2],
+                        dist: { 1: 6, 2: 6, 3: 3, 4: 10, 5: 0, 6: 11 },
+                        parent: { 1: 5, 2: 5, 3: 5, 4: 3, 5: -1, 6: 1 },
+                        changed: [],
+                        waiting: [{ t: 10, u: 4 }, { t: 11, u: 6 }]
+                    },
+                    {
+                        event: 'Финализираме База 4 (10 сек.) и База 6 (11 сек.) — Изход: 3 1',
+                        detail: 'И двете правила при равенство бяха спазени без нито една сложна проверка! Камерата на Спринта (4) гледа към 3, а камерата на Финала (6) — към 1.',
+                        activeU: null, activeEdge: null, finalized: [5, 3, 1, 2, 4, 6],
+                        dist: { 1: 6, 2: 6, 3: 3, 4: 10, 5: 0, 6: 11 },
+                        parent: { 1: 5, 2: 5, 3: 5, 4: 3, 5: -1, 6: 1 },
+                        changed: [],
+                        waiting: []
+                    }
+                ]
+            },
+
+            // Трасиране 3: Пример 3 (Недостижима база)
+            {
+                graph: mapScenarios[2],
+                steps: [
+                    {
+                        event: 'Старт от База 1 (0 сек.) — всички предшественици са −1',
+                        detail: 'Първоначално бележниците на бази 1, 2, 3 и 4 имат записан предшественик −1.',
+                        activeU: 1, activeEdge: null, finalized: [],
+                        dist: { 1: 0, 2: 'INF', 3: 'INF', 4: 'INF' },
+                        parent: { 1: -1, 2: -1, 3: -1, 4: -1 },
+                        changed: [1],
+                        waiting: [{ t: 0, u: 1 }]
+                    },
+                    {
+                        event: 'База 1 (0 сек.) → открива База 2 на 5 сек. (предшественик 1)',
+                        detail: 'По трасето 1—2 (5 с.) обновяваме бележника на база 2.',
+                        activeU: 1, activeEdge: [1, 2], finalized: [1],
+                        dist: { 1: 0, 2: 5, 3: 'INF', 4: 'INF' },
+                        parent: { 1: -1, 2: 1, 3: -1, 4: -1 },
+                        changed: [2],
+                        waiting: [{ t: 5, u: 2 }]
+                    },
+                    {
+                        event: 'База 2 (5 сек.) → открива Спринта (База 3) на 13 сек. (камера към 2)',
+                        detail: 'По трасето 2—3 (8 с.) записваме време 13 сек. и насочваме камерата на Спринта (3) към база 2.',
+                        activeU: 2, activeEdge: [2, 3], finalized: [1, 2],
+                        dist: { 1: 0, 2: 5, 3: 13, 4: 'INF' },
+                        parent: { 1: -1, 2: 1, 3: 2, 4: -1 },
+                        changed: [3],
+                        waiting: [{ t: 13, u: 3 }]
+                    },
+                    {
+                        event: 'База 3 (13 сек.) няма други трасета — Чакалнята се изпразва (Изход: 2 -1)',
+                        detail: 'До финалната база 4 никога не достига маршрут, затова нейният предшественик остава началната стойност −1! Извеждаме: 2 -1.',
+                        activeU: 3, activeEdge: null, finalized: [1, 2, 3],
+                        dist: { 1: 0, 2: 5, 3: 13, 4: 'INF' },
+                        parent: { 1: -1, 2: 1, 3: 2, 4: -1 },
+                        changed: [],
+                        waiting: []
+                    }
+                ]
+            }
+        ];
+
+        let vtrTabIdx = 0;
+        let vtrStepIdx = 0;
+        let vtrTimer = null;
+
+        function stopVisualTraceAuto() {
+            if (vtrTimer) {
+                clearInterval(vtrTimer);
+                vtrTimer = null;
+            }
+            const btn = document.getElementById('vtrPlayBtn');
+            if (btn) {
+                btn.innerHTML = '&#9654; Авто-ход';
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+            }
+        }
+
+        window.toggleVisualTraceAuto = function() {
+            const tr = visualTraces[vtrTabIdx];
+            if (vtrTimer) {
+                stopVisualTraceAuto();
+                return;
+            }
+            if (vtrStepIdx >= tr.steps.length - 1) {
+                vtrStepIdx = 0;
+                renderVisualTracer();
+            }
+            const btn = document.getElementById('vtrPlayBtn');
+            btn.innerHTML = '&#9208; Пауза';
+            btn.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+            btn.classList.add('bg-amber-600', 'text-white');
+
+            vtrTimer = setInterval(() => {
+                if (vtrStepIdx < tr.steps.length - 1) {
+                    vtrStepIdx++;
+                    renderVisualTracer();
+                } else {
+                    stopVisualTraceAuto();
+                }
+            }, 1550);
+        };
+
+        window.selectVisualTraceTab = function(idx) {
+            stopVisualTraceAuto();
+            vtrTabIdx = idx;
+            vtrStepIdx = 0;
+            renderVisualTracer();
+        };
+
+        window.stepVisualTrace = function(delta) {
+            stopVisualTraceAuto();
+            const tr = visualTraces[vtrTabIdx];
+            const next = vtrStepIdx + delta;
+            if (next >= 0 && next < tr.steps.length) {
+                vtrStepIdx = next;
+                renderVisualTracer();
+            }
+        };
+
+        window.setVisualTraceStep = function(idx) {
+            stopVisualTraceAuto();
+            const tr = visualTraces[vtrTabIdx];
+            if (idx >= 0 && idx < tr.steps.length) {
+                vtrStepIdx = idx;
+                renderVisualTracer();
+            }
+        };
+
+        function renderVisualTracer() {
+            for (let i = 0; i < visualTraces.length; i++) {
+                const btn = document.getElementById(`vtr-tab-${i}`);
+                btn.className = (i === vtrTabIdx)
+                    ? 'flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-emerald-600 text-white shadow-md'
+                    : 'flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-slate-100 text-slate-700 hover:bg-slate-200';
+            }
+
+            const tr = visualTraces[vtrTabIdx];
+            const st = tr.steps[vtrStepIdx];
+            const g = tr.graph;
+
+            document.getElementById('vtrPrevBtn').disabled = (vtrStepIdx === 0);
+            document.getElementById('vtrNextBtn').disabled = (vtrStepIdx === tr.steps.length - 1);
+            document.getElementById('vtrStepBadge').textContent = `Стъпка ${vtrStepIdx + 1} / ${tr.steps.length}`;
+
+            document.getElementById('vtrSvgHolder').innerHTML = renderMountainMapSvg(g, {
+                parentMap: st.parent,
+                distMap: st.dist,
+                activeEdge: st.activeEdge,
+                activeU: st.activeU,
+                finalized: st.finalized,
+                showCameras: true
+            });
+
+            document.getElementById('vtrCamerasStatus').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-slate-400 font-semibold">Текущи посоки на ТВ камерите:</span>
+                    <div class="flex items-center gap-3 font-mono font-bold">
+                        <span class="text-amber-300">Спринт (база ${g.a}) &rarr; ${st.parent[g.a]}</span>
+                        <span class="text-rose-300">Финал (база ${g.b}) &rarr; ${st.parent[g.b]}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('vtrExplainBox').innerHTML = `
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-900">${st.event}</div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${st.detail}</p>
+            `;
+
+            // Чакалня
+            const waitEl = document.getElementById('vtrWaitingList');
+            if (st.waiting.length === 0) {
+                waitEl.innerHTML = `<span class="text-xs text-slate-400 italic">Чакалнята е празна — всички достижими бази са обработени.</span>`;
+            } else {
+                waitEl.innerHTML = st.waiting.map((w, idx) => `
+                    <span class="px-2.5 py-1 rounded-lg font-mono text-xs border ${w.stale ? 'bg-rose-50 border-rose-300 text-rose-700 line-through' : (idx === 0 ? 'bg-emerald-600 border-emerald-700 text-white font-bold shadow-sm' : 'bg-white border-slate-300 text-slate-800')}">
+                        ${w.t} сек. &rarr; База ${w.u}${w.stale ? ' (остаряла)' : (idx === 0 ? ' ★най-отпред' : '')}
+                    </span>
+                `).join('');
+            }
+
+            // Бележници на базите
+            const nbEl = document.getElementById('vtrNotebooksGrid');
+            nbEl.innerHTML = g.nodes
+                .slice()
+                .sort((x, y) => x.id - y.id)
+                .map(nd => {
+                    const isChg = st.changed.includes(nd.id);
+                    const isFin = st.finalized.includes(nd.id);
+                    const dVal = st.dist[nd.id] === 'INF' ? '∞' : `${st.dist[nd.id]} с.`;
+                    const pVal = st.parent[nd.id];
+                    return `
+                        <div class="p-2.5 rounded-xl border text-xs transition ${isChg ? 'pulse-card bg-amber-50 border-amber-400' : (isFin ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200')}">
+                            <div class="flex items-center justify-between font-bold text-slate-800 border-b border-black/5 pb-1 mb-1">
+                                <span>База ${nd.id}</span>
+                                ${nd.id === g.a ? '<span class="text-[10px] text-amber-700">Спринт</span>' : (nd.id === g.b ? '<span class="text-[10px] text-rose-700">Финал</span>' : (isFin ? '<span class="text-[10px] text-emerald-700">✓</span>' : ''))}
+                            </div>
+                            <div class="flex justify-between font-mono text-[11px]">
+                                <span class="text-slate-500">Време:</span>
+                                <strong class="text-slate-900">${dVal}</strong>
+                            </div>
+                            <div class="flex justify-between font-mono text-[11px]">
+                                <span class="text-slate-500">От база:</span>
+                                <strong class="text-indigo-700">${pVal}</strong>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            // Таблица
+            document.getElementById('vtrTableBody').innerHTML = tr.steps.map((rowSt, idx) => `
+                <tr onclick="setVisualTraceStep(${idx})" class="cursor-pointer transition ${idx === vtrStepIdx ? 'bg-amber-50/95 font-semibold' : 'hover:bg-slate-50'}">
+                    <td class="py-2.5 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">#${idx + 1}</td>
+                    <td class="py-2.5 px-3 text-slate-800">${rowSt.event}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${rowSt.detail.slice(0, 88)}${rowSt.detail.length > 88 ? '…' : ''}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${rowSt.parent[g.a]} / ${rowSt.parent[g.b]}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+            const sec = document.getElementById('sec-trace');
+            if (!sec) return;
+            const r = sec.getBoundingClientRect();
+            if (r.top < window.innerHeight * 0.75 && r.bottom > 150) {
+                if (e.key === 'ArrowRight') stepVisualTrace(1);
+                else if (e.key === 'ArrowLeft') stepVisualTrace(-1);
+            }
+        });
+
+        renderVisualTracer();
+
+        /* ---------------------------------------------------------
+           5. СЕКЦИЯ 5: СГЪВАЕМИ ПОДСКАЗКИ (ЗАТВОРЕНИ ПО ПОДРАЗБИРАНЕ)
+        --------------------------------------------------------- */
+        window.toggleHintCard = function(num) {
+            const box = document.getElementById(`hint-content-${num}`);
+            const icon = document.getElementById(`hint-icon-${num}`);
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                box.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        };
+
+        /* ---------------------------------------------------------
+           6. СЕКЦИЯ 6: ТРЕНАЖОР „ВЛЕЗ В РОЛЯТА НА ТВ РЕЖИСЬОРА“
+        --------------------------------------------------------- */
+        const trainerPuzzles = [
+            {
+                prompt: 'Стартът е на База 1. Спринтът е на База 3, а Финалът — на База 5. Провери внимателно двата маршрута с равна дължина до Финала (База 5)!',
+                s: 1, a: 3, b: 5,
+                nodes: [
+                    { id: 1, x: 65, y: 135 },
+                    { id: 2, x: 205, y: 55 },
+                    { id: 4, x: 205, y: 215 },
+                    { id: 3, x: 325, y: 55 },
+                    { id: 5, x: 420, y: 135 }
+                ],
+                edges: [
+                    { u: 1, v: 3, w: 9, lx: 195, ly: 22 },
+                    { u: 1, v: 2, w: 3, lx: 125, ly: 82 },
+                    { u: 2, v: 3, w: 4, lx: 265, ly: 72 },
+                    { u: 1, v: 4, w: 5, lx: 125, ly: 186 },
+                    { u: 3, v: 5, w: 3, lx: 382, ly: 85 },
+                    { u: 4, v: 5, w: 5, lx: 320, ly: 190 }
+                ],
+                dist: { 1: 0, 2: 3, 3: 7, 4: 5, 5: 10 },
+                parent: { 1: -1, 2: 1, 3: 2, 4: 1, 5: 4 },
+                choicesA: [1, 2, 5, -1],
+                choicesB: [3, 4, 1, -1],
+                ansA: 2,
+                ansB: 4,
+                explain: 'За Спринта (База 3): маршрутът 1 → 2 → 3 отнема 3 + 4 = 7 сек. < 9 сек. (предшественик 2). За Финала (База 5): маршрутът 1 → 2 → 3 → 5 отнема 7 + 3 = 10 сек., а маршрутът 1 → 4 → 5 също отнема 5 + 5 = 10 сек.! Сравняваме времената до съседите 3 и 4: до База 4 е 5 сек., а до База 3 е 7 сек. (5 < 7 → Равенство 1 избира База 4!).'
+            },
+            {
+                prompt: 'Стартът е на База 3. Спринтът е на База 1, а Финалът — на База 4. Двата пътя до Финала са напълно симетрични!',
+                s: 3, a: 1, b: 4,
+                nodes: [
+                    { id: 3, x: 70, y: 135 },
+                    { id: 2, x: 235, y: 60 },
+                    { id: 5, x: 235, y: 210 },
+                    { id: 1, x: 395, y: 60 },
+                    { id: 4, x: 415, y: 165 }
+                ],
+                edges: [
+                    { u: 3, v: 2, w: 4, lx: 145, ly: 84 },
+                    { u: 3, v: 5, w: 4, lx: 145, ly: 185 },
+                    { u: 2, v: 1, w: 3, lx: 315, ly: 46 },
+                    { u: 2, v: 4, w: 6, lx: 325, ly: 102 },
+                    { u: 5, v: 4, w: 6, lx: 330, ly: 200 }
+                ],
+                dist: { 1: 7, 2: 4, 3: 0, 4: 10, 5: 4 },
+                parent: { 1: 2, 2: 3, 3: -1, 4: 2, 5: 3 },
+                choicesA: [2, 3, 4, -1],
+                choicesB: [2, 5, 3, -1],
+                ansA: 2,
+                ansB: 2,
+                explain: 'До Спринта (База 1) единственият най-бърз път е 3 → 2 → 1 (7 сек., предшественик 2). До Финала (База 4) има два пътя за 10 сек.: 3 → 2 → 4 и 3 → 5 → 4. Времената до съседите 2 и 5 също са равни (4 сек. == 4 сек.), затова Равенство 2 избира съседа с по-малък номер: База 2 (2 < 5)!'
+            },
+            {
+                prompt: 'Стартът е на База 2. Спринтът е на База 5, а Финалът — на База 4. Внимавай кои трасета са свързани със старта!',
+                s: 2, a: 5, b: 4,
+                nodes: [
+                    { id: 2, x: 75, y: 135 },
+                    { id: 1, x: 200, y: 70 },
+                    { id: 4, x: 295, y: 135 },
+                    { id: 3, x: 405, y: 65 },
+                    { id: 5, x: 425, y: 195 }
+                ],
+                edges: [
+                    { u: 2, v: 1, w: 3, lx: 130, ly: 90 },
+                    { u: 1, v: 4, w: 4, lx: 255, ly: 90 },
+                    { u: 2, v: 4, w: 9, lx: 185, ly: 152 },
+                    { u: 3, v: 5, w: 2, lx: 430, ly: 130 }
+                ],
+                dist: { 1: 3, 2: 0, 3: 'INF', 4: 7, 5: 'INF' },
+                parent: { 1: 2, 2: -1, 3: -1, 4: 1, 5: -1 },
+                choicesA: [3, 4, 2, -1],
+                choicesB: [1, 2, 5, -1],
+                ansA: -1,
+                ansB: 1,
+                explain: 'Макар База 5 да има трасе до База 3, целият участък {3, 5} е откъснат от стартовата База 2 — затова за Спринта (База 5) отговорът е −1! До Финала (База 4) маршрутът 2 → 1 → 4 отнема 3 + 4 = 7 сек. < 9 сек., затова предшественикът на База 4 е База 1.'
+            }
+        ];
+
+        let trnIdx = 0;
+        let trnPickA = null;
+        let trnPickB = null;
+        let trnVerified = false;
+
+        window.selectTrainerPuzzle = function(idx) {
+            trnIdx = idx;
+            trnPickA = null;
+            trnPickB = null;
+            trnVerified = false;
+            document.getElementById('trainerFeedbackBox').classList.add('hidden');
+            renderTrainer();
+        };
+
+        window.pickTrainerChoice = function(which, val) {
+            if (which === 'a') trnPickA = val;
+            else trnPickB = val;
+            trnVerified = false;
+            document.getElementById('trainerFeedbackBox').classList.add('hidden');
+            renderTrainer();
+        };
+
+        window.resetTrainerChoices = function() {
+            trnPickA = null;
+            trnPickB = null;
+            trnVerified = false;
+            document.getElementById('trainerFeedbackBox').classList.add('hidden');
+            renderTrainer();
+        };
+
+        window.verifyTrainerPuzzle = function() {
+            const pz = trainerPuzzles[trnIdx];
+            const fb = document.getElementById('trainerFeedbackBox');
+            if (trnPickA === null || trnPickB === null) {
+                fb.className = 'p-3.5 rounded-xl text-xs sm:text-sm bg-amber-50 border border-amber-300 text-amber-900';
+                fb.textContent = 'Избери предшестваща база и за двете камери (Спринт a и Финал b) преди проверка!';
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            trnVerified = true;
+            const ok = (trnPickA === pz.ansA && trnPickB === pz.ansB);
+            fb.className = ok
+                ? 'p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 border-2 border-emerald-400 text-emerald-950 space-y-1.5'
+                : 'p-3.5 rounded-xl text-xs sm:text-sm bg-rose-50 border-2 border-rose-300 text-rose-950 space-y-1.5';
+
+            fb.innerHTML = `
+                <div class="font-extrabold ${ok ? 'text-emerald-800' : 'text-rose-800'}">
+                    ${ok ? `✓ Отлично! Верен изход: ${pz.ansA} ${pz.ansB}` : `✕ Провери отново! Верният изход е: ${pz.ansA} ${pz.ansB}`}
+                </div>
+                <p class="text-slate-700 leading-relaxed">${pz.explain}</p>
+            `;
+            fb.classList.remove('hidden');
+            renderTrainer();
+        };
+
+        function renderTrainer() {
+            for (let i = 0; i < trainerPuzzles.length; i++) {
+                const tab = document.getElementById(`trn-tab-${i}`);
+                tab.className = (i === trnIdx)
+                    ? 'flex-1 min-w-[170px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-emerald-600 text-white shadow-sm'
+                    : 'flex-1 min-w-[170px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-white border border-slate-200 text-slate-700 hover:bg-slate-100';
+            }
+
+            const pz = trainerPuzzles[trnIdx];
+            const previewParents = {};
+            pz.nodes.forEach(n => { previewParents[n.id] = -1; });
+            if (trnPickA !== null) previewParents[pz.a] = trnPickA;
+            if (trnPickB !== null) previewParents[pz.b] = trnPickB;
+
+            const shownDist = {};
+            pz.nodes.forEach(n => {
+                shownDist[n.id] = trnVerified ? pz.dist[n.id] : (n.id === pz.s ? 0 : 'INF');
+            });
+
+            document.getElementById('trainerSvgHolder').innerHTML = renderMountainMapSvg(pz, {
+                parentMap: trnVerified ? pz.parent : previewParents,
+                distMap: shownDist,
+                treeOnly: false,
+                showCameras: true
+            });
+
+            document.getElementById('trainerPromptBox').textContent = pz.prompt;
+            document.getElementById('trainerLabelA').textContent = `1. Към коя база да гледа камерата на СПРИНТА (База a = ${pz.a})?`;
+            document.getElementById('trainerLabelB').textContent = `2. Към коя база да гледа камерата на ФИНАЛА (База b = ${pz.b})?`;
+
+            document.getElementById('trainerChoicesA').innerHTML = pz.choicesA.map(val => `
+                <button type="button" onclick="pickTrainerChoice('a', ${val})" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold border transition ${trnPickA === val ? 'bg-amber-500 border-amber-600 text-white shadow-sm' : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-100'}">
+                    ${val === -1 ? '-1 (недостижима)' : 'База ' + val}
+                </button>
+            `).join('');
+
+            document.getElementById('trainerChoicesB').innerHTML = pz.choicesB.map(val => `
+                <button type="button" onclick="pickTrainerChoice('b', ${val})" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold border transition ${trnPickB === val ? 'bg-rose-600 border-rose-700 text-white shadow-sm' : 'bg-white border-rose-300 text-rose-900 hover:bg-rose-100'}">
+                    ${val === -1 ? '-1 (недостижима)' : 'База ' + val}
+                </button>
+            `).join('');
+        }
+
+        renderTrainer();
+
+        /* ---------------------------------------------------------
+           7. СЕКЦИЯ 7: МИНИ ТЕСТ ЗА САМОПРОВЕРКА (5 ВЪПРОСА БЕЗ КОД)
+        --------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                id: 'q1',
+                title: 'Въпрос 1: Двупосочни велотрасета и посока на лидерите',
+                scenario: 'Във входа е записано велотрасето „4 2 7“ (между база 4 и база 2 за 7 секунди), а стартовата база е 2. Могат ли лидерите да преминат от база 2 към база 4 за 7 секунди?',
+                options: [
+                    'Не, трасетата могат да се минават само от първото число към второто (от 4 към 2)',
+                    'Да — по условие всички планински велотрасета са двупосочни и се преминават за 7 секунди и в двете посоки',
+                    'Да, но в обратната посока времето се удвоява на 14 секунди',
+                    'Само ако база 4 е финалната база'
+                ],
+                correctIndex: 1,
+                explanation: 'В условието изрично е посочено, че трасетата са двупосочни и се преминават за даденото време в коя да е от двете посоки. Затова при четене добавяме връзката и към двете бази!'
+            },
+            {
+                id: 'q2',
+                title: 'Въпрос 2: Първо правило при равни най-бързи маршрути',
+                scenario: 'До база 8 има два най-бързи маршрута от старта с еднакво минимално общо време от 20 секунди: единият идва от съседна база 3 (до която най-краткото време от старта е 12 сек., плюс трасе от 8 сек.), а другият идва от съседна база 6 (до която най-краткото време от старта е 15 сек., плюс трасе от 5 сек.). Към коя база трябва да гледа камерата на база 8?',
+                options: [
+                    'Към база 6, защото последното трасе (5 сек.) е по-късо от 8 сек.',
+                    'Към база 3, защото най-краткото време от старта до база 3 (12 сек.) е по-малко от това до база 6 (15 сек.)',
+                    'Извеждаме -1, понеже има равенство',
+                    'Към база 8'
+                ],
+                correctIndex: 1,
+                explanation: 'Първото правило при равенство гласи: камерите се насочват към онази съседна база, до която най-краткото време за достигане от старта s е най-малко (12 сек. < 15 сек. → База 3).'
+            },
+            {
+                id: 'q3',
+                title: 'Въпрос 3: Защо строгото подобрение спазва и двете правила автоматично?',
+                scenario: 'Базите излизат от чакалнята по реда (най-малко време от старта, а при равенство — най-малък номер). Когато по-късно обработваме втори съсед, който дава СЪЩОТО минимално време до база v, какво трябва да направим?',
+                options: [
+                    'Да презапишем предшественика на v с новия съсед',
+                    'Да НЕ променяме нищо (обновяваме само при СТРОГО по-малко време), защото първият обработен съсед вече е бил този с по-малко време от старта или с по-малък номер!',
+                    'Да изтрием база v от картата',
+                    'Да добавим времената на двата маршрута един към друг'
+                ],
+                correctIndex: 1,
+                explanation: 'Понеже чакалнята вече е подредила съседите точно по двата критерия от условието (време от старта, после номер на базата), първият съсед, който достигне минималното време до v, е гарантираният победител! Игнорирането на равните предложения го запазва непокътнат.'
+            },
+            {
+                id: 'q4',
+                title: 'Въпрос 4: Максимално възможно време в Подзадача 4',
+                scenario: 'При до 100 000 бази и време за едно велотрасе до 1 000 000 000 секунди, колко приблизително може да достигне общото време по един маршрут без повторение на бази?',
+                options: [
+                    'Най-много 1 000 000 000 секунди (винаги се побира в 32-битово число)',
+                    'Около 100 000 × 1 000 000 000 ≈ 10¹⁴ секунди (задължително изисква 64-битов целочислен тип!)',
+                    'Най-много 200 000 секунди',
+                    'Точно 64 секунди'
+                ],
+                correctIndex: 1,
+                explanation: 'Верига от 99 999 последователни трасета по 10⁹ секунди има обща продължителност близо 10¹⁴ секунди — число, което е около 50 000 пъти по-голямо от максимума на 32-битовия тип.'
+            },
+            {
+                id: 'q5',
+                title: 'Въпрос 5: Недостижима база заради затворен планински участък',
+                scenario: 'До спринтовата база a най-бързият маршрут идва непосредствено от база 4, но до финалната база b изобщо не съществува път от старта s. Какво трябва да изведе програмата?',
+                options: [
+                    'Само числото -1',
+                    '4 0',
+                    '4 -1',
+                    '-1 -1'
+                ],
+                correctIndex: 2,
+                explanation: 'За всяка от двете бази a и b отговорът се определя поотделно: за достижимата спринтова база a извеждаме нейния предшественик 4, а за недостижимата финална база b извеждаме -1, разделени с един интервал: „4 -1“.'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            const letters = ['А', 'Б', 'В', 'Г'];
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="${q.id}-opt-${optIdx}" onclick="checkQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-emerald-500 transition flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span><strong class="text-emerald-700 mr-2">${letters[optIdx]})</strong><span>${opt}</span></span>
+                        <span id="${q.id}-icon-${optIdx}" class="text-xs font-bold shrink-0"></span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">${q.title}</h3>
+                        <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                            ${q.scenario}
+                        </div>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                        <div id="${q.id}-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.checkQuizAnswer = function(qIdx, selectedOptIdx) {
+            const q = quizQuestions[qIdx];
+            quizAnswers[q.id] = (selectedOptIdx === q.correctIndex);
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`${q.id}-opt-${idx}`);
+                const icon = document.getElementById(`${q.id}-icon-${idx}`);
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                icon.textContent = '';
+
+                if (idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    icon.textContent = '✓ Верен';
+                    icon.className = 'text-xs font-bold text-emerald-700 shrink-0';
+                } else if (idx === selectedOptIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    icon.textContent = '✕ Грешен';
+                    icon.className = 'text-xs font-bold text-rose-600 shrink-0';
+                }
+            });
+
+            const feedbackEl = document.getElementById(`${q.id}-feedback`);
+            const isCorrect = (selectedOptIdx === q.correctIndex);
+            feedbackEl.className = isCorrect
+                ? 'p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'p-4 rounded-xl text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900';
+
+            feedbackEl.innerHTML = `<strong>${isCorrect ? 'Отлично! Верен отговор.' : 'Обяснение на идеята:'}</strong> ${q.explanation}`;
+            updateQuizScore();
+        };
+
+        function updateQuizScore() {
+            const totalCorrect = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScoreBadge').textContent = `Резултат: ${totalCorrect} / ${quizQuestions.length} верни`;
+        }
+
+        window.resetQuiz = function() {
+            quizAnswers = {};
+            renderQuiz();
+            updateQuizScore();
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
